@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엘니뇨·라니냐 데이터로 보는 해양-대기 상호작용</title>
+<style>
+  /* 구성: 위에서 아래로 읽으면 이야기가 되도록 한 줄 결론 → 관찰(시계열) → 관찰(한 달씩) → 연결 → 최근 상황 → 임팩트·요청.
+     각 섹션의 제목은 그래프 이름이 아니라 그 그래프가 말하는 결론 문장입니다. */
+  :root {
+    --bg: #F2F5FA; --surface: #FFFFFF; --ink: #0A1A33; --ink2: #44536C; --line: #D3DBE8;
+    --oni: #1F4E9E; --soi: #3F8FC8;
+    --elnino: rgba(31, 78, 158, 0.14); --hatch: rgba(10, 26, 51, 0.38); --chip: #E7EDF7;
+    --font-sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui, sans-serif;
+    --font-serif: "Batang", "바탕", "Apple Myungjo", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #08111F; --surface: #0F1C31; --ink: #E9EFF9; --ink2: #9DB0CC; --line: #223351;
+      --oni: #6C9BEE; --soi: #A9D3F5; --elnino: rgba(108, 155, 238, 0.2); --hatch: rgba(233, 239, 249, 0.4); --chip: #172845; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #08111F; --surface: #0F1C31; --ink: #E9EFF9; --ink2: #9DB0CC; --line: #223351;
+    --oni: #6C9BEE; --soi: #A9D3F5; --elnino: rgba(108, 155, 238, 0.2); --hatch: rgba(233, 239, 249, 0.4); --chip: #172845; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.7; word-break: keep-all; overflow-wrap: break-word; padding-inline: 16px; padding-block: 36px 64px; }
+  .wrap { max-width: 920px; margin-inline: auto; display: flex; flex-direction: column; gap: 40px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.06em; color: var(--ink2); margin: 0; }
+  h1 { font-family: var(--font-serif); font-size: clamp(24px, 4.2vw, 34px); line-height: 1.3; margin: 6px 0 18px; text-wrap: balance; }
+  .claim { font-family: var(--font-serif); font-size: clamp(26px, 5vw, 44px); line-height: 1.3; font-weight: 700; color: var(--oni); margin: 0 0 12px; text-wrap: balance; }
+  .lede { margin: 0; color: var(--ink2); max-width: 60ch; }
+
+  .sec { display: flex; flex-direction: column; gap: 14px; padding-top: 32px; border-top: 1px solid var(--line); min-width: 0; }
+  .tag { align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--oni); background: var(--chip); padding: 1px 11px; border-radius: 999px; letter-spacing: 0.04em; }
+  h2.sh { font-family: var(--font-serif); font-size: clamp(20px, 3.2vw, 27px); line-height: 1.35; margin: 0; text-wrap: balance; }
+  .lead, .so, .next { margin: 0; max-width: 64ch; }
+  .lead { color: var(--ink2); }
+  .so { font-weight: 700; }
+  .next { color: var(--ink2); margin-top: 6px; }
+  .fine { font-size: 12.5px; color: var(--ink2); margin: 0; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; }
+  @media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+  .rlabel { font-size: 12px; color: var(--ink2); letter-spacing: 0.04em; }
+  .rnum { font-family: var(--font-serif); font-size: clamp(60px, 11vw, 92px); line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--oni); }
+  .verdict { font-size: 17px; font-weight: 700; margin: 6px 0 8px; text-wrap: balance; }
+  .nums p { margin: 0 0 8px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 6px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend svg { flex: none; }
+  #chart, #scatter, #spark { position: relative; width: 100%; }
+  #chart svg, #scatter svg, #spark svg { display: block; max-width: 100%; }
+  #chart svg { touch-action: pan-y; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.5; padding: 7px 10px; border-radius: 6px; max-width: 260px; white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 3; }
+  .tip small { opacity: 0.8; }
+  .axis text { fill: var(--ink2); font-size: 11.5px; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+  .ann text { font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; text-anchor: middle; font-family: var(--font-sans); }
+  .grid line { stroke: var(--line); stroke-width: 1; }
+  .zero { stroke: var(--ink2); stroke-width: 1; }
+  .thr { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+  .hatchline { stroke: var(--hatch); }
+
+  .controls { display: grid; gap: 10px; margin-top: 12px; }
+  .controls .t { font-size: 13px; font-weight: 700; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--oni); border-color: var(--oni); color: #fff; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--oni); outline-offset: 2px; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 20px; }
+  .sl { display: grid; gap: 4px; font-size: 13px; }
+  .sl b { font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--oni); }
+  .prep { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .cmp > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .cmp b { display: block; margin-bottom: 4px; color: var(--oni); }
+  .cmp span { color: var(--ink2); font-size: 13px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px; }
+  .two > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .two p { margin: 0; }
+
+  details { font-size: 13.5px; }
+  summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
+  details ul { margin: 10px 0 0; padding-left: 18px; color: var(--ink2); display: grid; gap: 6px; }
+  details a, .fine a { color: var(--oni); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">지구과학 · 대기와 해양의 상호작용</p>
+    <h1>엘니뇨·라니냐 데이터로 보는 해양-대기 상호작용</h1>
+    <p class="claim">바다가 따뜻한 시기(엘니뇨)에는, 기압 지수가 낮은 경향이 있습니다.</p>
+    <p class="lede">적도 태평양의 바다 수온과 기압은 따로 움직이지 않습니다. 1991~2025년 월별 관측 데이터로 이것을 확인해 봅니다.</p>
+  </header>
+
+  <!-- 관찰 1: 시계열 -->
+  <section class="sec">
+    <span class="tag">관찰</span>
+    <h2 class="sh">엘니뇨 때마다 ONI는 오르고 SOI는 내려갔습니다</h2>
+    <p class="lead">엘니뇨는 적도 동태평양 바다가 평년보다 따뜻해지는 현상, 라니냐는 반대로 차가워지는 현상입니다.</p>
+    <p class="lead"><b>ONI</b>는 그 바다의 수온이 평년보다 몇 ℃ 높은지, <b>SOI</b>는 타히티와 다윈의 기압 차이를 나타낸 지수입니다. 엘니뇨 때 SOI는 낮아지기 때문에, 이 그래프에서는 SOI의 부호를 뒤집어(−SOI) ONI와 같은 방향으로 겹쳐 그렸습니다.</p>
+    <div class="card">
+      <div class="legend" id="legend"></div>
+      <p class="fine" style="margin-bottom:6px">ONI는 ℃ 편차, SOI는 표준화한 값이라 두 선의 높이를 직접 비교하지는 않습니다.</p>
+      <div id="chart"></div>
+      <div class="controls">
+        <div class="t">보고 싶은 구간을 골라 보세요</div>
+        <div class="presets" id="presets" role="group" aria-label="구간 바로가기"></div>
+        <div class="sliders">
+          <label class="sl" for="s0">시작 <b id="s0v"></b><input type="range" id="s0" min="0" value="0" step="1"></label>
+          <label class="sl" for="s1">끝 <b id="s1v"></b><input type="range" id="s1" min="0" value="0" step="1"></label>
+        </div>
+      </div>
+      <p class="prep" id="prep"></p>
+    </div>
+    <p class="so">ONI가 오를 때 SOI는 대체로 내려가고, ONI가 내려갈 때 SOI는 대체로 올라갑니다. 그래서 SOI를 뒤집으면 두 선이 나란히 움직입니다.</p>
+    <p class="lead" id="epruns"></p>
+    <p class="next">그렇다면 얼마나 반대로 움직일까요? 한 달씩 따져 보겠습니다.</p>
+  </section>
+
+  <!-- 관찰 2: 산점도와 상관 -->
+  <section class="sec">
+    <span class="tag">관찰</span>
+    <h2 class="sh">한 달씩 따져 봐도 반대 방향입니다</h2>
+    <p class="lead">오른쪽 그래프에서 점 하나는 한 달입니다. 점이 왼쪽 위에서 오른쪽 아래로 늘어서 있으면 ONI가 높을 때 SOI가 낮다는 뜻입니다.</p>
+    <div class="cols">
+      <div class="nums" aria-live="polite">
+        <div class="rlabel">상관계수 r</div>
+        <div class="rnum" id="rnum">–</div>
+        <p class="verdict" id="verdict"></p>
+        <p id="epi"></p>
+        <p class="fine" id="rfine"></p>
+        <p class="fine" id="rng"></p>
+        <p class="fine">상관이 있다고 원인이 확정되는 것은 아닙니다.</p>
+      </div>
+      <div class="card">
+        <div id="scatter"></div>
+        <div class="stats" id="regstats"></div>
+      </div>
+    </div>
+    <p class="so">ONI와 SOI는 따로 움직이는 값이 아니라 함께 움직이는 값입니다.</p>
+    <p class="lead">이것은 교과서가 설명하는 바다와 대기의 상호작용(무역풍과 바다 수온이 서로 영향을 주고받는 과정)과 일치합니다. 다만 어느 쪽이 원인인지는 이 데이터만으로는 알 수 없습니다.</p>
+    <p class="next">이 관계는 우리나라 날씨로도 이어질까요?</p>
+  </section>
+
+  <!-- 연결 -->
+  <section class="sec">
+    <span class="tag">연결</span>
+    <h2 class="sh">우리나라 날씨에도 영향을 줄까요?</h2>
+    <p class="lead">열대 태평양의 변화는 멀리 떨어진 지역의 날씨에도 영향을 줄 수 있습니다. 우리나라는 엘니뇨가 발달한 해의 겨울에 평년보다 따뜻하고 비가 많은 경향이 보고되어 있습니다.</p>
+    <div class="cmp">
+      <div><b>1997/98년 엘니뇨 (가장 강했던 사례)</b><span>겨울에 기온이 높고 강수가 많았습니다.</span></div>
+      <div><b>1982/83년 엘니뇨 (두 번째로 강했던 사례)</b><span>겨울 기온은 평년과 비슷하거나 낮았고, 강수도 평년과 비슷하거나 적었습니다.</span></div>
+    </div>
+    <p class="so">비슷하게 강한 엘니뇨에서도 결과가 달랐습니다. 엘니뇨는 날씨를 바꾸는 여러 요인 중 하나일 뿐입니다.</p>
+    <p class="fine">위 사례는 최재천·김현숙·최유진(2015), 「2015년 강원도의 겨울철 기상전망」, 방재저널 17(5)에서 가져왔습니다. 1982/83년은 이 웹앱의 데이터(1991년 이후) 밖의 사례입니다.</p>
+    <p class="next">그렇다면 지금 바다는 어떤 상태일까요?</p>
+  </section>
+
+  <!-- 최근 상황 -->
+  <section class="sec">
+    <span class="tag">최근 상황</span>
+    <h2 class="sh" id="nowh"></h2>
+    <div class="cols">
+      <div class="card"><div id="spark"></div></div>
+      <div class="nums">
+        <p id="now"></p>
+        <p class="fine">분석 기간(1991~2025) 밖의 2026년 값입니다. 이미 관측된 값이며, 앞으로의 상황을 예측하는 것이 아닙니다.</p>
+      </div>
+    </div>
+    <p class="next">이 그래프들을 보고 나면, 뉴스가 조금 다르게 보일 것입니다.</p>
+  </section>
+
+  <!-- 임팩트와 요청 -->
+  <section class="sec">
+    <h2 class="sh">이 그래프를 본 뒤 달라졌으면 하는 것</h2>
+    <div class="two">
+      <div><span class="tag">임팩트</span><p>뉴스에서 "엘니뇨"를 막연한 걱정이 아니라 ONI 수치로 이해할 수 있습니다. 그리고 바다와 하늘이 하나의 시스템이라는 것을 그래프 하나로 볼 수 있습니다.</p></div>
+      <div><span class="tag">요청</span><p>올해의 폭염이나 한파를 엘니뇨 하나의 탓으로 단정하지 말고, 여러 요인 중 하나로 받아들여 주세요. 이 웹앱처럼 공공데이터를 직접 확인하면, 뉴스의 주장이 데이터가 뒷받침하는 범위 안에 있는지 스스로 판단할 수 있습니다.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <details open>
+      <summary>자료와 한계</summary>
+      <ul>
+        <li>자료: NOAA PSL 월별 <a href="https://psl.noaa.gov/data/timeseries/month/DS/ONI/" target="_blank" rel="noopener">ONI</a>, <a href="https://psl.noaa.gov/data/timeseries/month/DS/SOI_CPC/" target="_blank" rel="noopener">SOI</a></li>
+        <li>SOI는 월별 변동이 커서 그래프에는 3개월 이동평균을 쓰고, 부호를 뒤집어(−SOI) ONI와 같은 방향으로 겹쳤습니다. 상관계수 r과 산점도는 이동평균 전의 월별 값입니다.</li>
+        <li>엘니뇨·라니냐 구간은 ONI가 +0.5 이상, −0.5 이하인 달을 칠한 단순화한 기준입니다. 공식 판정은 이 값이 5개 연속 이어져야 합니다.</li>
+        <li>분석 기간은 1991~2025년(35년, 420개월)으로 정했습니다. 원자료에서 ONI와 SOI가 모두 있는 1951년 1월~2026년 7월(907개월)로 따로 계산해도 r은 −0.72로 비슷합니다.</li>
+        <li id="outl"></li>
+        <li>ONI는 3개월 평균이라 이웃한 달의 값이 서로 비슷합니다. 그래서 r은 관계의 방향과 강도를 보는 값으로만 쓰고, 통계적 유의성 검정은 하지 않았습니다.</li>
+        <li>구간을 좁히면 달 수가 적어져서 r이 크게 달라질 수 있습니다. 36개월보다 짧으면 참고용으로 봐 주세요.</li>
+        <li>연결 근거: <a href="https://www.weather.gov/fwd/teleconnections" target="_blank" rel="noopener">미국 기상청 ENSO 텔레커넥션</a>, 최재천·김현숙·최유진(2015), 「2015년 강원도의 겨울철 기상전망」, 방재저널 17(5).</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  /* 작동 순서
+     1) RAW: NOAA의 ONI·SOI 월별 자료(1990-12~2026-12)를 파일에 넣어 둠 [연월, ONI, SOI]
+     2) 전처리: -9999는 결측이라 null로 바꿔 제외하고, SOI의 3개월 이동평균(soi3)을 계산
+     3) 분석 구간 an: 1991-01~2025-12 중 ONI와 SOI가 모두 있는 420개월
+     4) stats(): 상관계수 r과 회귀선(기울기, 절편, R²)을 계산
+     5) update(): 슬라이더 구간을 바꿀 때마다 글, 그래프, 산점도를 다시 그림 */
+  var RAW = [["1990-12",0.41,-0.4],["1991-01",0.41,1.0],["1991-02",0.26,0.4],["1991-03",0.22,-1.1],["1991-04",0.26,-1.0],["1991-05",0.45,-1.7],["1991-06",0.64,-0.2],["1991-07",0.73,0.0],["1991-08",0.64,-0.7],["1991-09",0.62,-2.5],["1991-10",0.79,-1.7],["1991-11",1.21,-1.1],["1991-12",1.53,-2.9],["1992-01",1.71,-4.7],["1992-02",1.63,-1.5],["1992-03",1.48,-3.3],["1992-04",1.29,-1.7],["1992-05",1.06,0.4],["1992-06",0.73,-1.0],["1992-07",0.37,-1.0],["1992-08",0.09,0.6],["1992-09",-0.13,0.1],["1992-10",-0.25,-2.3],["1992-11",-0.28,-1.1],["1992-12",-0.13,-0.9],["1993-01",0.09,-1.5],["1993-02",0.3,-1.2],["1993-03",0.5,-0.8],["1993-04",0.67,-1.9],["1993-05",0.7,-0.6],["1993-06",0.57,-1.4],["1993-07",0.32,-1.3],["1993-08",0.25,-1.6],["1993-09",0.15,-1.2],["1993-10",0.1,-1.8],["1993-11",0.04,-0.1],["1993-12",0.06,0.3],["1994-01",0.06,-0.2],["1994-02",0.07,0.4],["1994-03",0.17,-1.1],["1994-04",0.31,-2.1],["1994-05",0.42,-1.1],["1994-06",0.41,-0.7],["1994-07",0.44,-2.2],["1994-08",0.43,-2.0],["1994-09",0.55,-2.6],["1994-10",0.74,-1.9],["1994-11",1.01,-0.9],["1994-12",1.09,-2.0],["1995-01",0.96,-0.7],["1995-02",0.72,-0.2],["1995-03",0.53,1.2],["1995-04",0.3,-1.1],["1995-05",0.14,-0.6],["1995-06",-0.03,0.2],["1995-07",-0.24,0.7],["1995-08",-0.54,0.5],["1995-09",-0.81,0.4],["1995-10",-0.97,0.0],["1995-11",-1.0,0.1],["1995-12",-0.98,-0.8],["1996-01",-0.9,1.6],["1996-02",-0.75,0.4],["1996-03",-0.59,1.9],["1996-04",-0.39,1.3],["1996-05",-0.31,0.5],["1996-06",-0.3,1.9],["1996-07",-0.27,1.1],["1996-08",-0.32,1.2],["1996-09",-0.35,1.0],["1996-10",-0.4,1.0],["1996-11",-0.45,-0.1],["1996-12",-0.49,1.5],["1997-01",-0.5,0.8],["1997-02",-0.36,2.9],["1997-03",-0.1,-0.7],["1997-04",0.28,-1.0],["1997-05",0.75,-2.2],["1997-06",1.22,-2.3],["1997-07",1.6,-1.2],["1997-08",1.9,-2.4],["1997-09",2.14,-2.4],["1997-10",2.33,-2.4],["1997-11",2.4,-2.0],["1997-12",2.39,-1.6],["1998-01",2.24,-4.4],["1998-02",1.93,-3.4],["1998-03",1.44,-4.0],["1998-04",0.99,-2.4],["1998-05",0.45,0.4],["1998-06",-0.13,1.6],["1998-07",-0.78,2.0],["1998-08",-1.12,1.9],["1998-09",-1.31,1.7],["1998-10",-1.35,1.8],["1998-11",-1.48,1.7],["1998-12",-1.57,2.3],["1999-01",-1.55,3.0],["1999-02",-1.3,1.6],["1999-03",-1.07,2.1],["1999-04",-0.98,2.3],["1999-05",-1.02,0.4],["1999-06",-1.04,0.4],["1999-07",-1.1,0.9],["1999-08",-1.11,0.6],["1999-09",-1.16,-0.1],["1999-10",-1.26,1.6],["1999-11",-1.46,1.7],["1999-12",-1.65,2.4],["2000-01",-1.66,1.1],["2000-02",-1.41,2.7],["2000-03",-1.07,2.2],["2000-04",-0.81,2.0],["2000-05",-0.71,0.6],["2000-06",-0.64,-0.3],["2000-07",-0.55,-0.3],["2000-08",-0.51,1.2],["2000-09",-0.55,1.4],["2000-10",-0.63,1.8],["2000-11",-0.75,3.0],["2000-12",-0.74,1.3],["2001-01",-0.68,1.6],["2001-02",-0.52,2.8],["2001-03",-0.44,1.5],["2001-04",-0.34,0.3],["2001-05",-0.25,-0.8],["2001-06",-0.12,0.5],["2001-07",-0.08,-0.3],["2001-08",-0.13,-0.7],["2001-09",-0.19,0.3],["2001-10",-0.29,-0.1],["2001-11",-0.35,1.1],["2001-12",-0.31,-1.4],["2002-01",-0.15,0.7],["2002-02",0.03,1.8],["2002-03",0.09,-0.4],["2002-04",0.2,-0.1],["2002-05",0.43,-1.4],["2002-06",0.65,-0.4],["2002-07",0.79,-0.8],["2002-08",0.86,-1.6],["2002-09",1.01,-1.0],["2002-10",1.21,-0.6],["2002-11",1.31,-0.7],["2002-12",1.14,-1.8],["2003-01",0.92,-0.3],["2003-02",0.63,-1.1],["2003-03",0.38,-0.5],["2003-04",-0.04,-0.2],["2003-05",-0.26,-0.5],["2003-06",-0.16,-1.0],["2003-07",0.08,0.5],["2003-08",0.21,0.2],["2003-09",0.26,-0.2],["2003-10",0.29,0.0],["2003-11",0.35,-0.5],["2003-12",0.35,1.8],["2004-01",0.37,-2.2],["2004-02",0.31,2.0],["2004-03",0.23,0.7],["2004-04",0.17,-1.5],["2004-05",0.17,1.7],["2004-06",0.28,-1.4],["2004-07",0.47,-0.8],["2004-08",0.64,-0.5],["2004-09",0.7,-0.6],["2004-10",0.67,-0.1],["2004-11",0.66,-1.1],["2004-12",0.69,-1.3],["2005-01",0.64,0.6],["2005-02",0.58,-5.2],["2005-03",0.45,0.5],["2005-04",0.43,-1.0],["2005-05",0.29,-1.3],["2005-06",0.11,0.7],["2005-07",-0.06,0.3],["2005-08",-0.14,-0.6],["2005-09",-0.11,0.6],["2005-10",-0.29,2.0],["2005-11",-0.57,-0.3],["2005-12",-0.84,-0.0],["2006-01",-0.85,2.7],["2006-02",-0.77,0.2],["2006-03",-0.57,2.9],["2006-04",-0.37,1.8],["2006-05",-0.14,-0.8],["2006-06",-0.03,-0.4],["2006-07",0.1,-1.0],["2006-08",0.3,-1.7],["2006-09",0.54,-1.0],["2006-10",0.77,-2.1],["2006-11",0.94,0.1],["2006-12",0.94,-0.5],["2007-01",0.66,-1.3],["2007-02",0.22,-0.1],["2007-03",-0.12,0.3],["2007-04",-0.32,-0.2],["2007-05",-0.38,-0.2],["2007-06",-0.47,0.9],["2007-07",-0.56,-0.5],["2007-08",-0.81,0.7],["2007-09",-1.07,0.3],["2007-10",-1.34,1.2],["2007-11",-1.5,1.4],["2007-12",-1.6,2.7],["2008-01",-1.64,2.9],["2008-02",-1.52,4.4],["2008-03",-1.29,2.4],["2008-04",-1.01,1.1],["2008-05",-0.84,-0.1],["2008-06",-0.61,1.0],["2008-07",-0.37,0.5],["2008-08",-0.23,1.7],["2008-09",-0.24,2.0],["2008-10",-0.35,2.1],["2008-11",-0.55,2.2],["2008-12",-0.73,2.4],["2009-01",-0.85,1.8],["2009-02",-0.79,3.1],["2009-03",-0.61,0.7],["2009-04",-0.33,1.3],["2009-05",0.01,-0.2],["2009-06",0.28,0.2],["2009-07",0.45,0.4],["2009-08",0.58,-0.3],["2009-09",0.71,0.5],["2009-10",1.01,-2.0],["2009-11",1.36,-1.0],["2009-12",1.56,-1.2],["2010-01",1.5,-1.8],["2010-02",1.22,-2.4],["2010-03",0.84,-1.1],["2010-04",0.35,2.0],["2010-05",-0.17,1.5],["2010-06",-0.66,0.6],["2010-07",-1.05,3.0],["2010-08",-1.35,3.0],["2010-09",-1.56,3.7],["2010-10",-1.64,2.9],["2010-11",-1.64,2.1],["2010-12",-1.54,4.8],["2011-01",-1.31,3.8],["2011-02",-1.04,4.5],["2011-03",-0.8,4.2],["2011-04",-0.62,3.1],["2011-05",-0.46,0.6],["2011-06",-0.37,0.4],["2011-07",-0.43,1.6],["2011-08",-0.58,0.7],["2011-09",-0.79,1.7],["2011-10",-0.96,1.2],["2011-11",-1.02,1.8],["2011-12",-0.92,4.1],["2012-01",-0.72,1.8],["2012-02",-0.57,0.8],["2012-03",-0.46,1.2],["2012-04",-0.36,-0.4],["2012-05",-0.17,0.1],["2012-06",0.06,-0.7],["2012-07",0.3,-0.1],["2012-08",0.41,-0.3],["2012-09",0.41,0.4],["2012-10",0.31,0.5],["2012-11",0.13,0.4],["2012-12",-0.1,-1.0],["2013-01",-0.29,-0.1],["2013-02",-0.29,-0.4],["2013-03",-0.21,2.5],["2013-04",-0.19,0.4],["2013-05",-0.27,1.3],["2013-06",-0.34,2.0],["2013-07",-0.35,1.3],["2013-08",-0.28,0.3],["2013-09",-0.21,0.5],["2013-10",-0.13,-0.1],["2013-11",-0.1,1.2],["2013-12",-0.15,0.1],["2014-01",-0.28,2.4],["2014-02",-0.32,0.1],["2014-03",-0.14,-1.5],["2014-04",0.15,1.3],["2014-05",0.31,0.9],["2014-06",0.23,0.3],["2014-07",0.1,-0.3],["2014-08",0.11,-1.2],["2014-09",0.28,-1.2],["2014-10",0.54,-1.0],["2014-11",0.71,-1.5],["2014-12",0.77,-0.9],["2015-01",0.69,-1.4],["2015-02",0.61,0.4],["2015-03",0.65,-1.2],["2015-04",0.81,-0.1],["2015-05",1.02,-1.2],["2015-06",1.25,-0.9],["2015-07",1.57,-1.9],["2015-08",1.91,-2.4],["2015-09",2.21,-2.7],["2015-10",2.47,-2.8],["2015-11",2.64,-0.8],["2015-12",2.75,-0.9],["2016-01",2.63,-3.6],["2016-02",2.28,-3.2],["2016-03",1.71,-0.1],["2016-04",1.05,-2.0],["2016-05",0.49,0.7],["2016-06",0.0,1.1],["2016-07",-0.31,0.7],["2016-08",-0.5,1.2],["2016-09",-0.58,2.0],["2016-10",-0.64,-0.4],["2016-11",-0.6,-0.2],["2016-12",-0.45,0.5],["2017-01",-0.19,0.3],["2017-02",-0.02,-0.1],["2017-03",0.18,1.5],["2017-04",0.31,-0.3],["2017-05",0.4,0.4],["2017-06",0.39,-0.7],["2017-07",0.19,1.3],["2017-08",-0.07,0.9],["2017-09",-0.34,1.0],["2017-10",-0.6,1.5],["2017-11",-0.77,1.5],["2017-12",-0.86,-0.2],["2018-01",-0.77,1.8],["2018-02",-0.71,-0.8],["2018-03",-0.57,2.4],["2018-04",-0.39,0.8],["2018-05",-0.13,0.6],["2018-06",0.06,-0.2],["2018-07",0.14,0.4],["2018-08",0.27,-0.5],["2018-09",0.53,-1.5],["2018-10",0.81,0.6],["2018-11",0.97,-0.1],["2018-12",0.92,1.7],["2019-01",0.89,-0.1],["2019-02",0.86,-2.3],["2019-03",0.84,-0.5],["2019-04",0.77,0.2],["2019-05",0.64,-0.7],["2019-06",0.52,-0.7],["2019-07",0.33,-0.6],["2019-08",0.19,-0.2],["2019-09",0.23,-1.9],["2019-10",0.39,-0.6],["2019-11",0.58,-1.4],["2019-12",0.66,-0.9],["2020-01",0.64,0.3],["2020-02",0.63,-0.1],["2020-03",0.53,-0.2],["2020-04",0.3,0.3],["2020-05",0.01,0.7],["2020-06",-0.23,-0.6],["2020-07",-0.36,0.7],["2020-08",-0.53,1.8],["2020-09",-0.85,1.5],["2020-10",-1.12,0.8],["2020-11",-1.2,1.1],["2020-12",-1.08,3.0],["2021-01",-0.91,3.2],["2021-02",-0.79,2.5],["2021-03",-0.71,0.6],["2021-04",-0.55,0.6],["2021-05",-0.39,0.8],["2021-06",-0.3,0.7],["2021-07",-0.35,2.3],["2021-08",-0.45,1.0],["2021-09",-0.63,1.3],["2021-10",-0.76,1.2],["2021-11",-0.91,1.6],["2021-12",-0.87,2.5],["2022-01",-0.82,0.8],["2022-02",-0.79,1.8],["2022-03",-0.86,2.9],["2022-04",-0.95,2.8],["2022-05",-0.9,2.4],["2022-06",-0.78,2.8],["2022-07",-0.76,1.3],["2022-08",-0.87,1.7],["2022-09",-0.97,2.7],["2022-10",-0.94,2.8],["2022-11",-0.85,0.5],["2022-12",-0.71,3.5],["2023-01",-0.54,2.3],["2023-02",-0.29,2.3],["2023-03",-0.02,0.3],["2023-04",0.27,0.4],["2023-05",0.57,-1.7],["2023-06",0.84,0.4],["2023-07",1.12,-0.4],["2023-08",1.37,-1.4],["2023-09",1.6,-2.1],["2023-10",1.83,-0.8],["2023-11",1.99,-1.3],["2023-12",2.06,-0.4],["2024-01",1.92,0.8],["2024-02",1.62,-2.3],["2024-03",1.26,0.6],["2024-04",0.82,-0.3],["2024-05",0.49,0.8],["2024-06",0.22,0.1],["2024-07",0.08,-1.2],["2024-08",-0.07,1.5],["2024-09",-0.17,-0.2],["2024-10",-0.21,0.8],["2024-11",-0.3,0.8],["2024-12",-0.42,1.9],["2025-01",-0.45,0.3],["2025-02",-0.24,0.9],["2025-03",-0.06,2.8],["2025-04",0.02,0.9],["2025-05",-0.02,0.7],["2025-06",-0.04,0.5],["2025-07",-0.11,1.0],["2025-08",-0.26,0.7],["2025-09",-0.43,0.1],["2025-10",-0.57,1.9],["2025-11",-0.61,1.8],["2025-12",-0.6,-0.0],["2026-01",-0.39,1.8],["2026-02",-0.21,2.4],["2026-03",0.11,2.0],["2026-04",0.46,-1.1],["2026-05",0.95,-1.5],["2026-06",1.39,-2.4],["2026-07",1.8,-4.0],["2026-08",-9999.0,-9999.0],["2026-09",-9999.0,-9999.0],["2026-10",-9999.0,-9999.0],["2026-11",-9999.0,-9999.0],["2026-12",-9999.0,-9999.0]];
+  var MINUS = '−';
+
+  function fmt(v, d, plus) {
+    if (v == null || isNaN(v)) return '–';
+    var a = Math.abs(v).toFixed(d);
+    if (Number(a) === 0) return a;
+    return (v < 0 ? MINUS : (plus ? '+' : '')) + a;
+  }
+  function el(id) { return document.getElementById(id); }
+
+  /* 1. 불러오기와 전처리: -9999는 결측으로 제외 */
+  var rows = RAW.map(function (r) {
+    return { ym: r[0], oni: r[1] <= -99 ? null : r[1], soi: r[2] <= -99 ? null : r[2], soi3: null };
+  });
+  for (var i = 1; i < rows.length - 1; i++) {
+    var a = rows[i - 1].soi, b = rows[i].soi, c = rows[i + 1].soi;
+    if (a != null && b != null && c != null) rows[i].soi3 = (a + b + c) / 3;
+  }
+  var an = rows.filter(function (r) { return r.ym >= '1991-01' && r.ym <= '2025-12' && r.oni != null && r.soi != null; });
+  var missing = rows.filter(function (r) { return r.oni == null || r.soi == null; });
+
+  /* 2. 통계 */
+  function stats(xs, ys) {
+    var n = xs.length, mx = 0, my = 0, k;
+    for (k = 0; k < n; k++) { mx += xs[k]; my += ys[k]; }
+    mx /= n; my /= n;
+    var sxx = 0, syy = 0, sxy = 0;
+    for (k = 0; k < n; k++) { var dx = xs[k] - mx, dy = ys[k] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+    var r = sxy / Math.sqrt(sxx * syy), slope = sxy / sxx;
+    return { n: n, r: r, slope: slope, icpt: my - slope * mx, r2: r * r };
+  }
+  function mean(list) { return list.reduce(function (x, d) { return x + d.soi; }, 0) / list.length; }
+  function regime(o) { return o >= 0.5 ? 'el' : (o <= -0.5 ? 'la' : 'neu'); }
+  function regimeText(o) { return o >= 0.5 ? '엘니뇨 기준 이상' : (o <= -0.5 ? '라니냐 기준 이하' : '기준 사이'); }
+
+  var s = 0, e = an.length - 1, MINLEN = 12;
+  function idx(ym) { for (var k = 0; k < an.length; k++) if (an[k].ym === ym) return k; return 0; }
+  var PRESETS = [
+    { label: '전체 1991~2025', s: 0, e: an.length - 1 },
+    { label: '1997~98', s: idx('1997-01'), e: idx('1998-12') },
+    { label: '2015~16', s: idx('2015-01'), e: idx('2016-12') },
+    { label: '2023~24', s: idx('2023-01'), e: idx('2024-12') }
+  ];
+
+  /* 그래프에 이름표를 달 대표 사건: 정해 둔 기간 안에서 ONI가 가장 높거나(엘니뇨) 낮은(라니냐) 달 */
+  var EVENTS = [
+    { t: '1997~98 엘니뇨', a: '1997-01', b: '1998-12', k: 'max' },
+    { t: '1998~2001 라니냐', a: '1998-07', b: '2001-03', k: 'min' },
+    { t: '2010~11 라니냐', a: '2010-06', b: '2011-12', k: 'min' },
+    { t: '2015~16 엘니뇨', a: '2015-01', b: '2016-12', k: 'max' },
+    { t: '2023~24 엘니뇨', a: '2023-01', b: '2024-12', k: 'max' }
+  ];
+  EVENTS.forEach(function (ev) {
+    var lo = idx(ev.a), hi = idx(ev.b), best = lo;
+    for (var k = lo; k <= hi; k++) { if (ev.k === 'max' ? an[k].oni > an[best].oni : an[k].oni < an[best].oni) best = k; }
+    ev.i = best;
+  });
+
+  /* 3. 축 눈금 */
+  function niceStep(span, target) {
+    var raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+  }
+  function ticks(lo, hi, target) {
+    var st = niceStep(hi - lo, target), t = [], v = Math.ceil(lo / st) * st;
+    for (; v <= hi + 1e-9; v += st) t.push(Math.round(v / st) * st);
+    return t;
+  }
+  function tickLabel(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? fmt(v, 0) : fmt(v, 1); }
+
+  /* 4. 시계열 그래프 */
+  var chartEl = el('chart');
+  function drawChart() {
+    var sub = an.slice(s, e + 1), n = sub.length;
+    var W = Math.max(280, chartEl.clientWidth), H = W < 520 ? 290 : 360;
+    var m = { l: 50, r: 12, t: 16, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var vals = [];
+    sub.forEach(function (d) { vals.push(d.oni); if (d.soi3 != null) vals.push(-d.soi3); });
+    var lo = Math.min.apply(null, vals.concat([-0.8])), hi = Math.max.apply(null, vals.concat([0.8]));
+    var pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    var step = n > 1 ? iw / (n - 1) : iw;
+    function X(i) { return m.l + i * step; }
+    function Y(v) { return m.t + (hi - v) / (hi - lo) * ih; }
+
+    var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ONI와 부호를 뒤집은 SOI의 월별 변화">';
+    out += '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke-width="1.6" class="hatchline"/></pattern>' +
+           '<clipPath id="clip"><rect x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '"/></clipPath></defs>';
+
+    var yt = ticks(lo, hi, 6);
+    out += '<g class="grid">';
+    yt.forEach(function (v) { out += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>'; });
+    out += '</g>';
+
+    /* 엘니뇨·라니냐 구간: 연속한 달을 하나의 띠로 */
+    var runs = [], cur = null;
+    sub.forEach(function (d, i) {
+      var g = regime(d.oni);
+      if (g === 'neu') { cur = null; return; }
+      if (cur && cur.g === g) cur.j = i; else { cur = { g: g, i: i, j: i }; runs.push(cur); }
+    });
+    out += '<g clip-path="url(#clip)">';
+    runs.forEach(function (r) {
+      var x0 = X(r.i) - step / 2, x1 = X(r.j) + step / 2;
+      out += '<rect x="' + x0 + '" y="' + m.t + '" width="' + Math.max(1, x1 - x0) + '" height="' + ih + '" fill="' + (r.g === 'el' ? 'var(--elnino)' : 'url(#hatch)') + '"/>';
+    });
+    out += '</g>';
+
+    out += '<line class="thr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0.5) + '" y2="' + Y(0.5) + '"/>';
+    out += '<line class="thr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(-0.5) + '" y2="' + Y(-0.5) + '"/>';
+    out += '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+
+    function path(get) {
+      var d = '', pen = false;
+      sub.forEach(function (row, i) {
+        var v = get(row);
+        if (v == null) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true;
+      });
+      return d;
+    }
+    out += '<path d="' + path(function (r) { return r.soi3 == null ? null : -r.soi3; }) + '" fill="none" stroke="var(--soi)" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round" clip-path="url(#clip)"/>';
+    out += '<path d="' + path(function (r) { return r.oni; }) + '" fill="none" stroke="var(--oni)" stroke-width="2.6" stroke-linejoin="round" clip-path="url(#clip)"/>';
+
+    /* 대표 사건 이름표 (보이는 구간 안에 있고, 서로 겹치지 않을 때만) */
+    out += '<g class="ann">';
+    var prev = { max: [], min: [] };   /* 위쪽(엘니뇨) 이름표와 아래쪽(라니냐) 이름표는 따로 겹침을 검사 */
+    EVENTS.forEach(function (ev) {
+      var li = ev.i - s; if (li < 0 || li >= n) return;
+      var d = sub[li], w = ev.t.length * 7.6;
+      var tx = Math.max(m.l + w / 2, Math.min(W - m.r - w / 2, X(li)));
+      var list = prev[ev.k];
+      for (var q = 0; q < list.length; q++) if (Math.abs(tx - list[q].x) < (w + list[q].w) / 2 + 8) return;
+      list.push({ x: tx, w: w });
+      var yo = Y(d.oni), ys = d.soi3 == null ? yo : Y(-d.soi3), y1, y2, val = 'ONI ' + fmt(d.oni, 2, true);
+      if (ev.k === 'max') { y2 = Math.max(m.t + 24, Math.min(yo, ys) - 9); y1 = y2 - 13; }
+      else { y1 = Math.min(m.t + ih - 17, Math.max(yo, ys) + 19); y2 = y1 + 13; }
+      out += '<circle cx="' + X(li) + '" cy="' + yo + '" r="4.5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>';
+      out += '<text x="' + tx + '" y="' + y1 + '">' + ev.t + '</text><text x="' + tx + '" y="' + y2 + '" style="font-weight:400">' + val + '</text>';
+    });
+    out += '</g>';
+
+    out += '<g class="axis">';
+    out += '<text transform="translate(12 ' + (m.t + ih / 2) + ') rotate(-90)" text-anchor="middle">지수 값 (ONI는 ℃ 편차, SOI는 표준화 값)</text>';
+    yt.forEach(function (v) { out += '<text x="' + (m.l - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + tickLabel(v) + '</text>'; });
+    var spanY = n / 12, every = spanY <= 3 ? 1 : spanY <= 8 ? 2 : 5;
+    if (spanY > 7 * every) every = spanY <= 40 ? 5 : 10;
+    var lastX = -1e9;
+    sub.forEach(function (d, i) {
+      if (d.ym.slice(5) !== '01') return;
+      var yr = +d.ym.slice(0, 4);
+      if (yr % every !== 0) return;
+      var x = X(i);
+      if (x < m.l - 1 || x - lastX < 34) return;
+      lastX = x;
+      out += '<line x1="' + x + '" x2="' + x + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih + 4) + '" stroke="var(--ink2)"/>';
+      out += '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle">' + yr + '</text>';
+    });
+    out += '</g>';
+    out += '<g id="hv" style="display:none"><line id="hvl" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="var(--ink)" stroke-width="1"/><circle id="hvo" r="4.5" fill="var(--oni)" stroke="var(--surface)" stroke-width="2"/><circle id="hvs" r="4.5" fill="var(--soi)" stroke="var(--surface)" stroke-width="2"/></g>';
+    out += '<rect id="hit" x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent"/>';
+    out += '</svg><div class="tip" id="ctip" hidden></div>';
+    chartEl.innerHTML = out;
+
+    var svg = chartEl.querySelector('svg'), tip = el('ctip'), hv = el('hv');
+    function show(ev) {
+      var rect = svg.getBoundingClientRect(), px = ev.clientX - rect.left;
+      var i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / step))), d = sub[i];
+      hv.style.display = '';
+      el('hvl').setAttribute('x1', X(i)); el('hvl').setAttribute('x2', X(i));
+      el('hvo').setAttribute('cx', X(i)); el('hvo').setAttribute('cy', Y(d.oni));
+      var sv = d.soi3 == null ? null : -d.soi3;
+      el('hvs').setAttribute('cx', X(i)); el('hvs').setAttribute('cy', sv == null ? -20 : Y(sv));
+      tip.innerHTML = '<b>' + d.ym + '</b><br>ONI ' + fmt(d.oni, 2, true) + ' · SOI ' + fmt(d.soi, 1, true) +
+        '<br><small>SOI 3개월 평균 ' + fmt(d.soi3, 1, true) + ' · ' + regimeText(d.oni) + '</small>';
+      tip.hidden = false;
+      var tw = tip.offsetWidth, left = X(i) + 14;
+      if (left + tw > W) left = X(i) - 14 - tw;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (m.t + 6) + 'px';
+    }
+    function hide() { hv.style.display = 'none'; tip.hidden = true; }
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', hide);
+  }
+
+  /* 5. 산점도와 회귀 */
+  var scEl = el('scatter');
+  function drawScatter(sub, st) {
+    var W = Math.max(280, scEl.clientWidth), H = 300;
+    var m = { l: 40, r: 12, t: 10, b: 38 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var xs = sub.map(function (d) { return d.oni; }), ys = sub.map(function (d) { return d.soi; });
+    var xlo = Math.min.apply(null, xs.concat([-0.5])) - 0.2, xhi = Math.max.apply(null, xs.concat([0.5])) + 0.2;
+    var ylo = Math.min.apply(null, ys.concat([-1])) - 0.5, yhi = Math.max.apply(null, ys.concat([1])) + 0.5;
+    function X(v) { return m.l + (v - xlo) / (xhi - xlo) * iw; }
+    function Y(v) { return m.t + (yhi - v) / (yhi - ylo) * ih; }
+    var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ONI와 SOI의 산점도와 회귀선">';
+    var xt = ticks(xlo, xhi, 6), yt = ticks(ylo, yhi, 6);
+    out += '<g class="grid">';
+    xt.forEach(function (v) { out += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>'; });
+    yt.forEach(function (v) { out += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>'; });
+    out += '</g>';
+    out += '<line class="zero" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    sub.forEach(function (d) {
+      var g = regime(d.oni), cx = X(d.oni).toFixed(1), cy = Y(d.soi).toFixed(1);
+      if (g === 'el') out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.3" fill="var(--oni)" fill-opacity="0.8"/>';
+      else if (g === 'la') out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.1" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-opacity="0.75"/>';
+      else out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.5" fill="var(--ink2)" fill-opacity="0.35"/>';
+    });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    out += '<line x1="' + X(x0) + '" y1="' + Y(st.icpt + st.slope * x0) + '" x2="' + X(x1) + '" y2="' + Y(st.icpt + st.slope * x1) + '" stroke="var(--ink)" stroke-width="2"/>';
+    out += '<g class="axis">';
+    xt.forEach(function (v) { out += '<text x="' + X(v) + '" y="' + (m.t + ih + 15) + '" text-anchor="middle">' + tickLabel(v) + '</text>'; });
+    yt.forEach(function (v) { out += '<text x="' + (m.l - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + tickLabel(v) + '</text>'; });
+    out += '<text x="' + (m.l + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">ONI (바다 수온 편차)</text>';
+    out += '<text transform="translate(12 ' + (m.t + ih / 2) + ') rotate(-90)" text-anchor="middle">SOI (기압 차이 지수)</text>';
+    out += '</g><circle id="scr" r="7" fill="none" stroke="var(--ink)" stroke-width="2" style="display:none"/></svg><div class="tip" id="stip" hidden></div>';
+    scEl.innerHTML = out;
+
+    var svg = scEl.querySelector('svg'), tip = el('stip'), ring = el('scr');
+    function near(ev) {
+      var rect = svg.getBoundingClientRect(), px = ev.clientX - rect.left, py = ev.clientY - rect.top, best = null, bd = 1e9;
+      sub.forEach(function (d) { var dx = X(d.oni) - px, dy = Y(d.soi) - py, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = d; } });
+      if (!best || bd > 18 * 18) { ring.style.display = 'none'; tip.hidden = true; return; }
+      ring.style.display = ''; ring.setAttribute('cx', X(best.oni)); ring.setAttribute('cy', Y(best.soi));
+      tip.innerHTML = '<b>' + best.ym + '</b><br>ONI ' + fmt(best.oni, 2, true) + ' · SOI ' + fmt(best.soi, 1, true) + '<br><small>' + regimeText(best.oni) + '</small>';
+      tip.hidden = false;
+      var tw = tip.offsetWidth, left = X(best.oni) + 12;
+      if (left + tw > W) left = X(best.oni) - 12 - tw;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, Y(best.soi) - 54) + 'px';
+    }
+    svg.addEventListener('pointermove', near);
+    svg.addEventListener('pointerdown', near);
+    svg.addEventListener('pointerleave', function () { ring.style.display = 'none'; tip.hidden = true; });
+  }
+
+  /* 6. 최근 상황 (분석 기간 밖의 2026년 값) */
+  var spEl = el('spark');
+  function drawRecent() {
+    var valid = rows.filter(function (r) { return r.oni != null && r.soi != null; });
+    var last = valid[valid.length - 1];
+    var seg = rows.filter(function (r) { return r.ym >= '2025-01' && r.ym <= last.ym && r.oni != null; });
+    var W = Math.max(240, spEl.clientWidth), H = 150, m = { l: 34, r: 56, t: 14, b: 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var vals = seg.map(function (r) { return r.oni; });
+    var lo = Math.min.apply(null, vals.concat([-0.8])) - 0.1, hi = Math.max.apply(null, vals.concat([0.8])) + 0.1;
+    function X(i) { return m.l + i / (seg.length - 1) * iw; }
+    function Y(v) { return m.t + (hi - v) / (hi - lo) * ih; }
+    var d = seg.map(function (r, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(r.oni).toFixed(1); }).join('');
+    var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 ONI 변화">';
+    out += '<line class="thr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0.5) + '" y2="' + Y(0.5) + '"/><line class="thr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(-0.5) + '" y2="' + Y(-0.5) + '"/><line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    out += '<path d="' + d + '" fill="none" stroke="var(--oni)" stroke-width="2.6" stroke-linejoin="round"/>';
+    var ex = X(seg.length - 1), ey = Y(last.oni);
+    out += '<circle cx="' + ex + '" cy="' + ey + '" r="5" fill="var(--oni)" stroke="var(--surface)" stroke-width="2"/>';
+    out += '<g class="axis"><text x="' + (m.l - 6) + '" y="' + (Y(0.5) + 4) + '" text-anchor="end">+0.5</text><text x="' + (m.l - 6) + '" y="' + (Y(-0.5) + 4) + '" text-anchor="end">' + MINUS + '0.5</text>' +
+           '<text x="' + (ex + 9) + '" y="' + (ey + 4) + '" style="fill:var(--ink);font-weight:700">' + fmt(last.oni, 2, true) + '</text>' +
+           '<text x="' + m.l + '" y="' + (H - 5) + '">' + seg[0].ym + '</text><text x="' + (W - m.r) + '" y="' + (H - 5) + '" text-anchor="end">' + last.ym + '</text></g></svg>';
+    spEl.innerHTML = out;
+
+    var run = 0;
+    for (var k = rows.length - 1; k >= 0; k--) { if (rows[k].ym > last.ym) continue; if (rows[k].oni != null && rows[k].oni >= 0.5) run++; else break; }
+    var yr = +last.ym.slice(0, 4), mo = +last.ym.slice(5);
+    var head = yr + '년 ' + mo + '월, ONI가 ';
+    if (last.oni >= 0.5) head += '엘니뇨 기준(+0.5)을 넘었습니다';
+    else if (last.oni <= -0.5) head += '라니냐 기준(' + MINUS + '0.5) 아래에 있습니다';
+    else head += '엘니뇨와 라니냐 기준 사이에 있습니다';
+    el('nowh').textContent = head;
+    var txt = '이 달의 ONI는 <b>' + fmt(last.oni, 2, true) + '</b>, SOI는 <b>' + fmt(last.soi, 1, true) + '</b>입니다.';
+    if (last.oni >= 0.5) txt += ' ONI가 기준을 넘은 지 ' + run + '개월째이고, 공식 판정에는 5개 연속이 필요합니다.';
+    if (last.oni >= 0.5 && last.soi < 0) txt += ' SOI도 음수여서 두 값이 같은 방향(엘니뇨 쪽)을 가리킵니다.';
+    if (last.oni <= -0.5 && last.soi > 0) txt += ' SOI도 양수여서 두 값이 같은 방향(라니냐 쪽)을 가리킵니다.';
+    el('now').innerHTML = txt;
+  }
+
+  /* 7. 화면 갱신 */
+  function verdictFor(r) {
+    var a = Math.abs(r), w = a >= 0.7 ? '강한' : a >= 0.4 ? '뚜렷한' : a >= 0.2 ? '약한' : '거의 없는';
+    if (a < 0.2) return '뚜렷한 관계가 보이지 않습니다.';
+    return w + (r < 0 ? ' 음의 상관: 바다 수온 편차가 클 때 기압 지수는 낮은 경향입니다.' : ' 양의 상관: 두 값이 같은 방향으로 움직이는 경향입니다.');
+  }
+  function update() {
+    var sub = an.slice(s, e + 1), st = stats(sub.map(function (d) { return d.oni; }), sub.map(function (d) { return d.soi; }));
+    var pr = sub.filter(function (d) { return d.soi3 != null; }), st3 = stats(pr.map(function (d) { return d.oni; }), pr.map(function (d) { return d.soi3; }));
+    el('rnum').textContent = fmt(st.r, 2);
+    el('verdict').textContent = verdictFor(st.r);
+
+    var elList = sub.filter(function (d) { return d.oni >= 0.5; }), laList = sub.filter(function (d) { return d.oni <= -0.5; });
+    var epi;
+    if (elList.length && laList.length) {
+      var me = mean(elList), ml = mean(laList);
+      epi = '엘니뇨였던 달(' + elList.length + '개월)의 SOI 평균은 ' + fmt(me, 2, true) + ', 라니냐였던 달(' + laList.length + '개월)은 ' + fmt(ml, 2, true) + '입니다.' + (me < 0 && ml > 0 ? ' 부호가 서로 반대입니다.' : '');
+    } else if (elList.length) epi = '이 구간에는 엘니뇨였던 달만 ' + elList.length + '개월 있고, SOI 평균은 ' + fmt(mean(elList), 2, true) + '입니다.';
+    else if (laList.length) epi = '이 구간에는 라니냐였던 달만 ' + laList.length + '개월 있고, SOI 평균은 ' + fmt(mean(laList), 2, true) + '입니다.';
+    else epi = '이 구간에는 엘니뇨나 라니냐 기준을 넘은 달이 없습니다.';
+    el('epi').textContent = epi;
+    el('rfine').textContent = 'SOI를 3개월 이동평균하면 r은 ' + fmt(st3.r, 2) + '입니다.' + (st.n < 36 ? ' 구간이 짧아 참고용으로만 봐 주세요.' : '');
+    el('rng').textContent = '위 그래프에서 고른 구간(' + sub[0].ym + '~' + sub[sub.length - 1].ym + ', ' + st.n + '개월)의 월별 값 기준입니다.';
+
+    var nEl = elList.length, nLa = laList.length;
+    el('legend').innerHTML =
+      '<span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--oni)" stroke-width="2.6"/></svg>ONI (바다 수온 편차)</span>' +
+      '<span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--soi)" stroke-width="2" stroke-dasharray="6 4"/></svg>' + MINUS + 'SOI (기압 차이 지수, 3개월 이동평균, 부호 반대)</span>' +
+      '<span><svg width="16" height="12"><rect width="16" height="12" fill="var(--elnino)" stroke="var(--line)"/></svg>엘니뇨 구간 ' + nEl + '개월</span>' +
+      '<span><svg width="16" height="12"><defs><pattern id="hl" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke-width="1.4" class="hatchline"/></pattern></defs><rect width="16" height="12" fill="url(#hl)" stroke="var(--line)"/></svg>라니냐 구간 ' + nLa + '개월</span>' +
+      '<span class="fine">구간은 ONI ±0.5로 단순화한 기준</span>';
+
+    var shown = sub[0].ym + '~' + sub[sub.length - 1].ym;
+    el('prep').textContent = '불러온 ' + rows.length + '개월 중 결측(' + MINUS + '9999) ' + missing.length + '개월 제외' +
+      (missing.length ? '(' + missing[0].ym + '~' + missing[missing.length - 1].ym + ')' : '') + ' · 분석 구간 ' + an[0].ym + '~' + an[an.length - 1].ym + ' ' + an.length + '개월 · 지금 표시 ' + shown + ' ' + sub.length + '개월';
+
+    el('s0v').textContent = an[s].ym; el('s1v').textContent = an[e].ym;
+    el('s0').value = s; el('s1').value = e;
+    Array.prototype.forEach.call(el('presets').children, function (b, i) { b.setAttribute('aria-pressed', PRESETS[i].s === s && PRESETS[i].e === e ? 'true' : 'false'); });
+
+    el('regstats').innerHTML = '<span>기울기 <b>' + fmt(st.slope, 2) + '</b></span><span>R² <b>' + st.r2.toFixed(2) + '</b></span>' +
+      '<span>' + (st.slope < 0 ? 'ONI가 1 오르면 SOI는 평균 ' + Math.abs(st.slope).toFixed(2) + ' 내려갑니다' : 'ONI가 1 오르면 SOI는 평균 ' + st.slope.toFixed(2) + ' 오릅니다') + '</span>' +
+      '<span>ONI로 SOI 변동의 약 ' + Math.round(st.r2 * 100) + '%가 설명됩니다</span>';
+    drawChart(); drawScatter(sub, st);
+  }
+
+  /* 8. 조작 */
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = p.label;
+    b.addEventListener('click', function () { s = p.s; e = p.e; update(); });
+    el('presets').appendChild(b);
+  });
+  el('s0').max = an.length - 1; el('s1').max = an.length - 1; el('s1').value = e;
+  el('s0').addEventListener('input', function (ev) { s = Math.min(+ev.target.value, e - (MINLEN - 1)); s = Math.max(0, s); update(); });
+  el('s1').addEventListener('input', function (ev) { e = Math.max(+ev.target.value, s + (MINLEN - 1)); e = Math.min(an.length - 1, e); update(); });
+
+  var t = null;
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { update(); drawRecent(); }, 80); });
+  update(); drawRecent();
+
+  /* 엘니뇨·라니냐가 5개월 이상 이어진 시기마다 SOI 평균의 부호를 확인 (분석 구간 전체 기준) */
+  (function () {
+    function runs(cond) {
+      var out = [], cur = [];
+      an.forEach(function (d) { if (cond(d.oni)) cur.push(d); else { if (cur.length >= 5) out.push(cur); cur = []; } });
+      if (cur.length >= 5) out.push(cur);
+      return out;
+    }
+    var E = runs(function (v) { return v >= 0.5; }), L = runs(function (v) { return v <= -0.5; });
+    var kE = E.filter(function (r) { return mean(r) < 0; }).length, kL = L.filter(function (r) { return mean(r) > 0; }).length;
+    function word(k, n) { return k === n ? n + '번 모두' : n + '번 중 ' + k + '번'; }
+    el('epruns').textContent = 'ONI가 +0.5 이상으로 5개월 이상 이어진 엘니뇨 ' + word(kE, E.length) + '에서 SOI 평균이 음수였고, ONI가 ' + MINUS + '0.5 이하로 5개월 이상 이어진 라니냐 ' + word(kL, L.length) + '에서 SOI 평균이 양수였습니다.';
+  })();
+
+  /* 이상치 점검: 극단값(SOI 절댓값 3 이상)은 실제 엘니뇨·라니냐 때의 값이라 제거하지 않음. 빼도 결과가 비슷한지만 확인해서 보여 줌 */
+  (function () {
+    var keep = an.filter(function (d) { return Math.abs(d.soi) < 3; });
+    var all = stats(an.map(function (d) { return d.oni; }), an.map(function (d) { return d.soi; }));
+    var st = stats(keep.map(function (d) { return d.oni; }), keep.map(function (d) { return d.soi; }));
+    el('outl').textContent = '극단값(SOI의 절댓값이 큰 달)은 실제 엘니뇨·라니냐 때의 값이라 제거하지 않았습니다. 참고로 SOI의 절댓값이 3 이상인 ' + (an.length - keep.length) + '개월을 빼고 계산해도 r은 ' + fmt(st.r, 2) + '로(전체 ' + fmt(all.r, 2) + ') 같은 방향이고 강도도 비슷합니다.';
+  })();
+})();
+</script>
+
+</body>
+</html>

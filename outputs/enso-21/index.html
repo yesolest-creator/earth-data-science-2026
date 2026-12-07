@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONI와 SOI로 보는 엘니뇨와 라니냐</title>
+<style>
+  :root {
+    --bg: #F2F5F8;
+    --card: #FFFFFF;
+    --ink: #2B3949;
+    --ink2: #566676;
+    --muted: #7E8B98;
+    --line: #DFE5EB;
+    --grid: #E8EDF1;
+    --nino-bg: #FBE1D0;
+    --nina-bg: #D6EAF7;
+    --neu-bg: #EEF0F2;
+    --oni: #C4512F;
+    --soi: #2B6CB0;
+    --pt-nino: #D0623A;
+    --pt-nina: #2F7BC9;
+    --pt-neu: #857F78;
+    --accent: #3B5B7A;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 20px 48px; }
+
+  /* 상단 */
+  .page { position: relative; overflow-x: clip; }
+  header.hero { position: relative; z-index: 1; padding: 64px 0 40px; }
+  .glow {
+    position: absolute; pointer-events: none; z-index: 0; border-radius: 50%;
+    width: 900px; height: 900px; top: -360px; left: max(-420px, calc(50% - 860px));
+    background: radial-gradient(circle at center,
+      rgba(252, 208, 178, 0.50) 0%, rgba(252, 214, 190, 0.34) 22%,
+      rgba(253, 226, 208, 0.18) 42%, rgba(254, 238, 228, 0.06) 58%, rgba(255, 245, 238, 0) 70%);
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .hero-top { padding: 8px 0 30px; }
+  .eyebrow { font-size: 15px; color: var(--ink2); letter-spacing: 0.04em; margin: 0 0 10px; }
+  h1 { font-size: 52px; line-height: 1.25; margin: 0; letter-spacing: -0.02em; }
+  .keylines { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .keyline {
+    background: var(--card); border-radius: var(--radius); padding: 18px 22px;
+    border: 1px solid var(--line); font-size: 19px; font-weight: 700; line-height: 1.45;
+  }
+  .keyline small { display: block; font-size: 14px; font-weight: 400; color: var(--ink2); margin-top: 6px; }
+
+  section { margin-top: 28px; }
+  h2 { font-size: 22px; margin: 0 0 6px; }
+  .lead { color: var(--ink2); margin: 0 0 16px; }
+  .card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); padding: 22px; }
+
+  /* 지수 소개 */
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .idx h3 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .idx .tag { font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--bg); color: var(--ink2); }
+  .idx p { margin: 8px 0 0; color: var(--ink); }
+  .swatch-line { display: inline-block; width: 22px; height: 3px; border-radius: 2px; vertical-align: middle; }
+  /* 엘니뇨·라니냐 비교 카드 */
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .vs-card { border-radius: 20px; padding: 22px 22px 18px; border: 1px solid var(--line); }
+  .vs-card.nino { background: linear-gradient(165deg, #FFEBDC 0%, #FFF6EF 45%, #FFFFFF 100%); }
+  .vs-card.nina { background: linear-gradient(165deg, #E6F4FD 0%, #F2F9FE 45%, #FFFFFF 100%); }
+  .vs-card h3 { margin: 0; font-size: 22px; }
+  .vs-card.nino h3 { color: #A9481F; }
+  .vs-card.nina h3 { color: #22629A; }
+  .vs-card .tagline { margin: 2px 0 14px; color: var(--ink2); font-size: 14.5px; }
+  .vs-card svg.scheme { display: block; width: 100%; height: auto; margin: 4px 0 12px; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .facts li { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.75); }
+  .facts .fk { font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .pills { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .pill { flex: 1; min-width: 120px; border-radius: 14px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); }
+  .pill small { display: block; color: var(--ink2); font-size: 12.5px; }
+  .pill b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  table.compare { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+  table.compare th, table.compare td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.compare thead th { font-size: 14px; color: var(--ink2); font-weight: 600; }
+  table.compare td.nino { background: #FFEBDC; }
+  table.compare td.nina { background: #E6F4FD; }
+  table.compare thead th.nino { color: #B4532A; }
+  table.compare thead th.nina { color: #2A6FA8; }
+  table.compare th.rowh { font-weight: 600; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+
+  /* 탐색 영역: 왼쪽 그래프, 오른쪽 조절과 값 */
+  .explore-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+  .charts { display: grid; gap: 14px; min-width: 0; }
+  .panel { position: sticky; top: 12px; display: grid; gap: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .panel .card { padding: 16px 20px; }
+  .ptitle { font-size: 14px; color: var(--ink2); font-weight: 600; margin: 0 0 6px; }
+  .bigval { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 슬라이더 */
+  .slider { position: relative; height: 30px; margin: 4px 2px 0; }
+  .slider .track { position: absolute; left: 0; right: 0; top: 13px; height: 4px; border-radius: 4px; background: #DCE3E9; }
+  .slider .fill { position: absolute; top: 13px; height: 4px; border-radius: 4px; background: var(--accent); }
+  .slider input[type=range] {
+    position: absolute; left: 0; top: 0; width: 100%; height: 30px; margin: 0;
+    -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none;
+  }
+  .slider input[type=range]:focus { outline: none; }
+  .slider input[type=range]::-webkit-slider-runnable-track { background: transparent; height: 30px; }
+  .slider input[type=range]::-moz-range-track { background: transparent; }
+  .slider input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; pointer-events: auto; cursor: grab;
+    width: 22px; height: 22px; margin-top: 4px; border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(43,57,73,0.25);
+  }
+  .slider input[type=range]::-moz-range-thumb {
+    pointer-events: auto; cursor: grab; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    border: 3px solid var(--accent); box-shadow: 0 1px 4px rgba(43,57,73,0.25);
+  }
+  .slider input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(59,91,122,0.3); }
+  .slider input[type=range]:active::-webkit-slider-thumb { cursor: grabbing; }
+  .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .presets { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; margin-top: 10px; }
+  .qmark {
+    position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; cursor: help;
+    background: var(--bg); border: 1.5px solid var(--accent); color: var(--accent);
+    font-size: 13px; font-weight: 800; line-height: 1; margin-left: 2px; outline: none;
+  }
+  .qmark:focus-visible { box-shadow: 0 0 0 3px rgba(59,91,122,0.3); }
+  .qtip {
+    position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+    white-space: nowrap; font-size: 12px; font-weight: 500; color: #fff; background: var(--accent);
+    padding: 5px 9px; border-radius: 8px; opacity: 0; visibility: hidden; pointer-events: none; z-index: 6;
+    transform: translate(4px, -50%); transition: opacity .3s ease, transform .3s ease, visibility 0s linear .3s;
+  }
+  .qtip::after { content: ""; position: absolute; left: 100%; top: 50%; transform: translateY(-50%); border: 5px solid transparent; border-left-color: var(--accent); }
+  .qmark:hover .qtip, .qmark:focus-visible .qtip {
+    opacity: 1; visibility: visible; transform: translate(0, -50%);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s;
+  }
+  .presets button {
+    font: inherit; font-size: 12.5px; color: var(--ink); background: var(--bg); white-space: nowrap;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; cursor: pointer;
+  }
+  .presets button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+
+  .chip { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  /* 값 시각화 */
+  .rnum { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 0 0 8px; }
+  .gauge { position: relative; height: 14px; border-radius: 8px; background: #E9EEF2; overflow: visible; }
+  .gauge .gfill { position: absolute; right: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #3B5B7A, #7C9AB6); transition: width .45s ease; }
+  .gauge .gref { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); transition: left .45s ease; }
+  .gscale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .sub { font-size: 13px; color: var(--ink2); margin: 8px 0 0; line-height: 1.5; }
+  .bars { display: grid; gap: 10px; margin-top: 4px; }
+  .barrow .lab { display: flex; justify-content: space-between; font-size: 13.5px; }
+  .barrow .lab b { font-variant-numeric: tabular-nums; font-size: 15px; }
+  .barrow .lab small { color: var(--muted); font-size: 12px; }
+  .dbar { position: relative; height: 12px; margin-top: 4px; border-radius: 6px; background: #EEF1F4; }
+  .dbar .zero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: #9AA6B2; }
+  .dbar .seg { position: absolute; top: 0; bottom: 0; border-radius: 6px; transition: left .45s ease, width .45s ease; }
+  .dscale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  @keyframes bump { 0% { background: #FFF3D6; } 100% { background: transparent; } }
+  .bump { animation: bump .7s ease; border-radius: 6px; }
+  .lagdef { margin-bottom: 16px; }
+  .lagdef { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: center; padding: 16px 20px; }
+  .lagtry { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; }
+
+
+  /* 차트 */
+  .chart { position: relative; width: 100%; -webkit-user-select: none; user-select: none; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--ink2); margin: 0 0 10px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend .box { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .note { font-size: 14px; color: var(--ink2); margin: 12px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chart-title { font-size: 17px; margin: 0 0 4px; }
+  .chart-sub { font-size: 14px; color: var(--ink2); margin: 0 0 12px; }
+  .readout { font-weight: 700; color: var(--ink); }
+
+  .tip {
+    position: absolute; pointer-events: none; background: var(--card); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5;
+    box-shadow: 0 6px 18px rgba(43,57,73,0.12); min-width: 170px; opacity: 0; transition: opacity .1s; z-index: 5;
+  }
+  .tip.on { opacity: 1; }
+  .tip .t { font-weight: 700; margin-bottom: 4px; }
+  .tip .row { display: flex; justify-content: space-between; gap: 14px; }
+  .tip .row b { font-variant-numeric: tabular-nums; }
+  .tip .mk { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .tip .state { margin-top: 4px; font-size: 13px; color: var(--ink2); }
+
+  /* 결론 */
+  .conclusion { margin-top: 40px; }
+  .concl-lead { font-size: 19px; line-height: 1.55; margin: 6px 0 16px; }
+  .concl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .concl-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .concl-card .ck { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink2); }
+  .concl-card .cv { margin: 4px 0 6px; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .concl-card .cv small { font-size: 16px; font-weight: 500; color: var(--muted); }
+  .concl-card .cs { margin: 0; font-size: 14px; color: var(--ink2); line-height: 1.55; }
+  .concl-msg {
+    margin-top: 14px; border-radius: var(--radius); padding: 18px 22px; border: 1px solid #F3DCCB;
+    background: linear-gradient(120deg, #FFF0E5 0%, #FFF8F2 55%, #EEF6FC 100%);
+  }
+  .concl-msg p { margin: 0; font-size: 16px; }
+  .concl-msg p + p { margin-top: 6px; }
+
+  /* 주의 */
+  .caution { background: #FFFBF3; border: 1px solid #EFE2C8; padding: 16px 22px; }
+  .caution h2 { font-size: 16px; margin: 0; }
+  .caution ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink2); }
+  .caution li { margin: 3px 0; }
+
+  footer { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
+  footer h2 { font-size: 16px; color: var(--ink); }
+  footer dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 10px 0 0; }
+  footer dt { font-weight: 600; color: var(--ink); }
+  footer dd { margin: 0; }
+  footer a { color: var(--soi); }
+
+  /* 세로가 짧은 화면에서는 여백을 조금만 줄이고, 그래도 넘치면 오른쪽 칸 안에서 스크롤 */
+  .panel { scrollbar-width: thin; scrollbar-color: #C9D2DA transparent; }
+  .panel::-webkit-scrollbar { width: 6px; }
+  .panel::-webkit-scrollbar-thumb { background: #C9D2DA; border-radius: 6px; }
+  @media (max-height: 820px) and (min-width: 1001px) {
+    .panel { gap: 10px; }
+    .panel .card { padding: 13px 18px; }
+    .sub { margin-top: 6px; }
+    .bars { gap: 8px; }
+  }
+  @media (max-width: 1000px) {
+    .explore-grid { grid-template-columns: 1fr; }
+    .panel { position: static; max-height: none; overflow: visible; order: -1; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) {
+    .grid2, .intro, .vs, .lagdef, .concl-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    body { font-size: 15px; }
+    .wrap { padding: 0 16px 40px; }
+    .hero-inner { padding: 0 16px; }
+    header.hero { padding-top: 40px; }
+    .hero-top { padding: 4px 0 24px; }
+    .glow { width: 620px; height: 620px; top: -260px; left: -300px; }
+    h1 { font-size: 34px; }
+    .keylines { grid-template-columns: 1fr; }
+    .keyline { font-size: 17px; }
+    .card { padding: 16px; }
+    .panel { grid-template-columns: 1fr; }
+    footer dl { grid-template-columns: 1fr; gap: 2px; }
+    footer dd { margin-bottom: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="glow" aria-hidden="true"></div>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <p class="eyebrow">대기와 해양의 상호작용</p>
+      <h1>ONI와 SOI로 보는 엘니뇨와 라니냐</h1>
+    </div>
+    <div class="keylines">
+      <div class="keyline">ONI가 오를수록 SOI는 내려가는 경향이 있다.</div>
+      <div class="keyline">바다와 대기는 함께 변한다.</div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+
+  <section>
+    <h2>두 지수 알아보기</h2>
+    <p class="lead">엘니뇨와 라니냐는 바닷물의 온도만 바뀌는 현상이 아닙니다. 바다의 수온과 대기의 기압이 함께 바뀝니다.</p>
+    <div class="intro">
+      <div class="card idx">
+        <h3><span class="swatch-line" style="background:var(--oni)"></span>ONI <span class="tag">바다의 수온</span></h3>
+        <p><b>해양 엘니뇨 지수</b>입니다. 적도 태평양 니뇨 3.4 해역(5°N~5°S, 120°W~170°W)의 해수면 수온이 평년보다 몇 ℃ 높거나 낮은지를 3개월씩 평균한 값입니다.</p>
+        <p>양수이면 평년보다 따뜻하고, 음수이면 평년보다 차갑습니다.</p>
+      </div>
+      <div class="card idx">
+        <h3><span class="swatch-line" style="background:var(--soi)"></span>SOI <span class="tag">대기의 기압</span></h3>
+        <p><b>남방진동 지수</b>입니다. 태평양 동쪽 타히티의 해면기압에서 서쪽 호주 다윈의 해면기압을 뺀 차이를 표준화한 값입니다.</p>
+        <p>평상시처럼 동쪽 기압이 높으면 양수, 동서의 기압 차이가 줄거나 뒤집히면 음수가 됩니다.</p>
+      </div>
+    </div>
+    <div class="vs">
+      <article class="vs-card nino">
+        <h3>엘니뇨</h3>
+        <p class="tagline">무역풍이 약해지고, 따뜻한 바닷물이 동쪽으로 퍼집니다.</p>
+        <ul class="facts">
+          <li><span class="fk">무역풍</span><span>약해집니다</span></li>
+          <li><span class="fk">따뜻한 해수</span><span>서쪽에서 동쪽으로 이동합니다</span></li>
+          <li><span class="fk">동태평양</span><span>용승이 약해져 수온이 오릅니다</span></li>
+          <li><span class="fk">기압 배치</span><span>동쪽 기압은 내려가고, 서쪽 기압은 올라갑니다</span></li>
+        </ul>
+        <div class="pills">
+          <div class="pill"><small>ONI</small><b>+0.5 이상</b></div>
+          <div class="pill"><small>SOI</small><b>음수</b></div>
+        </div>
+      </article>
+      <article class="vs-card nina">
+        <h3>라니냐</h3>
+        <p class="tagline">무역풍이 강해지고, 따뜻한 바닷물이 서쪽으로 더 몰립니다.</p>
+        <ul class="facts">
+          <li><span class="fk">무역풍</span><span>강해집니다</span></li>
+          <li><span class="fk">따뜻한 해수</span><span>서쪽으로 더 많이 밀려갑니다</span></li>
+          <li><span class="fk">동태평양</span><span>용승이 강해져 수온이 내려갑니다</span></li>
+          <li><span class="fk">기압 배치</span><span>동쪽 고기압, 서쪽 저기압이 더 뚜렷해집니다</span></li>
+        </ul>
+        <div class="pills">
+          <div class="pill"><small>ONI</small><b>−0.5 이하</b></div>
+          <div class="pill"><small>SOI</small><b>양수</b></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>기간과 시차에 따라 달라지는 관계</h2>
+    <p class="lead">오른쪽에서 기간과 시차를 옮기면 왼쪽 그래프와 오른쪽 값이 함께 바뀝니다. 먼저 시차가 무엇인지 알아봅시다.</p>
+    <div class="card lagdef">
+      <div class="lagdef-text">
+        <h3 class="chart-title">시차란?</h3>
+        <p class="chart-sub" style="margin:0 0 10px">ONI의 어느 달을 SOI의 어느 달과 짝지을지 정하는 간격입니다. 예를 들어 <b>+3개월</b>이면 ONI 1월을 <b>3개월 뒤</b> SOI 4월과 비교합니다.</p>
+        <div class="lagtry">
+          <div class="slider" style="flex:1;margin:0">
+            <div class="track"></div><div class="fill" id="lagFill2"></div>
+            <input type="range" id="lag2" min="-6" max="6" step="1" value="0" aria-label="시차 바꿔 보기">
+          </div>
+          <span class="bigval" id="lagVal2" style="min-width:70px;text-align:right">0개월</span>
+        </div>
+      </div>
+      <div class="lagdef-viz">
+        <div class="chart" id="lagDefViz"></div>
+        <p class="note" id="lagDefNote" style="margin-top:4px">-</p>
+      </div>
+    </div>
+    <div class="explore-grid">
+      <div class="charts">
+<div class="card">
+    <h3 class="chart-title">ONI와 3개월 평균 SOI의 시간에 따른 변화</h3>
+    <p class="chart-sub">왼쪽 축은 ONI(℃), 오른쪽 축은 SOI입니다. 두 축의 0은 같은 높이에 있습니다. 그래프 위에 마우스를 올리거나 손가락을 대면 그 달의 값이 보입니다.</p>
+    <div class="legend">
+      <span><span class="swatch-line" style="background:var(--oni)"></span>ONI (왼쪽 축)</span>
+      <span><span class="swatch-line" style="background:var(--soi)"></span>SOI 3개월 평균 (오른쪽 축)</span>
+      <span><span class="box" style="background:var(--nino-bg)"></span>엘니뇨형 시점 (ONI ≥ +0.5)</span>
+      <span><span class="box" style="background:var(--nina-bg)"></span>라니냐형 시점 (ONI ≤ −0.5)</span>
+      <span><span class="box" style="background:var(--neu-bg)"></span>중립</span>
+    </div>
+    <div class="chart" id="tsChart"><div class="tip" id="tsTip"></div></div>
+    <p class="note">배경색은 그 달의 ONI 값만으로 나눈 것이며, NOAA의 공식 판정(같은 상태가 5회 연속 이어질 때)과는 다릅니다.</p>
+</div>
+<div class="grid2">
+    <div class="card">
+      <h3 class="chart-title">ONI와 SOI의 관계</h3>
+      <p class="chart-sub">점 하나가 한 달입니다. 오른쪽(ONI가 높을수록)으로 갈수록 점이 아래(SOI가 낮음)로 내려갑니다. 시차를 바꾸면 점이 위아래로 움직입니다.</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--pt-nino)"></span>엘니뇨형</span>
+        <span><span class="dot" style="background:var(--pt-nina)"></span>라니냐형</span>
+        <span><span class="dot" style="background:var(--pt-neu)"></span>중립</span>
+        <span><span class="swatch-line" style="background:var(--ink)"></span>지금 시차의 추세선</span>
+        <span id="lg0"><span class="swatch-line" style="background:repeating-linear-gradient(90deg,#8795A3 0 5px,transparent 5px 9px)"></span>시차 0개월 추세선</span>
+      </div>
+      <div class="chart" id="scChart"><div class="tip" id="scTip"></div></div>
+      <p class="note" id="scNote">-</p>
+    </div>
+    <div class="card">
+      <h3 class="chart-title">시차에 따른 상관계수</h3>
+      <p class="chart-sub">SOI를 앞뒤로 옮기면서 상관계수를 다시 계산했습니다. 점을 누르거나 좌우로 끌면 시차가 바뀝니다.</p>
+      <div class="legend">
+        <span><span class="swatch-line" style="background:var(--accent)"></span>상관계수</span>
+        <span><span class="dot" style="background:var(--accent);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--accent)"></span>지금 고른 시차</span>
+      </div>
+      <div class="chart" id="lagChart"><div class="tip" id="lagTip"></div></div>
+      <p class="note" id="lagNote">-</p>
+    </div>
+</div>
+      </div>
+
+      <aside class="panel" aria-label="기간과 시차 조절, 요약 값">
+        <div class="card">
+          <p class="ptitle">기간 <span class="bigval" id="periodVal" style="float:right">1951년 ~ 2026년</span></p>
+          <div class="slider" id="yearSlider">
+            <div class="track"></div><div class="fill" id="yearFill"></div>
+            <input type="range" id="yStart" aria-label="시작 연도">
+            <input type="range" id="yEnd" aria-label="끝 연도">
+          </div>
+          <div class="ends"><span id="yMinLab">1951</span><span id="yMaxLab">2026</span></div>
+          <div class="presets" id="presets">
+            <button type="button" data-s="1951" data-e="2026" title="1951~2026년 전체 기간">전체</button>
+            <button type="button" data-s="1982" data-e="1983" title="1982~83년 엘니뇨 (ONI 최고 +2.14)">82~83</button>
+            <button type="button" data-s="1997" data-e="1998" title="1997~98년 엘니뇨 (ONI 최고 +2.37)">97~98</button>
+            <button type="button" data-s="2015" data-e="2016" title="2015~16년 엘니뇨 (관측 최고 ONI +2.59)">15~16</button>
+            <button type="button" data-s="2023" data-e="2026" title="2023~24년 엘니뇨부터 2026년 엘니뇨형 상태까지">23~26</button>
+            <span class="qmark" tabindex="0" role="button" aria-label="대표 기간 버튼 설명" aria-describedby="qtip">?<span class="qtip" id="qtip" role="tooltip">연도는 강한 엘니뇨가 나타난 시기입니다</span></span>
+          </div>
+          <p class="ptitle" style="margin-top:16px">시차 <span class="bigval" id="lagVal" style="float:right">0개월</span></p>
+          <div class="slider">
+            <div class="track"></div><div class="fill" id="lagFill"></div>
+            <input type="range" id="lag" min="-6" max="6" step="1" value="0" aria-describedby="lagHint" aria-label="시차">
+          </div>
+          <div class="ends"><span>−6</span><span id="lagPair" style="color:var(--ink2);font-weight:600">ONI 7월 ↔ SOI 7월</span><span>+6</span></div>
+          <span id="lagHint" hidden>+3이면 ONI를 3개월 뒤의 SOI와, −3이면 3개월 앞의 SOI와 비교합니다.</span>
+        </div>
+
+        <div class="card">
+          <p class="ptitle">상관계수 (ONI와 3개월 평균 SOI)</p>
+          <div class="rnum" id="sR">-</div>
+          <div class="gauge" aria-hidden="true"><div class="gfill" id="gFill"></div><div class="gref" id="gRef"></div></div>
+          <div class="gscale"><span>−1 완전히 반대로</span><span>0 관계 없음</span></div>
+          <p class="sub" id="sR2">-</p>
+        </div>
+
+        <div class="card">
+          <p class="ptitle">ONI 상태별 SOI 평균 (월별 SOI)</p>
+          <div class="bars">
+            <div class="barrow"><div class="lab"><span><span class="chip" style="background:var(--pt-nino)"></span>엘니뇨형 시점 <small id="sNinoN"></small></span><b id="sNino">-</b></div>
+              <div class="dbar"><div class="seg" id="bNino" style="background:var(--pt-nino)"></div><div class="zero"></div></div></div>
+            <div class="barrow"><div class="lab"><span><span class="chip" style="background:var(--pt-nina)"></span>라니냐형 시점 <small id="sNinaN"></small></span><b id="sNina">-</b></div>
+              <div class="dbar"><div class="seg" id="bNina" style="background:var(--pt-nina)"></div><div class="zero"></div></div></div>
+            <div class="barrow"><div class="lab"><span><span class="chip" style="background:var(--pt-neu)"></span>중립 시점 <small id="sNeuN"></small></span><b id="sNeu">-</b></div>
+              <div class="dbar"><div class="seg" id="bNeu" style="background:var(--pt-neu)"></div><div class="zero"></div></div></div>
+          </div>
+          <div class="dscale"><span>−3 (음수)</span><span>0</span><span>+3 (양수)</span></div>
+          <p class="sub" id="sCount">-</p>
+          <p class="sub">기간 내 ONI 최고값 <b id="sMax">-</b> (<span id="sMaxW">-</span>)</p>
+          <span id="sPeriod" hidden></span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="conclusion">
+    <h2>결론</h2>
+    <p class="concl-lead">1951년부터 2026년까지 <span id="cN">905</span>개월의 자료에서, 바다(ONI)와 대기(SOI)는 <b>강하게 반대로, 거의 같은 시기에</b> 움직였습니다.</p>
+    <div class="concl-grid">
+      <div class="concl-card">
+        <p class="ck">반대로 움직인다</p>
+        <p class="cv" id="cR">−0.835</p>
+        <p class="cs">ONI와 3개월 평균 SOI의 상관계수입니다. ONI가 1℃ 높을 때 SOI는 평균 <span id="cSlope">1.42</span>만큼 낮았습니다.</p>
+      </div>
+      <div class="concl-card">
+        <p class="ck">엘니뇨형이면 SOI는 음수</p>
+        <p class="cv"><span id="cNino">−1.21</span> <small>vs</small> <span id="cNina">+1.64</span></p>
+        <p class="cs">엘니뇨형 시점과 라니냐형 시점의 SOI 평균입니다. 엘니뇨형 시점의 <span id="cNeg">82.4</span>%에서 SOI가 음수였습니다.</p>
+      </div>
+      <div class="concl-card">
+        <p class="ck">거의 같은 시기에 변한다</p>
+        <p class="cv"><span id="cLag">0</span>개월</p>
+        <p class="cs">상관이 가장 강한 시차입니다. 시차를 6개월로 벌리면 상관계수가 <span id="cLag6">−0.38 ~ −0.39</span>로 약해집니다.</p>
+      </div>
+    </div>
+    <div class="concl-msg">
+      <p><b>엘니뇨는 바닷물만 따뜻해지는 현상이 아닙니다.</b> 바다의 수온과 대기의 기압 배치가 함께 바뀌는, 바다와 대기가 하나로 연결된 현상입니다.</p>
+      <p>엘니뇨·라니냐 소식을 접하면 한 달의 값보다 <b>ONI와 SOI의 긴 흐름을 함께</b> 확인해 보세요.</p>
+    </div>
+  </section>
+
+  <section class="card caution">
+    <h2>해석할 때 주의할 점</h2>
+    <ul>
+      <li>ONI는 3개월 평균값이라 SOI도 3개월 평균으로 맞춰 비교했습니다. 그래서 한두 달 차이는 구분하기 어렵습니다.</li>
+      <li>SOI 월값은 날씨 때문에 크게 흔들리므로, 한 달의 값만으로 엘니뇨·라니냐를 판단할 수 없습니다.</li>
+      <li>상관관계는 인과관계가 아닙니다. 바다와 대기는 서로 영향을 주고받습니다.</li>
+      <li>엘니뇨 예측, 우리나라 날씨와의 관계, 특정 재해의 원인은 다루지 않습니다.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <h2>데이터와 처리 방법</h2>
+    <dl>
+      <dt>데이터 출처</dt>
+      <dd>NOAA Physical Sciences Laboratory (PSL) 공개 자료.
+        <a href="https://psl.noaa.gov/data/correlation/oni.data" target="_blank" rel="noopener">ONI</a> (CPC 제공, ERSST v6 기준, 2026년 9월 7일 갱신본) ·
+        <a href="https://psl.noaa.gov/data/correlation/soi.data" target="_blank" rel="noopener">SOI</a> (CPC 제공)</dd>
+      <dt>자료 범위</dt>
+      <dd>ONI 1950년 1월~2026년 8월, SOI 1951년 1월~2026년 7월. 두 자료가 모두 있는 1951년 1월~2026년 7월을 분석했습니다.</dd>
+      <dt>결측값 처리</dt>
+      <dd>ONI의 −99.90, SOI의 −99.99는 값이 없다는 표시이므로 그래프와 통계에서 모두 제외했습니다.</dd>
+      <dt>이동평균</dt>
+      <dd>SOI는 앞 달·그 달·다음 달 세 값이 모두 있을 때만 평균을 냈습니다. 그래서 공통 기간 907개월 중 양 끝 두 달(1951년 1월, 2026년 7월)은 3개월 평균 SOI가 없어, 상관계수는 905개월로 계산했습니다.</dd>
+      <dt>통계 방법</dt>
+      <dd>피어슨 상관계수, 최소제곱 추세선, −6~+6개월 시차 상관. 엘니뇨형·라니냐형·중립 시점의 SOI 평균은 월별 SOI로 계산했습니다.</dd>
+      <dt>주의</dt>
+      <dd>상관계수는 두 값이 함께 움직이는 정도를 나타낼 뿐, 일반적인 인과관계를 의미하지 않습니다.</dd>
+    </dl>
+  </footer>
+</div>
+
+</div>
+<script>
+// 내려받은 원자료 그대로 (연도, 1~12월). ONI 결측값 -99.9, SOI 결측값 -99.99
+const RAW = {"oni":[[1950,-1.32,-1.2,-1.12,-1.08,-1.1,-0.9,-0.62,-0.57,-0.56,-0.62,-0.66,-0.79],[1951,-0.66,-0.36,-0.04,0.16,0.27,0.5,0.71,0.9,1.02,1.03,0.96,0.71],[1952,0.52,0.27,0.33,0.18,-0.07,-0.44,-0.45,-0.2,0.03,0.04,-0.11,0.06],[1953,0.25,0.5,0.48,0.56,0.77,0.74,0.63,0.68,0.59,0.78,0.52,0.56],[1954,0.41,0.35,0.01,-0.27,-0.48,-0.48,-0.67,-0.83,-0.73,-0.52,-0.4,-0.44],[1955,-0.5,-0.48,-0.58,-0.76,-0.78,-0.88,-0.72,-0.92,-1.11,-1.44,-1.59,-1.51],[1956,-1.17,-0.81,-0.57,-0.51,-0.49,-0.47,-0.55,-0.52,-0.43,-0.39,-0.37,-0.39],[1957,-0.27,-0.06,0.26,0.63,0.72,0.82,0.96,1.03,1.12,1.15,1.39,1.62],[1958,1.69,1.59,1.17,0.84,0.57,0.49,0.43,0.32,0.28,0.3,0.36,0.56],[1959,0.6,0.64,0.48,0.39,0.24,0.02,-0.19,-0.23,-0.04,0.11,0.23,0.14],[1960,0.02,0.03,0.06,0.17,0.04,0,0.01,0.15,0.19,0.08,-0.07,-0.07],[1961,0,0.03,0.01,0.05,0.22,0.22,0.08,-0.2,-0.32,-0.22,-0.11,-0.05],[1962,-0.16,-0.17,-0.15,-0.2,-0.19,-0.13,0,-0.1,-0.16,-0.25,-0.25,-0.32],[1963,-0.33,-0.17,0.01,0.13,0.12,0.45,0.76,1.09,1.09,1.13,1.19,1.13],[1964,0.95,0.52,0.06,-0.35,-0.6,-0.66,-0.67,-0.7,-0.72,-0.8,-0.79,-0.75],[1965,-0.51,-0.25,-0.04,0.16,0.47,0.79,1.1,1.27,1.55,1.7,1.82,1.6],[1966,1.24,0.95,0.76,0.43,0.24,0.18,0.25,0.13,-0.09,-0.12,-0.23,-0.35],[1967,-0.46,-0.48,-0.5,-0.37,-0.15,0.05,-0.02,-0.26,-0.4,-0.4,-0.36,-0.42],[1968,-0.62,-0.73,-0.63,-0.48,-0.1,0.17,0.44,0.38,0.34,0.5,0.66,0.93],[1969,0.98,0.98,0.77,0.69,0.62,0.48,0.37,0.41,0.61,0.71,0.81,0.71],[1970,0.46,0.23,0.23,0.28,0.11,-0.26,-0.55,-0.72,-0.69,-0.72,-0.78,-1.1],[1971,-1.29,-1.36,-1.08,-0.81,-0.72,-0.69,-0.68,-0.6,-0.68,-0.78,-0.86,-0.78],[1972,-0.57,-0.27,0.04,0.25,0.48,0.7,1,1.26,1.49,1.69,1.84,1.77],[1973,1.55,1.13,0.56,-0.03,-0.51,-0.8,-0.99,-1.11,-1.26,-1.58,-1.89,-2.04],[1974,-1.87,-1.59,-1.24,-0.99,-0.71,-0.64,-0.46,-0.4,-0.47,-0.69,-0.88,-0.71],[1975,-0.56,-0.55,-0.61,-0.66,-0.8,-0.92,-1.08,-1.12,-1.29,-1.32,-1.47,-1.58],[1976,-1.49,-1.11,-0.65,-0.45,-0.23,0,0.23,0.4,0.6,0.79,0.81,0.84],[1977,0.71,0.66,0.33,0.26,0.26,0.46,0.39,0.35,0.45,0.68,0.84,0.82],[1978,0.71,0.52,0.17,-0.06,-0.28,-0.24,-0.37,-0.37,-0.44,-0.27,-0.07,0.11],[1979,0.19,0.21,0.29,0.32,0.29,0.14,0.09,0.22,0.34,0.47,0.5,0.64],[1980,0.62,0.47,0.35,0.34,0.45,0.4,0.18,-0.06,-0.17,-0.07,0.08,-0.05],[1981,-0.27,-0.42,-0.41,-0.27,-0.28,-0.27,-0.28,-0.23,-0.08,-0.16,-0.19,-0.14],[1982,-0.05,0.02,0.07,0.34,0.65,0.73,0.78,0.99,1.45,1.82,2.03,2.12],[1983,2.14,1.91,1.52,1.23,0.95,0.62,0.25,-0.06,-0.43,-0.76,-0.96,-0.89],[1984,-0.63,-0.51,-0.38,-0.47,-0.55,-0.52,-0.39,-0.22,-0.32,-0.62,-0.95,-1.06],[1985,-1.01,-0.86,-0.85,-0.8,-0.79,-0.6,-0.44,-0.33,-0.31,-0.3,-0.28,-0.36],[1986,-0.4,-0.38,-0.25,-0.17,-0.09,0.02,0.24,0.46,0.64,0.86,1.06,1.21],[1987,1.18,1.13,1.02,0.94,0.95,1.11,1.3,1.46,1.49,1.41,1.2,1],[1988,0.63,0.37,-0.03,-0.45,-0.99,-1.3,-1.3,-1.14,-1.27,-1.54,-1.81,-1.85],[1989,-1.64,-1.38,-1.09,-0.85,-0.61,-0.4,-0.37,-0.36,-0.33,-0.25,-0.12,-0.04],[1990,0.18,0.19,0.3,0.27,0.25,0.25,0.26,0.32,0.31,0.27,0.31,0.34],[1991,0.35,0.26,0.23,0.29,0.49,0.63,0.77,0.67,0.72,0.83,1.18,1.43],[1992,1.54,1.5,1.4,1.3,1.08,0.72,0.35,0.08,-0.15,-0.22,-0.24,-0.05],[1993,0.13,0.31,0.5,0.73,0.76,0.56,0.28,0.22,0.2,0.2,0.2,0.19],[1994,0.07,0,0.04,0.17,0.25,0.23,0.3,0.3,0.47,0.66,0.93,0.97],[1995,0.88,0.65,0.46,0.19,0.03,-0.11,-0.3,-0.55,-0.81,-0.97,-1.05,-1.01],[1996,-0.88,-0.7,-0.52,-0.36,-0.25,-0.24,-0.22,-0.27,-0.3,-0.33,-0.39,-0.41],[1997,-0.41,-0.26,-0.03,0.3,0.71,1.13,1.48,1.79,2.04,2.24,2.34,2.37],[1998,2.22,1.91,1.4,1.03,0.4,-0.08,-0.63,-0.83,-1.02,-1.12,-1.31,-1.47],[1999,-1.51,-1.25,-0.93,-0.8,-0.79,-0.84,-0.9,-0.94,-1,-1.13,-1.35,-1.53],[2000,-1.47,-1.26,-0.98,-0.81,-0.67,-0.62,-0.48,-0.4,-0.42,-0.54,-0.76,-0.78],[2001,-0.76,-0.54,-0.43,-0.29,-0.19,-0.08,-0.05,-0.13,-0.15,-0.26,-0.33,-0.32],[2002,-0.15,0.07,0.11,0.15,0.3,0.45,0.57,0.63,0.78,0.99,1.19,1.08],[2003,0.9,0.59,0.38,-0.01,-0.18,-0.13,0.09,0.14,0.23,0.23,0.29,0.29],[2004,0.34,0.27,0.19,0.1,0.12,0.22,0.39,0.54,0.58,0.61,0.64,0.71],[2005,0.62,0.55,0.4,0.37,0.27,0.09,-0.04,-0.14,-0.11,-0.27,-0.57,-0.82],[2006,-0.86,-0.8,-0.63,-0.45,-0.19,-0.05,0.12,0.33,0.54,0.71,0.88,0.88],[2007,0.62,0.19,-0.12,-0.32,-0.34,-0.41,-0.49,-0.77,-1.05,-1.38,-1.57,-1.72],[2008,-1.76,-1.61,-1.37,-1.05,-0.85,-0.56,-0.33,-0.2,-0.25,-0.36,-0.57,-0.79],[2009,-0.89,-0.84,-0.63,-0.35,0.03,0.34,0.5,0.56,0.66,0.92,1.31,1.5],[2010,1.47,1.21,0.88,0.38,-0.16,-0.66,-0.98,-1.24,-1.43,-1.54,-1.57,-1.48],[2011,-1.29,-1.06,-0.85,-0.68,-0.5,-0.34,-0.37,-0.5,-0.76,-0.94,-1.02,-0.92],[2012,-0.71,-0.56,-0.44,-0.35,-0.18,0.03,0.28,0.39,0.37,0.28,0.13,-0.03],[2013,-0.24,-0.28,-0.23,-0.2,-0.3,-0.38,-0.45,-0.34,-0.32,-0.14,-0.12,-0.11],[2014,-0.24,-0.21,-0.02,0.25,0.35,0.22,0.07,0.07,0.24,0.51,0.7,0.8],[2015,0.73,0.65,0.72,0.86,1.04,1.19,1.44,1.73,2.02,2.28,2.45,2.59],[2016,2.5,2.21,1.69,1.11,0.57,0.09,-0.19,-0.34,-0.42,-0.51,-0.49,-0.37],[2017,-0.08,0.08,0.27,0.32,0.35,0.32,0.14,-0.07,-0.23,-0.44,-0.61,-0.76],[2018,-0.71,-0.67,-0.55,-0.35,-0.07,0.13,0.2,0.3,0.52,0.82,1.04,1.05],[2019,0.99,0.94,0.87,0.82,0.71,0.59,0.38,0.2,0.31,0.51,0.72,0.75],[2020,0.71,0.66,0.57,0.33,0.04,-0.18,-0.29,-0.43,-0.77,-1,-1.11,-1.06],[2021,-0.99,-0.85,-0.74,-0.56,-0.4,-0.31,-0.35,-0.46,-0.64,-0.77,-0.91,-0.83],[2022,-0.76,-0.68,-0.77,-0.86,-0.83,-0.73,-0.7,-0.78,-0.87,-0.89,-0.82,-0.7],[2023,-0.55,-0.33,-0.11,0.19,0.46,0.73,1,1.25,1.5,1.74,1.9,1.99],[2024,1.84,1.53,1.18,0.77,0.43,0.18,0.06,-0.04,-0.12,-0.19,-0.29,-0.43],[2025,-0.46,-0.22,-0.08,0.02,-0.04,-0.02,-0.11,-0.26,-0.43,-0.57,-0.61,-0.6],[2026,-0.39,-0.21,0.11,0.46,0.95,1.39,1.8,2.16,-99.9,-99.9,-99.9,-99.9]],"soi":[[1948,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99],[1949,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99],[1950,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99,-99.99],[1951,2.5,1.5,-0.2,-0.5,-1.1,0.3,-1.7,-0.4,-1.8,-1.6,-1.3,-1.2],[1952,-1.5,-1,0.9,-0.4,1.2,1.2,0.8,0.1,-0.4,0.6,0,-2],[1953,0.5,-0.8,-0.3,0.3,-2.8,0.2,0,-2,-2.1,0.1,-0.5,-0.8],[1954,1.1,-0.5,0.4,1.1,0.8,0.2,0.7,1.8,0.3,0.4,0.2,2.3],[1955,-0.9,3.1,1.1,-0.2,1.7,2.2,2.6,2.4,2.2,2.5,2,1.6],[1956,2.2,2.7,2.2,1.5,2.3,1.8,1.8,2,0.1,2.9,0.2,1.8],[1957,1,-0.1,0.3,0.4,-1.1,0.3,0.4,-0.8,-1.5,0.1,-1.6,-0.5],[1958,-3.1,-0.8,0.4,0.6,-0.8,0.5,0.7,1.5,-0.5,0.1,-0.7,-1],[1959,-1.5,-2.3,2.1,0.7,0.8,-0.2,-0.4,-0.2,0,0.8,1.5,1.5],[1960,0.2,0.2,1.7,1.3,0.9,0.2,0.8,1.3,1.1,0.2,0.9,1.3],[1961,-0.4,1.5,-3,1.3,0.5,0.2,0.4,0.2,0.1,-0.5,0.9,2.5],[1962,3.3,-0.5,0.2,0.3,1.8,1.2,0.1,1,0.7,1.6,0.5,0.3],[1963,1.7,0.9,1.9,1.3,0.6,-0.8,-0.2,0,-1,-2,-1.4,-2],[1964,-0.6,0.1,1.9,1.8,0.4,1.2,0.9,2.5,2.1,2.2,0.3,-0.5],[1965,-0.7,0.7,1.2,-0.9,0.3,-0.9,-3,-1.1,-2.2,-1.5,-2.4,0.3],[1966,-2.2,-0.4,-1.5,-0.3,-0.7,0.5,0.1,1.1,-0.4,-0.2,0,-0.6],[1967,2.8,2.8,2,-0.1,0,1.1,0.3,1.2,0.8,0.1,-0.7,-0.9],[1968,0.9,2.1,0.2,0,2.1,1.8,1.1,0.4,-0.4,-0.1,-0.6,0.3],[1969,-2.4,-0.9,0.7,-0.6,-0.4,0.3,-0.8,-0.2,-1.6,-1.5,-0.1,0.7],[1970,-1.9,-1.7,1,-0.1,0.6,1.6,-0.6,1,1.9,1.7,2.6,3.2],[1971,0.6,3.3,3.8,2.8,1.4,0.7,0.4,2.5,2.3,2.8,0.9,0.4],[1972,0.8,1.8,1.1,-0.2,-2.6,-0.9,-2.4,-0.8,-2.2,-1.5,-0.6,-2.1],[1973,-0.5,-2.3,1.2,0.1,0.7,1.8,1,2.1,2,1.3,4.3,3],[1974,4,3.4,4,1.6,1.6,0.7,1.9,1.3,1.8,1.5,-0.2,0.3],[1975,-0.8,1.3,2.6,1.9,1.1,2.1,3.1,3.3,3.4,2.8,1.9,3.5],[1976,2.3,2.8,2.9,0.5,0.6,0.4,-1.4,-1.3,-1.9,0.7,1.2,-0.6],[1977,-0.7,2,-0.9,-0.7,-0.8,-1.5,-1.9,-1.3,-1.3,-1.7,-2.1,-1.7],[1978,-0.5,-4.4,-0.3,-0.5,2.2,1.1,0.9,0.7,0.1,-0.6,0,-0.1],[1979,-0.7,1.6,0.2,-0.2,0.8,1.1,2.2,-0.3,0.2,-0.2,-0.7,-1.2],[1980,0.7,0.5,-0.7,-1,0,0,-0.1,0.6,-0.8,0,-0.6,-0.1],[1981,0.6,-0.3,-2.1,-0.2,1.3,2,1.4,1.2,0.5,-0.6,0.3,0.8],[1982,2,0.4,1,0.1,-0.6,-1.7,-2.5,-2.9,-2.9,-2.8,-4.3,-3.7],[1983,-5.8,-6,-4,-1.5,1,0.1,-1,0.2,1.4,0.7,-0.2,0],[1984,0.3,1.4,-0.4,0.6,0.3,-0.6,0.3,0.7,0.2,-0.5,0.4,-0.2],[1985,-0.5,2,1.3,1.9,0.7,-0.6,-0.2,1.6,0,-0.6,-0.3,0.4],[1986,1.6,-1.7,0.8,0.5,-0.4,1.6,0.5,-0.6,-0.8,1.1,-2,-2.4],[1987,-1.1,-2.1,-2.1,-2.3,-2.1,-1.8,-2.2,-1.5,-1.7,-0.6,0,-0.8],[1988,-0.2,-0.6,1.1,0.2,1.5,0.1,1.7,2.5,3,2.3,2.8,2],[1989,2.5,2,1.8,2.7,2,1.2,1.5,-0.5,0.8,1.3,-0.4,-0.9],[1990,-0.1,-3,-0.7,0.3,2,0.5,0.9,-0.3,-1.2,0.4,-0.8,-0.4],[1991,1,0.4,-1.1,-1,-1.7,-0.2,0,-0.7,-2.5,-1.7,-1.1,-2.9],[1992,-4.7,-1.5,-3.3,-1.7,0.4,-1,-1,0.6,0.1,-2.3,-1.1,-0.9],[1993,-1.5,-1.2,-0.8,-1.9,-0.6,-1.4,-1.3,-1.6,-1.2,-1.8,-0.1,0.3],[1994,-0.2,0.4,-1.1,-2.1,-1.1,-0.7,-2.2,-2,-2.6,-1.9,-0.9,-2],[1995,-0.7,-0.2,1.2,-1.1,-0.6,0.2,0.7,0.5,0.4,0,0.1,-0.8],[1996,1.6,0.4,1.9,1.3,0.5,1.9,1.1,1.2,1,1,-0.1,1.5],[1997,0.8,2.9,-0.7,-1,-2.2,-2.3,-1.2,-2.4,-2.4,-2.4,-2,-1.6],[1998,-4.4,-3.4,-4,-2.4,0.4,1.6,2,1.9,1.7,1.8,1.7,2.3],[1999,3,1.6,2.1,2.3,0.4,0.4,0.9,0.6,-0.1,1.6,1.7,2.4],[2000,1.1,2.7,2.2,2,0.6,-0.3,-0.3,1.2,1.4,1.8,3,1.3],[2001,1.6,2.8,1.5,0.3,-0.8,0.5,-0.3,-0.7,0.3,-0.1,1.1,-1.4],[2002,0.7,1.8,-0.4,-0.1,-1.4,-0.4,-0.8,-1.6,-1,-0.6,-0.7,-1.8],[2003,-0.3,-1.1,-0.5,-0.2,-0.5,-1,0.5,0.2,-0.2,0,-0.5,1.8],[2004,-2.2,2,0.7,-1.5,1.7,-1.4,-0.8,-0.5,-0.6,-0.1,-1.1,-1.3],[2005,0.6,-5.2,0.5,-1,-1.3,0.7,0.3,-0.6,0.6,2,-0.3,0],[2006,2.7,0.2,2.9,1.8,-0.8,-0.4,-1,-1.7,-1,-2.1,0.1,-0.5],[2007,-1.3,-0.1,0.3,-0.2,-0.2,0.9,-0.5,0.7,0.3,1.2,1.4,2.7],[2008,2.9,4.4,2.4,1.1,-0.1,1,0.5,1.7,2,2.1,2.2,2.4],[2009,1.8,3.1,0.7,1.3,-0.2,0.2,0.4,-0.3,0.5,-2,-1,-1.2],[2010,-1.8,-2.4,-1.1,2,1.5,0.6,3,3,3.7,2.9,2.1,4.8],[2011,3.8,4.5,4.2,3.1,0.6,0.4,1.6,0.7,1.7,1.2,1.8,4.1],[2012,1.8,0.8,1.2,-0.4,0.1,-0.7,-0.1,-0.3,0.4,0.5,0.4,-1],[2013,-0.1,-0.4,2.5,0.4,1.3,2,1.3,0.3,0.5,-0.1,1.2,0.1],[2014,2.4,0.1,-1.5,1.3,0.9,0.3,-0.3,-1.2,-1.2,-1,-1.5,-0.9],[2015,-1.4,0.4,-1.2,-0.1,-1.2,-0.9,-1.9,-2.4,-2.7,-2.8,-0.8,-0.9],[2016,-3.6,-3.2,-0.1,-2,0.7,1.1,0.7,1.2,2,-0.4,-0.2,0.5],[2017,0.3,-0.1,1.5,-0.3,0.4,-0.7,1.3,0.9,1,1.5,1.5,-0.2],[2018,1.8,-0.8,2.4,0.8,0.6,-0.2,0.4,-0.5,-1.5,0.6,-0.1,1.7],[2019,-0.1,-2.3,-0.5,0.2,-0.7,-0.7,-0.6,-0.2,-1.9,-0.6,-1.4,-0.9],[2020,0.3,-0.1,-0.2,0.3,0.7,-0.6,0.7,1.8,1.5,0.8,1.1,3],[2021,3.2,2.5,0.6,0.6,0.8,0.7,2.3,1,1.3,1.2,1.6,2.5],[2022,0.8,1.8,2.9,2.8,2.4,2.8,1.3,1.7,2.7,2.8,0.5,3.5],[2023,2.3,2.3,0.3,0.4,-1.7,0.4,-0.4,-1.4,-2.1,-0.8,-1.3,-0.4],[2024,0.8,-2.3,0.6,-0.3,0.8,0.1,-1.2,1.5,-0.2,0.8,0.8,1.9],[2025,0.3,0.9,2.8,0.9,0.7,0.5,1,0.7,0.1,1.9,1.8,0],[2026,1.8,2.4,2,-1.1,-1.5,-2.4,-4,-99.99,-99.99,-99.99,-99.99,-99.99]]};
+
+(function () {
+  "use strict";
+  const MONTHS = [];
+  const firstYear = 1948, lastYear = 2026;
+  for (let y = firstYear; y <= lastYear; y++) for (let m = 1; m <= 12; m++) MONTHS.push({ y, m });
+  const idxOf = (y, m) => (y - firstYear) * 12 + (m - 1);
+
+  // 1) 결측값 제거하며 월 단위 배열로 펴기
+  function flatten(rows, missing) {
+    const arr = new Array(MONTHS.length).fill(null);
+    rows.forEach(r => {
+      for (let m = 1; m <= 12; m++) {
+        const v = r[m];
+        if (typeof v === "number" && v > missing + 0.5) arr[idxOf(r[0], m)] = v;
+      }
+    });
+    return arr;
+  }
+  const ONI = flatten(RAW.oni, -99.9);
+  const SOI = flatten(RAW.soi, -99.99);
+
+  // 2) SOI 중심 3개월 이동평균 (앞 달, 그 달, 다음 달이 모두 있을 때만)
+  const SOI3 = SOI.map((v, i) => {
+    if (i === 0 || i === SOI.length - 1) return null;
+    const a = SOI[i - 1], c = SOI[i + 1];
+    if (a === null || v === null || c === null) return null;
+    return (a + v + c) / 3;
+  });
+
+  const state = v => v === null ? null : (v >= 0.5 ? "nino" : (v <= -0.5 ? "nina" : "neu"));
+  const STATE_KO = { nino: "엘니뇨형", nina: "라니냐형", neu: "중립" };
+
+  // 공통 분석 기간: ONI와 SOI가 모두 있는 달
+  const common = [];
+  ONI.forEach((v, i) => { if (v !== null && SOI[i] !== null) common.push(i); });
+  const C_START = common[0], C_END = common[common.length - 1];
+  const Y0 = MONTHS[C_START].y, Y1 = MONTHS[C_END].y;
+
+  // 숫자 표시 (음수는 진짜 빼기 기호)
+  const fmt = (v, d = 2, sign = false) => {
+    if (v === null || !isFinite(v)) return "-";
+    const s = Math.abs(v).toFixed(d);
+    if (Number(s) === 0) return (0).toFixed(d);
+    return (v < 0 ? "−" : (sign ? "+" : "")) + s;
+  };
+  const ym = i => MONTHS[i].y + "년 " + MONTHS[i].m + "월";
+  const ymDot = i => MONTHS[i].y + "." + String(MONTHS[i].m).padStart(2, "0");
+
+  function pearson(xs, ys) {
+    const n = xs.length;
+    if (n < 3) return { r: null, n, slope: null, icpt: null };
+    let mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+    mx /= n; my /= n;
+    let sxy = 0, sx = 0, sy = 0;
+    for (let i = 0; i < n; i++) { const dx = xs[i] - mx, dy = ys[i] - my; sxy += dx * dy; sx += dx * dx; sy += dy * dy; }
+    const r = sxy / Math.sqrt(sx * sy);
+    const slope = sxy / sx;
+    return { r, n, slope, icpt: my - slope * mx };
+  }
+
+  let FULL_R_ABS = 0.835;
+  // 선택 상태
+  const st = { s: Y0, e: Y1, lag: 0 };
+
+  // 기간 안의 달 범위 (공통 기간과 겹치는 부분)
+  function range() {
+    const a = Math.max(idxOf(st.s, 1), C_START);
+    const b = Math.min(idxOf(st.e, 12), C_END);
+    return { a, b };
+  }
+  // ONI 표시 범위: ONI가 있는 마지막 달(2026년 8월)까지 보여 준다
+  function oniRange() {
+    let lastOni = ONI.length - 1; while (ONI[lastOni] === null) lastOni--;
+    const a = Math.max(idxOf(st.s, 1), C_START);
+    const b = Math.min(idxOf(st.e, 12), lastOni);
+    return { a, b };
+  }
+
+  // 시차 L: ONI(t)와 SOI3(t+L). 두 달이 모두 선택 기간(공통 기간) 안에 있어야 한다
+  function pairs(L) {
+    const { a, b } = range();
+    const xs = [], ys = [], ids = [];
+    for (let i = a; i <= b; i++) {
+      const j = i + L;
+      if (j < a || j > b) continue;
+      if (ONI[i] !== null && SOI3[j] !== null) { xs.push(ONI[i]); ys.push(SOI3[j]); ids.push(i); }
+    }
+    return { xs, ys, ids };
+  }
+
+  // ---------- 요소 ----------
+  const $ = id => document.getElementById(id);
+  const selS = $("yStart"), selE = $("yEnd"), lagIn = $("lag");
+  [selS, selE].forEach(r => { r.min = Y0; r.max = Y1; r.step = 1; });
+  selS.value = st.s; selE.value = st.e;
+  $("yMinLab").textContent = Y0 + "년"; $("yMaxLab").textContent = Y1 + "년";
+
+  function setPeriod(s, e) {
+    s = Number(s); e = Number(e);
+    if (s > e) { const t = s; s = e; e = t; }
+    st.s = s; st.e = e; selS.value = s; selE.value = e;
+    update();
+  }
+  // 두 손잡이가 서로를 넘지 않게
+  selS.addEventListener("input", () => { if (Number(selS.value) > st.e) selS.value = st.e; setPeriod(selS.value, st.e); });
+  selE.addEventListener("input", () => { if (Number(selE.value) < st.s) selE.value = st.s; setPeriod(st.s, selE.value); });
+  document.querySelectorAll("#presets button").forEach(b =>
+    b.addEventListener("click", () => setPeriod(b.dataset.s, b.dataset.e)));
+  lagIn.addEventListener("input", () => { st.lag = Number(lagIn.value); update(); });
+  $("lag2").addEventListener("input", e => { st.lag = Number(e.target.value); lagIn.value = st.lag; update(); });
+  function setLag(L) { st.lag = L; lagIn.value = L; update(); }
+
+  const lagText = L => L === 0 ? "0개월" : (L > 0 ? "+" + L + "개월" : "−" + Math.abs(L) + "개월");
+
+  // ---------- 요약 카드 ----------
+  function renderStats() {
+    const { a, b } = range();
+    const ids = [];
+    for (let i = a; i <= b; i++) if (ONI[i] !== null && SOI[i] !== null) ids.push(i);
+    $("sPeriod").textContent = ids.length ? ymDot(ids[0]) + " ~ " + ymDot(ids[ids.length - 1]) : "-";
+
+    const p = pairs(st.lag);
+    const res = pearson(p.xs, p.ys);
+    const raw = pearson(ids.map(i => ONI[i]), ids.map(i => SOI[i]));
+    $("sCount").textContent = (ids.length ? ymDot(ids[0]) + "~" + ymDot(ids[ids.length - 1]) + " · " : "") + "자료 " + ids.length + "개월 (상관계수는 " + res.n + "개월로 계산)";
+    setText("sR", res.n >= 12 ? fmt(res.r, 3) : "자료 부족");
+    $("gFill").style.width = (res.n >= 12 ? Math.max(0, Math.min(1, -res.r)) * 100 : 0) + "%";
+    $("gRef").style.left = "calc(" + ((1 - FULL_R_ABS) * 100).toFixed(2) + "% - 1px)";
+    $("sR2").innerHTML = "세로선: 전체 기간 값 " + fmt(-FULL_R_ABS, 3) + "<br>월별 SOI와의 상관계수(시차 0개월): " + (raw.n >= 12 ? fmt(raw.r, 3) : "-");
+
+    const g = { nino: [], nina: [], neu: [] };
+    ids.forEach(i => g[state(ONI[i])].push(SOI[i]));
+    const mean = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+    const neg = arr => arr.length ? Math.round(arr.filter(v => v < 0).length / arr.length * 1000) / 10 : null;
+    const bar = (id, v) => {
+      const el2 = $(id);
+      if (v === null) { el2.style.width = "0"; return; }
+      const c = Math.max(-3, Math.min(3, v)) / 3 * 50;
+      el2.style.left = (c < 0 ? 50 + c : 50) + "%"; el2.style.width = Math.abs(c) + "%";
+    };
+    bar("bNino", mean(g.nino)); bar("bNina", mean(g.nina)); bar("bNeu", mean(g.neu));
+    setText("sNino", fmt(mean(g.nino), 2, true));
+    $("sNinoN").textContent = g.nino.length ? g.nino.length + "개월, " + neg(g.nino) + "% 음수" : "없음";
+    setText("sNina", fmt(mean(g.nina), 2, true));
+    $("sNinaN").textContent = g.nina.length ? g.nina.length + "개월, " + neg(g.nina) + "% 음수" : "없음";
+    setText("sNeu", fmt(mean(g.neu), 2, true));
+    $("sNeuN").textContent = g.neu.length ? g.neu.length + "개월" : "없음";
+
+    const o = oniRange();
+    let mi = null;
+    for (let i = o.a; i <= o.b; i++) if (ONI[i] !== null && (mi === null || ONI[i] > ONI[mi])) mi = i;
+    $("sMax").textContent = mi === null ? "-" : fmt(ONI[mi], 2, true) + " ℃";
+    $("sMaxW").textContent = mi === null ? "-" : ym(mi) + " 중심";
+
+    document.querySelectorAll("#presets button").forEach(b =>
+      b.setAttribute("aria-pressed", String(Number(b.dataset.s) === st.s && Number(b.dataset.e) === st.e)));
+    $("lagVal").textContent = lagText(st.lag);
+    $("periodVal").textContent = st.s === st.e ? st.s + "년" : st.s + "년 ~ " + st.e + "년";
+    const pct = v => (v - Y0) / (Y1 - Y0) * 100;
+    $("yearFill").style.left = pct(st.s) + "%"; $("yearFill").style.width = (pct(st.e) - pct(st.s)) + "%";
+    const lp = (st.lag + 6) / 12 * 100;
+    $("lagFill").style.left = Math.min(50, lp) + "%"; $("lagFill").style.width = Math.abs(lp - 50) + "%";
+    $("lagFill2").style.left = Math.min(50, lp) + "%"; $("lagFill2").style.width = Math.abs(lp - 50) + "%";
+    $("lag2").value = st.lag; $("lagVal2").textContent = lagText(st.lag);
+  }
+  // 값이 바뀌면 잠깐 강조
+  function setText(id, t) {
+    const e = $(id);
+    if (e.textContent !== t) {
+      e.textContent = t;
+      if (started) { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); }
+    }
+  }
+  let started = false;
+
+  // ---------- SVG 도우미 ----------
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, attrs) {
+    const t = el("text", Object.assign({ x, y, fill: "var(--ink2)", "font-size": 12 }, attrs || {}), parent);
+    t.textContent = s; return t;
+  }
+  function freshSvg(container, h) {
+    const old = container.querySelector("svg"); if (old) old.remove();
+    const w = Math.max(280, Math.floor(container.clientWidth));
+    const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: "img" });
+    container.insertBefore(svg, container.firstChild);
+    return { svg, w, h };
+  }
+  function placeTip(tip, container, px, py) {
+    const cw = container.clientWidth;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = px + 14; if (left + tw > cw) left = px - tw - 14; if (left < 0) left = Math.max(0, cw - tw);
+    let top = py - th - 10; if (top < 0) top = py + 14;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+
+  // ---------- 시계열 (이중 축, 두 축의 0을 맞춤) ----------
+  function renderTS() {
+    const box = $("tsChart"), tip = $("tsTip");
+    const small = box.clientWidth < 560;
+    const { svg, w, h } = freshSvg(box, small ? 300 : 380);
+    svg.setAttribute("aria-label", "ONI와 3개월 평균 SOI의 시계열 그래프");
+    const M = { l: small ? 38 : 48, r: small ? 38 : 48, t: 30, b: 30 };
+    const iw = w - M.l - M.r, ih = h - M.t - M.b;
+    const o = oniRange();
+    const a = o.a, b = o.b;
+    const span = Math.max(1, b - a);
+    const X = i => M.l + (i - a) / span * iw;
+    const ONI_MAX = 3, SOI_MAX = 6;   // 왼쪽 ±3, 오른쪽 ±6 → 0이 같은 높이
+    const YL = v => M.t + (ONI_MAX - v) / (2 * ONI_MAX) * ih;
+    const YR = v => M.t + (SOI_MAX - v) / (2 * SOI_MAX) * ih;
+
+    // 배경 (같은 상태끼리 묶어서 칠함)
+    const bg = el("g", {}, svg);
+    const fill = { nino: "var(--nino-bg)", nina: "var(--nina-bg)", neu: "var(--neu-bg)" };
+    const step = iw / span;
+    let runS = null, runState = null;
+    const flush = (endI) => {
+      if (runState === null) return;
+      const x0 = Math.max(M.l, X(runS) - step / 2), x1 = Math.min(M.l + iw, X(endI) + step / 2);
+      el("rect", { x: x0, y: M.t, width: Math.max(0.5, x1 - x0), height: ih, fill: fill[runState] }, bg);
+    };
+    for (let i = a; i <= b; i++) {
+      const s = state(ONI[i]);
+      if (s !== runState) { flush(i - 1); runS = i; runState = s; }
+    }
+    flush(b);
+
+    // 격자와 축
+    const g = el("g", {}, svg);
+    for (let v = -ONI_MAX; v <= ONI_MAX; v++) {
+      const y = YL(v);
+      el("line", { x1: M.l, x2: M.l + iw, y1: y, y2: y, stroke: v === 0 ? "#B9C3CC" : "rgba(255,255,255,0.7)", "stroke-width": v === 0 ? 1 : 1 }, g);
+      txt(g, M.l - 8, y + 4, fmt(v, 0, true).replace("+0", "0"), { "text-anchor": "end" });
+      txt(g, M.l + iw + 8, YR(v * 2) + 4, fmt(v * 2, 0, true).replace("+0", "0"), { "text-anchor": "start" });
+    }
+    txt(g, 2, M.t - 12, "ONI (℃)", { "text-anchor": "start", fill: "var(--ink)" });
+    txt(g, w - 2, M.t - 12, "SOI", { "text-anchor": "end", fill: "var(--ink)" });
+    // x 눈금 (연도)
+    const years = st.e - st.s + 1;
+    const ystep = years > 50 ? 10 : years > 20 ? 5 : years > 8 ? 2 : 1;
+    const tickMonths = years <= 3;
+    if (tickMonths) {
+      for (let i = a; i <= b; i++) {
+        const mm = MONTHS[i].m;
+        if (mm === 1 || mm === 7) {
+          const x = X(i);
+          el("line", { x1: x, x2: x, y1: M.t + ih, y2: M.t + ih + 5, stroke: "#B9C3CC" }, g);
+          txt(g, x, M.t + ih + 20, mm === 1 ? MONTHS[i].y + "년" : "7월", { "text-anchor": "middle" });
+        }
+      }
+    } else {
+      for (let y = Math.ceil(MONTHS[a].y / ystep) * ystep; y <= MONTHS[b].y; y += ystep) {
+        const i = idxOf(y, 1); if (i < a) continue;
+        const x = X(i);
+        el("line", { x1: x, x2: x, y1: M.t + ih, y2: M.t + ih + 5, stroke: "#B9C3CC" }, g);
+        txt(g, x, M.t + ih + 20, String(y), { "text-anchor": "middle" });
+      }
+    }
+
+    // 선
+    function path(series, Y) {
+      let d = "", pen = false;
+      for (let i = a; i <= b; i++) {
+        const v = series[i];
+        if (v === null) { pen = false; continue; }
+        d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1);
+        pen = true;
+      }
+      return d;
+    }
+    el("path", { d: path(SOI3, YR), fill: "none", stroke: "var(--soi)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    el("path", { d: path(ONI, YL), fill: "none", stroke: "var(--oni)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+
+    // 호버
+    const hover = el("g", { style: "display:none" }, svg);
+    const vline = el("line", { y1: M.t, y2: M.t + ih, stroke: "var(--ink)", "stroke-width": 1, "stroke-dasharray": "3 3" }, hover);
+    const dO = el("circle", { r: 5, fill: "var(--oni)", stroke: "#fff", "stroke-width": 2 }, hover);
+    const dS = el("circle", { r: 5, fill: "var(--soi)", stroke: "#fff", "stroke-width": 2 }, hover);
+    const hit = el("rect", { x: M.l, y: M.t, width: iw, height: ih, fill: "transparent", style: "cursor:crosshair" }, svg);
+    function show(ev) {
+      const rect = svg.getBoundingClientRect();
+      const px = (ev.clientX - rect.left) * (w / rect.width);
+      let i = Math.round(a + (px - M.l) / iw * span);
+      i = Math.max(a, Math.min(b, i));
+      const x = X(i);
+      hover.style.display = "";
+      vline.setAttribute("x1", x); vline.setAttribute("x2", x);
+      if (ONI[i] !== null) { dO.style.display = ""; dO.setAttribute("cx", x); dO.setAttribute("cy", YL(ONI[i])); } else dO.style.display = "none";
+      if (SOI3[i] !== null) { dS.style.display = ""; dS.setAttribute("cx", x); dS.setAttribute("cy", YR(SOI3[i])); } else dS.style.display = "none";
+      const s = state(ONI[i]);
+      let stTxt = s ? STATE_KO[s] + " 시점" : "-";
+      tip.innerHTML =
+        `<div class="t">${ym(i)}</div>` +
+        `<div class="row"><span><span class="mk" style="background:var(--oni)"></span>ONI</span><b>${fmt(ONI[i], 2, true)} ℃</b></div>` +
+        `<div class="row"><span><span class="mk" style="background:var(--soi)"></span>SOI 3개월 평균</span><b>${SOI3[i] === null ? (SOI[i] === null ? "자료 없음" : "계산 불가 (앞 달이나 다음 달 자료 없음)") : fmt(SOI3[i], 2, true)}</b></div>` +
+        `<div class="row"><span><span class="mk" style="background:transparent"></span>SOI 월값</span><b>${fmt(SOI[i], 1, true)}</b></div>` +
+        `<div class="state">${stTxt}</div>`;
+      tip.classList.add("on");
+      placeTip(tip, box, x * (rect.width / w), M.t * (rect.height / h) + 20);
+    }
+    function hide() { hover.style.display = "none"; tip.classList.remove("on"); }
+    hit.addEventListener("pointermove", show);
+    hit.addEventListener("pointerdown", show);
+    hit.addEventListener("pointerleave", hide);
+  }
+
+  // ---------- 산점도 ----------
+  // 시차를 바꾸면 각 점(ONI 달)이 이전 위치에서 새 위치로 위아래로 움직인다
+  const scState = { key: null, lag: 0, pos: new Map(), raf: 0 };
+  function renderScatter() {
+    const box = $("scChart"), tip = $("scTip");
+    const small = box.clientWidth < 420;
+    const { svg, w, h } = freshSvg(box, small ? 320 : 360);
+    svg.setAttribute("aria-label", "ONI와 3개월 평균 SOI의 산점도");
+    const M = { l: 58, r: 14, t: 12, b: 42 };
+    const iw = w - M.l - M.r, ih = h - M.t - M.b;
+    const XMIN = -3, XMAX = 3, YMIN = -6, YMAX = 6;
+    const X = v => M.l + (v - XMIN) / (XMAX - XMIN) * iw;
+    const Y = v => M.t + (YMAX - Math.max(YMIN, Math.min(YMAX, v))) / (YMAX - YMIN) * ih;
+    const g = el("g", {}, svg);
+    for (let v = XMIN; v <= XMAX; v++) {
+      el("line", { x1: X(v), x2: X(v), y1: M.t, y2: M.t + ih, stroke: v === 0 ? "#B9C3CC" : "var(--grid)" }, g);
+      txt(g, X(v), M.t + ih + 18, fmt(v, 0, true).replace("+0", "0"), { "text-anchor": "middle" });
+    }
+    for (let v = YMIN; v <= YMAX; v += 2) {
+      el("line", { x1: M.l, x2: M.l + iw, y1: Y(v), y2: Y(v), stroke: v === 0 ? "#B9C3CC" : "var(--grid)" }, g);
+      txt(g, M.l - 8, Y(v) + 4, fmt(v, 0, true).replace("+0", "0"), { "text-anchor": "end" });
+    }
+    [0.5, -0.5].forEach(v => el("line", { x1: X(v), x2: X(v), y1: M.t, y2: M.t + ih, stroke: "#C9D1D8", "stroke-dasharray": "4 4" }, g));
+    txt(g, M.l + iw / 2, h - 4, "ONI (℃)", { "text-anchor": "middle", fill: "var(--ink)" });
+    // 세로축 이름: 가로 글씨 세 줄로 쌓아서 고개를 돌리지 않고 읽게
+    ["SOI", "3개월", "평균"].forEach((line, k) =>
+      txt(g, 16, M.t + ih / 2 - 16 + k * 16, line, { "text-anchor": "middle", fill: "var(--ink)" }));
+
+    const p = pairs(st.lag);
+    const res = pearson(p.xs, p.ys);
+    const p0 = st.lag !== 0 ? pairs(0) : null;
+    const res0 = p0 ? pearson(p0.xs, p0.ys) : null;
+    const trend = (r, xs) => {
+      const x0 = Math.max(XMIN, Math.min(...xs)), x1 = Math.min(XMAX, Math.max(...xs));
+      return { x1: X(x0), y1: Y(r.icpt + r.slope * x0), x2: X(x1), y2: Y(r.icpt + r.slope * x1) };
+    };
+
+    const col = { nino: "var(--pt-nino)", nina: "var(--pt-nina)", neu: "var(--pt-neu)" };
+    const dots = el("g", {}, svg);
+    const key = st.s + "-" + st.e + "-" + w;
+    const animate = scState.key === key && scState.lag !== st.lag;
+    const items = [];
+    p.xs.forEach((x, k) => {
+      const i = p.ids[k], cx = X(x), cy = Y(p.ys[k]);
+      const from = animate && scState.pos.has(i) ? scState.pos.get(i) : cy;
+      const c = el("circle", { cx, cy: from, r: 3.2, fill: col[state(x)], "fill-opacity": 0.6 }, dots);
+      items.push({ c, i, cx, from, to: cy, k });
+    });
+    cancelAnimationFrame(scState.raf);
+    scState.pos = new Map(items.map(o => [o.i, o.from]));
+    if (animate) {
+      const t0 = performance.now(), D = 500;
+      const step = t => {
+        const u = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - u, 3);
+        items.forEach(o => { const y = o.from + (o.to - o.from) * e; o.c.setAttribute("cy", y); scState.pos.set(o.i, y); });
+        if (u < 1) scState.raf = requestAnimationFrame(step);
+      };
+      scState.raf = requestAnimationFrame(step);
+    } else {
+      items.forEach(o => scState.pos.set(o.i, o.to));
+    }
+    scState.key = key; scState.lag = st.lag;
+
+    // 시차 0개월 추세선(점선)과 지금 추세선(실선)
+    $("lg0").style.display = res0 && res0.r !== null ? "" : "none";
+    if (res0 && res0.r !== null) {
+      el("line", Object.assign(trend(res0, p0.xs), { stroke: "#8795A3", "stroke-width": 2, "stroke-dasharray": "6 5", "stroke-linecap": "round" }), svg);
+    }
+    if (res.r !== null) {
+      const t = trend(res, p.xs);
+      el("line", Object.assign({}, t, { stroke: "#fff", "stroke-width": 5, "stroke-linecap": "round" }), svg);
+      el("line", Object.assign({}, t, { stroke: "var(--ink)", "stroke-width": 2, "stroke-linecap": "round" }), svg);
+    }
+
+    // 예시 점: ONI가 높은 상위 10개 달 중, 시차를 바꿨을 때 가장 많이 움직인 달 (시차 0이면 ONI 최고인 달)
+    let ek = null;
+    const top = p.xs.map((x, k) => k).sort((a, b) => p.xs[b] - p.xs[a]).slice(0, 10);
+    if (st.lag === 0) ek = top.length ? top[0] : null;
+    else {
+      let best = -1;
+      top.forEach(k => { const i = p.ids[k]; if (SOI3[i] === null) return; const dlt = Math.abs(p.ys[k] - SOI3[i]); if (dlt > best) { best = dlt; ek = k; } });
+      if (ek === null && top.length) ek = top[0];
+    }
+    let exampleText = "";
+    if (ek !== null) {
+      const i = p.ids[ek], j = i + st.lag;
+      const cx = X(p.xs[ek]), cyNow = Y(p.ys[ek]);
+      const y0 = SOI3[i] !== null ? Y(SOI3[i]) : null;
+      const ex = el("g", {}, svg);
+      if (st.lag !== 0 && y0 !== null) {
+        el("circle", { cx, cy: y0, r: 6, fill: "#fff", stroke: "#8795A3", "stroke-width": 2, "stroke-dasharray": "2 2" }, ex);
+        if (Math.abs(cyNow - y0) > 10) {
+          const dir = cyNow > y0 ? 1 : -1;
+          el("line", { x1: cx, y1: y0 + dir * 8, x2: cx, y2: cyNow - dir * 11, stroke: "var(--ink)", "stroke-width": 1.6 }, ex);
+          el("path", { d: `M${cx - 4},${cyNow - dir * 15} L${cx},${cyNow - dir * 9} L${cx + 4},${cyNow - dir * 15}`, fill: "none", stroke: "var(--ink)", "stroke-width": 1.6 }, ex);
+        }
+      }
+      el("circle", { cx, cy: cyNow, r: 7, fill: "none", stroke: "var(--ink)", "stroke-width": 2 }, ex);
+      const lab = MONTHS[i].y + "." + String(MONTHS[i].m).padStart(2, "0");
+      const right = cx < M.l + iw - 70;
+      const ly = Math.max(M.t + 12, Math.min(M.t + ih - 4, cyNow + 4));
+      const lt = txt(ex, right ? cx + 12 : cx - 12, ly, "예시 " + lab, { "text-anchor": right ? "start" : "end", fill: "var(--ink)", "font-weight": 700 });
+      lt.setAttribute("paint-order", "stroke"); lt.setAttribute("stroke", "#fff"); lt.setAttribute("stroke-width", 3);
+      if (st.lag === 0) {
+        exampleText = `예시 점(${ym(i)})은 같은 달의 ONI(${fmt(p.xs[ek], 2, true)})와 SOI 3개월 평균(${fmt(p.ys[ek], 2, true)})을 짝지은 점입니다.`;
+      } else {
+        exampleText = `예시 점(${ym(i)}, ONI ${fmt(p.xs[ek], 2, true)})은 가로 위치는 그대로이고, 짝지은 SOI가 ` +
+          `${ym(i)} 값(${fmt(SOI3[i], 2, true)}, 점선 원)에서 ${ym(j)} 값(${fmt(p.ys[ek], 2, true)}, 실선 원)으로 바뀌었습니다.`;
+      }
+    }
+
+    if (res.r !== null) {
+      let msg;
+      if (st.lag === 0) {
+        msg = `<b>시차 0개월:</b> 같은 달의 ONI와 SOI를 짝지었습니다. 상관계수 <span class="readout">r = ${fmt(res.r, 3)}</span> (n = ${res.n}개월). ` +
+          `추세선 기울기는 ${fmt(res.slope, 2)}로, ONI가 1℃ 높을 때 SOI는 평균 ${fmt(Math.abs(res.slope), 2)}만큼 낮습니다.<br>`;
+      } else {
+        const weaker = Math.abs(res.r) < Math.abs(res0.r);
+        msg = `<b>시차 ${lagText(st.lag)}:</b> 각 ONI를 ${Math.abs(st.lag)}개월 ${st.lag > 0 ? "뒤" : "앞"}의 SOI와 짝지었습니다. ` +
+          `상관계수는 시차 0개월 ${fmt(res0.r, 3)} → 지금 <span class="readout">${fmt(res.r, 3)}</span>. ${weaker ? "관계가 약해져 점들이 추세선에서 더 흩어지고, 추세선(실선)이 점선보다 완만해집니다." : "관계가 더 강해졌습니다."}<br>`;
+      }
+      $("scNote").innerHTML = msg + exampleText;
+    } else {
+      $("scNote").textContent = "선택한 기간의 자료가 너무 적어 상관계수를 계산할 수 없습니다.";
+    }
+
+    const ring = el("circle", { r: 6, fill: "none", stroke: "var(--ink)", "stroke-width": 2, style: "display:none" }, svg);
+    const hit = el("rect", { x: M.l, y: M.t, width: iw, height: ih, fill: "transparent" }, svg);
+    function show(ev) {
+      const rect = svg.getBoundingClientRect();
+      const px = (ev.clientX - rect.left) * (w / rect.width), py = (ev.clientY - rect.top) * (h / rect.height);
+      let best = null, bd = 18 * 18;
+      for (const q of items) { const d = (q.cx - px) ** 2 + (q.to - py) ** 2; if (d < bd) { bd = d; best = q; } }
+      if (!best) { hide(); return; }
+      ring.style.display = ""; ring.setAttribute("cx", best.cx); ring.setAttribute("cy", best.to);
+      const i = best.i, j = i + st.lag, k = best.k;
+      tip.innerHTML = `<div class="t">ONI ${ym(i)}</div>` +
+        `<div class="row"><span>ONI</span><b>${fmt(p.xs[k], 2, true)} ℃</b></div>` +
+        `<div class="row"><span>SOI 3개월 평균${st.lag ? " (" + ym(j) + ")" : ""}</span><b>${fmt(p.ys[k], 2, true)}</b></div>` +
+        `<div class="state">${STATE_KO[state(p.xs[k])]} 시점</div>`;
+      tip.classList.add("on");
+      placeTip(tip, box, best.cx * (rect.width / w), best.to * (rect.height / h));
+    }
+    function hide() { ring.style.display = "none"; tip.classList.remove("on"); }
+    hit.addEventListener("pointermove", show);
+    hit.addEventListener("pointerdown", show);
+    hit.addEventListener("pointerleave", hide);
+  }
+
+  // ---------- 시차별 상관계수 (누르기 + 끌기) ----------
+  const lagGeom = { w: 0, h: 0, M: null, iw: 0, ih: 0, rs: [], X: null, Y: null };
+  function renderLag() {
+    const box = $("lagChart");
+    const small = box.clientWidth < 420;
+    const { svg, w, h } = freshSvg(box, small ? 320 : 360);
+    svg.setAttribute("aria-label", "시차에 따른 상관계수 선그래프");
+    const M = { l: 46, r: 16, t: 14, b: 42 };
+    const iw = w - M.l - M.r, ih = h - M.t - M.b;
+    const lags = []; for (let L = -6; L <= 6; L++) lags.push(L);
+    const rs = lags.map(L => { const p = pairs(L); const r = pearson(p.xs, p.ys); return r.n >= 12 ? r.r : null; });
+    const X = L => M.l + (L + 6) / 12 * iw;
+    const Y = v => M.t + (0 - v) / 1 * ih;
+    Object.assign(lagGeom, { w, h, M, iw, ih, rs, X, Y });
+    const g = el("g", {}, svg);
+    for (let v = 0; v >= -1.0001; v -= 0.2) {
+      const y = Y(v);
+      el("line", { x1: M.l, x2: M.l + iw, y1: y, y2: y, stroke: Math.abs(v) < 1e-9 ? "#B9C3CC" : "var(--grid)" }, g);
+      txt(g, M.l - 8, y + 4, fmt(v, 1), { "text-anchor": "end" });
+    }
+    lags.forEach(L => {
+      if (small && L % 2 !== 0) return;
+      txt(g, X(L), M.t + ih + 18, L > 0 ? "+" + L : (L < 0 ? "−" + Math.abs(L) : "0"), { "text-anchor": "middle" });
+    });
+    txt(g, M.l + iw / 2, h - 4, "시차 (개월)", { "text-anchor": "middle", fill: "var(--ink)" });
+    // 지금 고른 시차 세로 띠
+    el("rect", { x: X(st.lag) - iw / 24, y: M.t, width: iw / 12, height: ih, fill: "rgba(59,91,122,0.08)", rx: 6 }, g);
+
+    let d = "", pen = false;
+    lags.forEach((L, k) => { const v = rs[k]; if (v === null) { pen = false; return; } d += (pen ? "L" : "M") + X(L) + "," + Y(v); pen = true; });
+    el("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    lags.forEach((L, k) => {
+      const v = rs[k]; if (v === null) return;
+      const sel = L === st.lag;
+      el("circle", { cx: X(L), cy: Y(v), r: sel ? 7 : 4.5, fill: sel ? "var(--accent)" : "#fff", stroke: sel ? "#fff" : "var(--accent)", "stroke-width": 2 }, svg);
+      if (sel) el("circle", { cx: X(L), cy: Y(v), r: 9, fill: "none", stroke: "var(--accent)", "stroke-width": 1.5 }, svg);
+    });
+    let bk = null; rs.forEach((v, k) => { if (v !== null && (bk === null || v < rs[bk])) bk = k; });
+    if (bk !== null) {
+      txt(svg, X(lags[bk]), Y(rs[bk]) + 24, fmt(rs[bk], 3), { "text-anchor": "middle", fill: "var(--ink)", "font-weight": 700 });
+      const selR = rs[lags.indexOf(st.lag)];
+      $("lagNote").innerHTML = `이 기간에서 가장 강한 음의 상관은 <span class="readout">시차 ${lagText(lags[bk])} (r = ${fmt(rs[bk], 3)})</span>입니다. ` +
+        `지금 고른 시차 ${lagText(st.lag)}의 상관계수는 ${fmt(selR, 3)}입니다. 시차가 커질수록 관계가 약해지므로, 두 지수는 거의 같은 시기에 함께 변한다고 볼 수 있습니다.`;
+    } else {
+      $("lagNote").textContent = "선택한 기간의 자료가 너무 적어 시차 상관을 계산할 수 없습니다.";
+    }
+  }
+  // 그래프가 다시 그려져도 끌기가 끊기지 않도록, 바깥 상자에 한 번만 연결
+  (function () {
+    const box = $("lagChart"), tip = $("lagTip");
+    let dragging = false;
+    const at = ev => {
+      const svg = box.querySelector("svg"); if (!svg || !lagGeom.M) return null;
+      const rect = svg.getBoundingClientRect(), G = lagGeom;
+      const px = (ev.clientX - rect.left) * (G.w / rect.width), py = (ev.clientY - rect.top) * (G.h / rect.height);
+      const L = Math.max(-6, Math.min(6, Math.round((px - G.M.l) / G.iw * 12 - 6)));
+      const inside = px >= G.M.l - 14 && px <= G.M.l + G.iw + 14 && py >= G.M.t - 10 && py <= G.M.t + G.ih + 26;
+      return { L, inside, rect };
+    };
+    const showTip = a => {
+      const G = lagGeom, v = G.rs[a.L + 6];
+      if (!a.inside || v === null || v === undefined) { tip.classList.remove("on"); return; }
+      tip.innerHTML = `<div class="t">시차 ${lagText(a.L)}</div><div class="row"><span>상관계수</span><b>${fmt(v, 3)}</b></div><div class="state">누르거나 좌우로 끌어서 선택</div>`;
+      tip.classList.add("on");
+      placeTip(tip, box, G.X(a.L) * (a.rect.width / G.w), G.Y(v) * (a.rect.height / G.h));
+    };
+    box.addEventListener("pointerdown", ev => {
+      const a = at(ev); if (!a || !a.inside) return;
+      ev.preventDefault();
+      dragging = true;
+      try { box.setPointerCapture(ev.pointerId); } catch (e) {}
+      if (a.L !== st.lag) setLag(a.L);
+      showTip(at(ev) || a);
+    });
+    box.addEventListener("pointermove", ev => {
+      const a = at(ev); if (!a) return;
+      if (dragging && a.L !== st.lag) setLag(a.L);
+      showTip(dragging ? Object.assign(a, { inside: true }) : a);
+    });
+    const end = ev => { dragging = false; try { box.releasePointerCapture(ev.pointerId); } catch (e) {} };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+    box.addEventListener("pointerleave", () => { if (!dragging) tip.classList.remove("on"); });
+  })();
+
+
+  // ---------- 시차 정의 그림: ONI 달과 SOI 달의 짝 ----------
+  const MNAME = m => ((m - 1 + 1200) % 12 + 1) + "월";
+  // 예시로 쓸 ONI 달: 짝이 되는 SOI 달이 같은 해(1~12월) 안에 들어오도록 고른다
+  const exMonth = L => L > 0 ? Math.min(7, 12 - L) : (L < 0 ? Math.max(7, 1 - L) : 7);
+  const pairName = L => { const e = exMonth(L); return "ONI " + e + "월 ↔ SOI " + (e + L) + "월"; };
+  function renderLagDef() {
+    const box = $("lagDefViz");
+    const small = box.clientWidth < 460;
+    const { svg, w, h } = freshSvg(box, 96);
+    svg.setAttribute("aria-label", "시차에 따라 ONI의 달과 SOI의 달이 짝지어지는 방식");
+    const L = st.lag, lx = 34, cw = (w - lx - 2) / 12, bh = 22;
+    const yO = 4, yS = h - bh - 4;
+    txt(svg, 0, yO + 15, "ONI", { fill: "var(--ink)", "font-weight": 700 });
+    txt(svg, 0, yS + 15, "SOI", { fill: "var(--ink)", "font-weight": 700 });
+    const cx = m => lx + (m - 1) * cw + cw / 2;
+    const y1 = yO + bh + 2, y2 = yS - 2, ym = (y1 + y2) / 2;
+    // 시작은 아래로 살짝 내려가고, 끝은 대각선으로 부드럽게 들어가는 곡선
+    const ctrl = (m, t) => {
+      const xa = cx(m), xb = cx(t), dy = y2 - y1;
+      return { c1x: xa, c1y: y1 + dy * 0.45, c2x: xb - (xb - xa) * 0.18, c2y: y2 - dy * 0.42 };
+    };
+    const curve = (m, t, endY) => {
+      const c = ctrl(m, t), yEnd = endY === undefined ? y2 : endY;
+      return `M${cx(m)},${y1} C${c.c1x},${c.c1y} ${c.c2x},${c.c2y} ${cx(t)},${yEnd}`;
+    };
+    const ex = exMonth(L);
+    // 다른 달도 똑같이 옮겨진다는 것을 3개월 간격의 옅은 곡선 몇 개로만 보여 준다
+    [ex - 6, ex - 3, ex + 3, ex + 6].forEach(m => {
+      const t = m + L; if (m < 1 || m > 12 || t < 1 || t > 12) return;
+      el("path", { d: curve(m, t), fill: "none", stroke: "#9FB0BF", "stroke-width": 1.6, "stroke-opacity": 0.7, "stroke-dasharray": "4 4" }, svg);
+    });
+    // 예시 짝은 진한 곡선과 화살표로
+    const t7 = ex + L;
+    if (t7 >= 1 && t7 <= 12) {
+      el("path", { d: curve(ex, t7), fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round" }, svg);
+      el("path", { d: curve(ex, t7), fill: "none", stroke: "var(--ink)", "stroke-width": 2.4, "stroke-linecap": "round" }, svg);
+      // 화살촉: 곡선이 끝점으로 들어오는 방향(마지막 조절점 → 끝점)을 따라 회전
+      const c = ctrl(ex, t7), tx = cx(t7), ty = y2;
+      let ux = tx - c.c2x, uy = ty - c.c2y; const len = Math.hypot(ux, uy) || 1; ux /= len; uy /= len;
+      const nx = -uy, ny = ux, back = 8, wing = 5;
+      el("path", { d: `M${tx - ux * back + nx * wing},${ty - uy * back + ny * wing} L${tx},${ty} L${tx - ux * back - nx * wing},${ty - uy * back - ny * wing}`,
+        fill: "none", stroke: "var(--ink)", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+    }
+    for (let m = 1; m <= 12; m++) {
+      const hiO = m === ex, hiS = m === t7;
+      const paired = m + L >= 1 && m + L <= 12, pairedS = m - L >= 1 && m - L <= 12;
+      el("rect", { x: lx + (m - 1) * cw + 1.5, y: yO, width: cw - 3, height: bh, rx: 6, fill: hiO ? "var(--oni)" : "#FBE1D0", opacity: hiO || paired ? 1 : 0.45 }, svg);
+      txt(svg, cx(m), yO + 15, String(m), { "text-anchor": "middle", fill: hiO ? "#fff" : "var(--ink)", "font-size": 11, "font-weight": hiO ? 700 : 400 });
+      el("rect", { x: lx + (m - 1) * cw + 1.5, y: yS, width: cw - 3, height: bh, rx: 6, fill: hiS ? "var(--soi)" : "#D6EAF7", opacity: hiS || pairedS ? 1 : 0.45 }, svg);
+      txt(svg, cx(m), yS + 15, String(m), { "text-anchor": "middle", fill: hiS ? "#fff" : "var(--ink)", "font-size": 11, "font-weight": hiS ? 700 : 400 });
+    }
+    const m2 = ex + L;
+    $("lagDefNote").innerHTML = L === 0
+      ? `시차 0개월: 같은 달끼리 짝짓습니다. 예) ONI 7월 ↔ SOI 7월`
+      : `시차 ${lagText(L)}: ${Math.abs(L)}개월 ${L > 0 ? "뒤" : "앞"}의 SOI와 짝짓습니다. 예) ONI ${ex}월 ↔ SOI ${m2}월`;
+    $("lagPair").textContent = pairName(L);
+  }
+
+  function update() {
+    renderStats();
+    renderTS();
+    renderLagDef();
+    renderScatter();
+    renderLag();
+  }
+
+  // 전체 기간 상관계수를 상단 문장에 표시
+  (function () {
+    const save = { s: st.s, e: st.e, lag: st.lag };
+    const p = pairs(0); const r = pearson(p.xs, p.ys);
+    FULL_R_ABS = Math.abs(r.r);
+    Object.assign(st, save);
+  })();
+
+  // 결론 숫자: 전체 기간, 데이터로 직접 계산
+  (function () {
+    const save = { s: st.s, e: st.e, lag: st.lag };
+    st.s = Y0; st.e = Y1;
+    const r0 = (() => { const p = pairs(0); return pearson(p.xs, p.ys); })();
+    const rl = []; for (let L = -6; L <= 6; L++) { const p = pairs(L); rl.push({ L, r: pearson(p.xs, p.ys).r }); }
+    const best = rl.reduce((a, b) => (b.r < a.r ? b : a));
+    const g = { nino: [], nina: [] };
+    for (let i = C_START; i <= C_END; i++) if (ONI[i] !== null && SOI[i] !== null) { const k = state(ONI[i]); if (g[k]) g[k].push(SOI[i]); }
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    $("cN").textContent = r0.n;
+    $("cR").textContent = fmt(r0.r, 3);
+    $("cSlope").textContent = fmt(Math.abs(r0.slope), 2);
+    $("cNino").textContent = fmt(mean(g.nino), 2, true);
+    $("cNina").textContent = fmt(mean(g.nina), 2, true);
+    $("cNeg").textContent = (Math.round(g.nino.filter(v => v < 0).length / g.nino.length * 1000) / 10).toFixed(1);
+    $("cLag").textContent = best.L === 0 ? "0" : lagText(best.L).replace("개월", "");
+    const r6 = [rl[0].r, rl[12].r].sort((a, b) => b - a);
+    $("cLag6").textContent = fmt(r6[0], 2) + " ~ " + fmt(r6[1], 2);
+    Object.assign(st, save);
+  })();
+
+  update();
+  started = true;
+  let rz = null;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(update, 120); });
+})();
+</script>
+</body>
+</html>
