@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>태풍의 짭조름한 흔적</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#2f3445; --sub:#6b7186; --line:#e3e6ef;
+    --lav:#b9b4e8; --lav-d:#7d76c9; --mint:#c4e6d8; --peach:#f6d3c3; --sky:#cfe0f5;
+    --before:#e39a7f; --after:#5f7fc8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.7;font-size:16px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h1{font-size:44px;margin:0 0 8px;letter-spacing:-1px}
+  h2{font-size:26px;margin:0 0 6px;letter-spacing:-.5px}
+  h2 .num{display:inline-block;width:34px;height:34px;border-radius:50%;background:var(--lav);
+    color:#fff;text-align:center;line-height:34px;font-size:17px;margin-right:10px;vertical-align:3px}
+  .lead{color:var(--sub);margin:0 0 26px}
+  .card{background:var(--card);border-radius:18px;padding:24px 26px;box-shadow:0 2px 10px rgba(60,70,110,.06)}
+  .term{background:#f1effc;border-radius:6px;padding:0 5px;font-weight:600;color:var(--lav-d)}
+  .note{font-size:14px;color:var(--sub)}
+
+  /* hero */
+  header{background:linear-gradient(180deg,#e9e7fb 0%,#dcebf7 55%,#cfe6ee 100%);padding:80px 0 0;overflow:hidden}
+  header .tag{display:inline-block;background:#ffffffb0;border-radius:20px;padding:4px 14px;font-size:14px;color:var(--lav-d);margin-bottom:14px}
+  header p{max-width:640px;color:#4a5068}
+  header svg{display:block;width:100%;height:90px;margin-top:40px}
+
+  /* timeline */
+  .timeline{display:flex;align-items:center;gap:0;margin-top:10px}
+  .tl-item{flex:1;text-align:center;position:relative}
+  .tl-dot{width:18px;height:18px;border-radius:50%;margin:0 auto 8px;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}
+  .tl-bar{position:absolute;top:8px;left:50%;width:100%;height:3px;background:var(--line);z-index:-1}
+  .tl-item:last-child .tl-bar{display:none}
+  .tl-item b{display:block}
+  .tl-item span{font-size:14px;color:var(--sub)}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .step{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(60,70,110,.06)}
+  .step svg{width:100%;height:90px;display:block;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step p{margin:0;font-size:14.5px;color:#4d5368}
+  .mix{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .mix .card h3{margin:0 0 6px;font-size:17px}
+  .mix .card p{margin:0;font-size:15px}
+
+  /* salinity explainer */
+  .salt{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center}
+
+  /* controls */
+  .controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .seg{display:inline-flex;background:#eceef6;border-radius:12px;padding:4px}
+  .seg button{border:0;background:transparent;padding:9px 18px;border-radius:9px;font:inherit;font-size:15px;color:var(--sub);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .phase{display:flex;align-items:center;gap:10px}
+  .phase button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;color:var(--sub)}
+  .phase button.on.before{border-color:var(--before);color:var(--ink);font-weight:700;background:#fdf1ec}
+  .phase button.on.after{border-color:var(--after);color:var(--ink);font-weight:700;background:#eef2fb}
+  .phase button.on.diff{border-color:var(--lav-d);color:var(--ink);font-weight:700;background:#f1effc}
+  .phase .storm{font-size:13px;color:var(--sub);text-align:center;line-height:1.2}
+  .phase .storm b{display:block;font-size:20px;color:var(--lav-d)}
+
+  #ocean{width:100%;display:block}
+  #ocean .cell{transition:opacity .2s}
+  #ocean .cell:hover{opacity:.75;cursor:default}
+  .fade{animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .legend{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--sub);margin-top:6px}
+  .legend .bar{width:260px;height:14px;border-radius:7px}
+  .tip{position:fixed;pointer-events:none;background:#2f3445;color:#fff;font-size:13.5px;padding:8px 11px;border-radius:9px;line-height:1.5;opacity:0;transition:opacity .12s;z-index:10}
+  .station-info{font-size:14.5px;color:var(--sub);margin:4px 0 0}
+
+  /* compare */
+  .compare{display:grid;grid-template-columns:440px 1fr;gap:22px;align-items:start}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-weight:600;font-size:14px}
+  .up{color:#c0644a;font-weight:700}.down{color:#4a6cbf;font-weight:700}
+  .interp{margin-top:18px;background:#f4f2fd;border-radius:16px;padding:20px 24px}
+  .interp h3{margin:0 0 8px;font-size:18px}
+  .interp ul{margin:0;padding-left:20px}
+
+  /* limits */
+  .limits{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .limits .card h3{margin:0 0 4px;font-size:16.5px}
+  .limits .card p{margin:0;font-size:15px;color:#4d5368}
+
+  /* quiz */
+  .q{margin-bottom:18px}
+  .q p.qt{font-weight:700;margin:0 0 10px}
+  .opts{display:flex;gap:10px;flex-wrap:wrap}
+  .opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 16px;font:inherit;font-size:15px;cursor:pointer}
+  .opts button:hover{border-color:var(--lav)}
+  .opts button.right{border-color:#7cc3a4;background:#eaf7f1}
+  .opts button.wrong{border-color:#e7a99a;background:#fdf0ec}
+  .fb{margin-top:10px;font-size:15px;display:none;padding:12px 16px;border-radius:12px;background:#f6f7fb}
+  .score{font-weight:700;color:var(--lav-d)}
+
+  footer{padding:36px 0 60px;font-size:14px;color:var(--sub)}
+  footer a{color:var(--lav-d)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">2023년 제6호 태풍 카눈 × 바다 속 염분</span>
+    <h1>태풍의 짭조름한 흔적</h1>
+    <p>2023년 8월, 태풍 카눈이 한반도를 남북으로 가로질렀습니다. 땅 위의 비바람은 모두가 기억하지만, 바다 속에서는 무슨 일이 있었을까요? 태풍이 지나가기 전과 후에 직접 잰 바닷물의 <b>염분(짠 정도)</b>을 깊이별로 비교해 봅니다.</p>
+  </div>
+  <svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 C150 10 300 70 450 40 S750 10 900 40 S1100 70 1200 40 V90 H0Z" fill="#bcd9e8"/>
+    <path d="M0 55 C200 30 350 80 600 55 S1000 30 1200 58 V90 H0Z" fill="#f6f7fb"/>
+  </svg>
+</header>
+
+<main class="wrap">
+
+<!-- 1. 카눈 -->
+<section>
+  <h2><span class="num">1</span>태풍 카눈은 언제 지나갔나</h2>
+  <p class="lead">카눈은 8월 10일 오전 경남 거제 부근에 상륙해 한반도 내륙을 따라 북쪽으로 이동했고, 11일 북한 쪽으로 빠져나갔습니다. 바다 관측은 그 앞뒤로 이루어졌습니다.</p>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot" style="background:var(--before)"></div><div class="tl-bar"></div>
+        <b>8월 6~7일</b><span>동해 관측 (통과 전)</span></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--before)"></div><div class="tl-bar"></div>
+        <b>8월 8일</b><span>서해 관측 (통과 전)</span></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--lav-d)"></div><div class="tl-bar"></div>
+        <b>8월 10~11일</b><span>🌀 카눈 상륙·통과</span></div>
+      <div class="tl-item"><div class="tl-dot" style="background:var(--after)"></div><div class="tl-bar"></div>
+        <b>8월 12일</b><span>동해·서해 관측 (통과 후)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 태풍 형성 -->
+<section>
+  <h2><span class="num">2</span>태풍은 어떻게 만들어질까</h2>
+  <p class="lead">태풍은 따뜻한 바다가 키우는 거대한 회오리입니다. 바다에서 에너지를 얻기 때문에, 반대로 바다에도 흔적을 남깁니다.</p>
+  <div class="steps">
+    <div class="step">
+      <svg viewBox="0 0 200 90"><rect x="0" y="50" width="200" height="40" rx="8" fill="#cfe0f5"/>
+        <circle cx="160" cy="22" r="16" fill="#f6d3c3"/><text x="20" y="75" font-size="15" fill="#4a5068">26°C 이상</text></svg>
+      <h3>① 따뜻한 바다</h3>
+      <p>표면 수온이 대략 26~27°C 이상인 열대 바다에서 시작됩니다.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 200 90"><rect x="0" y="62" width="200" height="28" rx="8" fill="#cfe0f5"/>
+        <g fill="#b9b4e8"><circle cx="50" cy="45" r="5"/><circle cx="70" cy="30" r="4"/><circle cx="100" cy="42" r="5"/><circle cx="125" cy="22" r="4"/><circle cx="150" cy="38" r="5"/></g></svg>
+      <h3>② 수증기가 올라감</h3>
+      <p>바닷물이 많이 증발하고, 데워진 공기가 수증기를 품은 채 위로 솟구칩니다.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 200 90"><ellipse cx="100" cy="35" rx="70" ry="22" fill="#e4e2f7"/><ellipse cx="80" cy="28" rx="35" ry="16" fill="#d6d2f2"/>
+        <text x="72" y="80" font-size="14" fill="#7d76c9">열 방출!</text></svg>
+      <h3>③ 구름이 되며 열을 냄</h3>
+      <p>수증기가 식어 물방울(구름)이 될 때 숨어 있던 열(<span class="term">잠열</span>)이 나와 공기를 더 데우고, 상승이 더 강해집니다.</p>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 200 90"><g fill="none" stroke="#7d76c9" stroke-width="4" stroke-linecap="round">
+        <path d="M100 45 m-30 0 a30 30 0 1 1 30 30"/><path d="M100 45 m-14 0 a14 14 0 1 1 14 14"/></g>
+        <circle cx="100" cy="45" r="4" fill="#7d76c9"/></svg>
+      <h3>④ 지구 자전으로 회전</h3>
+      <p>지구가 돌기 때문에 생기는 힘(<span class="term">전향력</span>)으로 공기가 소용돌이칩니다. 중심 부근 최대풍속이 초속 17 m 이상이 되면 ‘태풍’이라고 부릅니다.</p>
+    </div>
+  </div>
+  <div class="mix">
+    <div class="card">
+      <h3>🌬️ 태풍이 바다를 휘젓는다</h3>
+      <p>강한 바람이 며칠씩 바다 표면을 밀면 물결이 깊은 곳까지 뒤섞입니다. 여름 바다는 보통 <b>위는 따뜻하고 덜 짠 물, 아래는 차갑고 더 짠 물</b>로 층이 나뉘어 있는데, 섞이면 이 층의 차이가 줄어듭니다.</p>
+    </div>
+    <div class="card">
+      <h3>🌧️ 태풍은 비도 쏟는다</h3>
+      <p>많은 비가 바다에 떨어지면 표면의 바닷물이 묽어져 염분이 낮아질 수 있습니다. 즉 태풍은 <b>염분을 높이는 힘(섞임)</b>과 <b>낮추는 힘(비)</b>을 동시에 가집니다. 실제로 어느 쪽이 더 크게 나타났는지는 데이터를 봐야 알 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 염분 -->
+<section>
+  <h2><span class="num">3</span>염분이란?</h2>
+  <p class="lead">이 페이지의 핵심 숫자입니다.</p>
+  <div class="salt">
+    <div class="card">
+      <p style="margin-top:0"><b>염분</b>은 바닷물이 얼마나 짠지를 나타내는 값입니다. 단위 <span class="term">psu</span>(실용염분단위)는 대략 <b>바닷물 1 kg에 녹아 있는 소금의 양(g)</b>으로 생각하면 됩니다.</p>
+      <p>예를 들어 염분 33 psu는 바닷물 1 kg(약 1 L)에 소금 약 33 g이 녹아 있다는 뜻입니다. 세계 바다의 평균은 약 35 psu입니다.</p>
+      <p style="margin-bottom:0">차이가 0.5 psu처럼 작아 보여도, 바다처럼 거대한 물에서는 물의 성질이 달라졌다는 의미 있는 신호입니다.</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <svg viewBox="0 0 300 170" width="100%">
+        <rect x="60" y="20" width="80" height="120" rx="10" fill="#e8f2fb" stroke="#a9c8ee" stroke-width="2"/>
+        <rect x="64" y="50" width="72" height="86" rx="6" fill="#cfe0f5"/>
+        <text x="100" y="160" text-anchor="middle" font-size="14" fill="#4a5068">바닷물 1 kg</text>
+        <text x="175" y="88" font-size="26" fill="#7d76c9">≈</text>
+        <circle cx="240" cy="90" r="30" fill="#fff4dc" stroke="#f0d9a8" stroke-width="2"/>
+        <text x="240" y="96" text-anchor="middle" font-size="16" fill="#4a5068">소금 33g</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 바다 속 그림 -->
+<section>
+  <h2><span class="num">4</span>바다 속을 들여다보기</h2>
+  <p class="lead">국립수산과학원 배가 바다 위의 여러 지점(<span class="term">정점</span>)에 멈춰 깊이 0·10·20·30·50 m에서 염분을 쟀습니다. 여기서는 보기 쉽도록 해역마다 <b>연안·중간·먼바다 대표 정점 3곳</b>만 보여 줍니다(아래 5번 평균은 모든 정점 사용). 각 칸의 색과 숫자가 그 깊이의 염분입니다. 칸 위에 마우스를 올리면 자세한 정보가 보입니다.</p>
+
+  <div class="controls">
+    <div class="seg" id="seaSeg">
+      <button data-sea="동해" class="on">동해</button>
+      <button data-sea="서해">서해</button>
+    </div>
+    <div class="phase" id="phaseSeg">
+      <button data-phase="통과 전" class="before on">통과 전</button>
+      <div class="storm"><b>🌀</b>8/10</div>
+      <button data-phase="통과 후" class="after">통과 후</button>
+      <span style="width:1px;height:30px;background:var(--line);margin:0 4px"></span>
+      <button data-phase="변화" class="diff">전후 변화 한눈에 보기</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="station-info" id="stationInfo"></p>
+    <svg id="ocean" viewBox="0 0 960 420"></svg>
+    <div class="legend" id="legendSal">덜 짬<div class="bar" id="legendBar"></div>더 짬
+      <span id="legendRange" style="margin-left:6px"></span>
+      <span style="margin-left:auto">▨ 관측 없음 · 정점 간격은 실제 거리와 다름</span></div>
+    <div class="legend" id="legendDiff" style="display:none">▼ 감소 (싱거워짐)<div class="bar" id="legendBarDiff"></div>▲ 증가 (짜짐)
+      <span id="legendRangeDiff" style="margin-left:6px"></span>
+      <span style="margin-left:auto">▨ 한쪽 시기에 관측 없음</span></div>
+    <p class="note" id="diffNote" style="display:none;margin:10px 0 0">※ 각 칸의 값 = (통과 후 염분) − (통과 전 염분). 통과 전·후 정점은 동서 위치가 비슷한 곳끼리 짝지었지만, 남북으로는 수십 km 떨어진 다른 지점입니다.</p>
+  </div>
+</section>
+
+<!-- 5. 전후 비교 -->
+<section>
+  <h2><span class="num">5</span>통과 전과 후, 평균으로 비교하기</h2>
+  <p class="lead" id="compareLead"></p>
+  <div class="compare">
+    <div class="card"><svg id="profile" viewBox="0 0 420 360" width="100%"></svg></div>
+    <div class="card">
+      <table id="cmpTable"></table>
+      <p class="note" style="margin-bottom:0">평균은 각 깊이에서 관측된 정점들의 값을 산술평균한 것입니다. 정점 수가 깊이·시기마다 조금씩 다릅니다.</p>
+    </div>
+  </div>
+  <div class="interp" id="interp"></div>
+</section>
+
+<!-- 6. 한계 -->
+<section>
+  <h2><span class="num">6</span>이 결과를 읽을 때 주의할 점</h2>
+  <p class="lead">데이터가 보여주는 것과 보여주지 못하는 것을 구분해야 합니다.</p>
+  <div class="limits">
+    <div class="card"><h3>📍 전과 후의 관측 위치가 다릅니다</h3>
+      <p>동해는 ‘전’이 104정선(북위 약 37.06°), ‘후’가 103정선(북위 약 36.51°)으로 남북으로 약 60 km 떨어져 있습니다. 서해도 310정선과 311정선으로 약 70 km 떨어져 있습니다. 따라서 차이의 일부는 장소 차이일 수 있습니다.</p></div>
+    <div class="card"><h3>⏱️ 한 번씩만 잰 값입니다</h3>
+      <p>각 정점은 해당 날짜에 한 번 관측되었습니다. 하루 안의 변화나 측정 오차가 섞여 있을 수 있습니다.</p></div>
+    <div class="card"><h3>🌊 태풍 말고도 원인이 있을 수 있습니다</h3>
+      <p>해류, 강물 유입, 햇빛 등도 염분을 바꿉니다. 이 데이터만으로는 변화가 <b>전부 태풍 때문</b>이라고 단정할 수 없습니다.</p></div>
+    <div class="card"><h3>📏 50 m까지만 봤습니다</h3>
+      <p>관측 깊이는 0~50 m이고, 일부 정점은 20~30 m까지만 값이 있습니다. 더 깊은 바다의 변화는 알 수 없습니다.</p></div>
+  </div>
+</section>
+
+<!-- 7. 퀴즈 -->
+<section>
+  <h2><span class="num">7</span>확인해 볼까요?</h2>
+  <p class="lead">위의 바다 속 그림과 표를 보고 답해 보세요. 답은 어디에도 저장되지 않습니다.</p>
+  <div class="card" id="quiz"></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <b>데이터 출처</b><br>
+  · 해양 관측: 국립수산과학원 정선해양관측 (한국해양자료센터, <a href="https://www.nifs.go.kr/kodc/" target="_blank" rel="noopener">nifs.go.kr/kodc</a>) — 2023년 8월 동해 103·104정선, 서해 310·311정선 수온·염분<br>
+  · 태풍 정보: 기상청 발표 및 언론 보도(2023년 8월) — 카눈 8월 10일 오전 경남 거제 부근 상륙<br>
+  · 태풍 형성 원리: 기상청 날씨누리 태풍 설명 (<a href="https://www.weather.go.kr" target="_blank" rel="noopener">weather.go.kr</a>)<br>
+  이 페이지는 방문자 정보를 수집·저장하지 않습니다.
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* ===== 1. 데이터 (국립수산과학원 정선해양관측 CSV를 그대로 옮김) =====
+   열: 비교쌍,구분,해역,정선,정점,위도,경도,관측일,수심(m),수온(°C),염분(psu) */
+const RAW = `동해(104→103),통과 후,동해,103,103-00,36.505,129.4833,2023-08-12,0,24.14,32.45
+동해(104→103),통과 후,동해,103,103-00,36.505,129.4833,2023-08-12,10,23.94,32.54
+동해(104→103),통과 후,동해,103,103-00,36.505,129.4833,2023-08-12,20,22.72,32.92
+동해(104→103),통과 후,동해,103,103-00,36.505,129.4833,2023-08-12,30,17.67,33.64
+동해(104→103),통과 후,동해,103,103-00,36.505,129.4833,2023-08-12,50,13.25,34.23
+동해(104→103),통과 후,동해,103,103-04,36.505,129.5017,2023-08-12,0,24.22,32.4
+동해(104→103),통과 후,동해,103,103-04,36.505,129.5017,2023-08-12,10,24.19,32.63
+동해(104→103),통과 후,동해,103,103-04,36.505,129.5017,2023-08-12,20,22.1,32.98
+동해(104→103),통과 후,동해,103,103-04,36.505,129.5017,2023-08-12,30,17.17,33.84
+동해(104→103),통과 후,동해,103,103-04,36.505,129.5017,2023-08-12,50,13.13,34.24
+동해(104→103),통과 후,동해,103,103-05,36.505,129.59,2023-08-12,0,24.55,32.47
+동해(104→103),통과 후,동해,103,103-05,36.505,129.59,2023-08-12,10,24.04,32.46
+동해(104→103),통과 후,동해,103,103-05,36.505,129.59,2023-08-12,20,18.01,33.53
+동해(104→103),통과 후,동해,103,103-05,36.505,129.59,2023-08-12,30,15.51,34.15
+동해(104→103),통과 후,동해,103,103-05,36.505,129.59,2023-08-12,50,13.19,34.23
+동해(104→103),통과 후,동해,103,103-06,36.505,129.7883,2023-08-12,0,25.87,32.28
+동해(104→103),통과 후,동해,103,103-06,36.505,129.7883,2023-08-12,10,25.18,32.39
+동해(104→103),통과 후,동해,103,103-06,36.505,129.7883,2023-08-12,20,17.97,33.33
+동해(104→103),통과 후,동해,103,103-06,36.505,129.7883,2023-08-12,30,16.3,33.92
+동해(104→103),통과 후,동해,103,103-06,36.505,129.7883,2023-08-12,50,13.88,34.28
+동해(104→103),통과 후,동해,103,103-07,36.505,130.0,2023-08-12,0,26.62,32.4
+동해(104→103),통과 후,동해,103,103-07,36.505,130.0,2023-08-12,10,25.56,32.63
+동해(104→103),통과 후,동해,103,103-07,36.505,130.0,2023-08-12,20,24.74,32.35
+동해(104→103),통과 후,동해,103,103-07,36.505,130.0,2023-08-12,30,15.2,34.02
+동해(104→103),통과 후,동해,103,103-07,36.505,130.0,2023-08-12,50,13.44,34.3
+동해(104→103),통과 후,동해,103,103-08,36.505,130.3117,2023-08-12,0,26.67,32.25
+동해(104→103),통과 후,동해,103,103-08,36.505,130.3117,2023-08-12,10,26.58,32.61
+동해(104→103),통과 후,동해,103,103-08,36.505,130.3117,2023-08-12,20,22.93,33.58
+동해(104→103),통과 후,동해,103,103-08,36.505,130.3117,2023-08-12,30,19.16,34.0
+동해(104→103),통과 후,동해,103,103-08,36.505,130.3117,2023-08-12,50,17.45,34.16
+동해(104→103),통과 후,동해,103,103-09,36.505,130.6217,2023-08-12,0,26.57,32.73
+동해(104→103),통과 후,동해,103,103-09,36.505,130.6217,2023-08-12,10,26.07,32.71
+동해(104→103),통과 후,동해,103,103-09,36.505,130.6217,2023-08-12,20,25.82,32.73
+동해(104→103),통과 후,동해,103,103-09,36.505,130.6217,2023-08-12,30,21.13,33.99
+동해(104→103),통과 후,동해,103,103-09,36.505,130.6217,2023-08-12,50,18.14,34.15
+동해(104→103),통과 후,동해,103,103-10,36.505,130.9267,2023-08-12,0,26.99,32.44
+동해(104→103),통과 후,동해,103,103-10,36.505,130.9267,2023-08-12,10,25.92,32.61
+동해(104→103),통과 후,동해,103,103-10,36.505,130.9267,2023-08-12,20,25.44,32.95
+동해(104→103),통과 후,동해,103,103-10,36.505,130.9267,2023-08-12,30,22.33,33.56
+동해(104→103),통과 후,동해,103,103-10,36.505,130.9267,2023-08-12,50,18.14,34.24
+동해(104→103),통과 후,동해,103,103-11,36.505,131.233,2023-08-12,0,27.15,32.75
+동해(104→103),통과 후,동해,103,103-11,36.505,131.233,2023-08-12,10,26.29,32.85
+동해(104→103),통과 후,동해,103,103-11,36.505,131.233,2023-08-12,20,26.1,32.94
+동해(104→103),통과 후,동해,103,103-11,36.505,131.233,2023-08-12,30,19.72,33.86
+동해(104→103),통과 후,동해,103,103-11,36.505,131.233,2023-08-12,50,16.84,34.33
+동해(104→103),통과 전,동해,104,104-00,37.0567,129.46,2023-08-07,0,24.74,32.59
+동해(104→103),통과 전,동해,104,104-00,37.0567,129.46,2023-08-07,10,24.65,32.62
+동해(104→103),통과 전,동해,104,104-00,37.0567,129.46,2023-08-07,20,16.48,33.78
+동해(104→103),통과 전,동해,104,104-00,37.0567,129.46,2023-08-07,30,15.02,34.26
+동해(104→103),통과 전,동해,104,104-00,37.0567,129.46,2023-08-07,50,4.42,34.03
+동해(104→103),통과 전,동해,104,104-04,37.0567,129.48,2023-08-07,0,25.47,32.36
+동해(104→103),통과 전,동해,104,104-04,37.0567,129.48,2023-08-07,10,23.66,32.81
+동해(104→103),통과 전,동해,104,104-04,37.0567,129.48,2023-08-07,20,15.82,33.91
+동해(104→103),통과 전,동해,104,104-04,37.0567,129.48,2023-08-07,30,14.65,34.18
+동해(104→103),통과 전,동해,104,104-04,37.0567,129.48,2023-08-07,50,7.76,34.12
+동해(104→103),통과 전,동해,104,104-05,37.0567,129.56,2023-08-07,0,25.52,31.9
+동해(104→103),통과 전,동해,104,104-05,37.0567,129.56,2023-08-07,10,20.67,32.87
+동해(104→103),통과 전,동해,104,104-05,37.0567,129.56,2023-08-07,20,16.07,33.86
+동해(104→103),통과 전,동해,104,104-05,37.0567,129.56,2023-08-07,30,15.49,34.31
+동해(104→103),통과 전,동해,104,104-05,37.0567,129.56,2023-08-07,50,12.45,34.21
+동해(104→103),통과 전,동해,104,104-06,37.0567,129.7933,2023-08-07,0,28.72,31.66
+동해(104→103),통과 전,동해,104,104-06,37.0567,129.7933,2023-08-07,10,27.39,32.19
+동해(104→103),통과 전,동해,104,104-06,37.0567,129.7933,2023-08-07,20,21.37,33.55
+동해(104→103),통과 전,동해,104,104-06,37.0567,129.7933,2023-08-07,30,18.12,34.24
+동해(104→103),통과 전,동해,104,104-06,37.0567,129.7933,2023-08-07,50,16.3,34.36
+동해(104→103),통과 전,동해,104,104-07,37.0567,130.0,2023-08-07,0,27.74,31.55
+동해(104→103),통과 전,동해,104,104-07,37.0567,130.0,2023-08-07,10,26.93,31.62
+동해(104→103),통과 전,동해,104,104-07,37.0567,130.0,2023-08-07,20,23.34,32.69
+동해(104→103),통과 전,동해,104,104-07,37.0567,130.0,2023-08-07,30,20.1,33.68
+동해(104→103),통과 전,동해,104,104-07,37.0567,130.0,2023-08-07,50,17.0,34.3
+동해(104→103),통과 전,동해,104,104-08,37.0567,130.3117,2023-08-07,0,28.81,31.52
+동해(104→103),통과 전,동해,104,104-08,37.0567,130.3117,2023-08-07,10,28.28,31.71
+동해(104→103),통과 전,동해,104,104-08,37.0567,130.3117,2023-08-07,20,24.08,33.27
+동해(104→103),통과 전,동해,104,104-08,37.0567,130.3117,2023-08-07,30,21.38,33.49
+동해(104→103),통과 전,동해,104,104-08,37.0567,130.3117,2023-08-07,50,17.69,34.07
+동해(104→103),통과 전,동해,104,104-09,37.0567,130.6267,2023-08-07,0,26.89,31.78
+동해(104→103),통과 전,동해,104,104-09,37.0567,130.6267,2023-08-07,10,23.07,32.08
+동해(104→103),통과 전,동해,104,104-09,37.0567,130.6267,2023-08-07,20,21.66,33.55
+동해(104→103),통과 전,동해,104,104-09,37.0567,130.6267,2023-08-07,30,18.97,33.99
+동해(104→103),통과 전,동해,104,104-09,37.0567,130.6267,2023-08-07,50,17.02,34.19
+동해(104→103),통과 전,동해,104,104-10,37.0567,130.94,2023-08-06,0,27.14,31.66
+동해(104→103),통과 전,동해,104,104-10,37.0567,130.94,2023-08-06,10,24.9,32.51
+동해(104→103),통과 전,동해,104,104-10,37.0567,130.94,2023-08-06,20,21.0,33.48
+동해(104→103),통과 전,동해,104,104-10,37.0567,130.94,2023-08-06,30,19.52,33.83
+동해(104→103),통과 전,동해,104,104-10,37.0567,130.94,2023-08-06,50,16.63,33.86
+동해(104→103),통과 전,동해,104,104-11,37.0567,131.255,2023-08-06,0,27.89,31.71
+동해(104→103),통과 전,동해,104,104-11,37.0567,131.255,2023-08-06,10,25.77,32.18
+동해(104→103),통과 전,동해,104,104-11,37.0567,131.255,2023-08-06,20,20.94,33.5
+동해(104→103),통과 전,동해,104,104-11,37.0567,131.255,2023-08-06,30,18.89,34.0
+동해(104→103),통과 전,동해,104,104-11,37.0567,131.255,2023-08-06,50,16.14,34.14
+동해(104→103),통과 전,동해,104,104-12,37.0567,131.5633,2023-08-06,0,28.44,33.35
+동해(104→103),통과 전,동해,104,104-12,37.0567,131.5633,2023-08-06,10,26.44,33.71
+동해(104→103),통과 전,동해,104,104-12,37.0567,131.5633,2023-08-06,20,22.98,33.92
+동해(104→103),통과 전,동해,104,104-12,37.0567,131.5633,2023-08-06,30,18.58,34.16
+동해(104→103),통과 전,동해,104,104-12,37.0567,131.5633,2023-08-06,50,15.78,34.33
+동해(104→103),통과 전,동해,104,104-13,37.0567,131.8767,2023-08-06,0,28.36,33.37
+동해(104→103),통과 전,동해,104,104-13,37.0567,131.8767,2023-08-06,10,27.59,33.54
+동해(104→103),통과 전,동해,104,104-13,37.0567,131.8767,2023-08-06,20,23.59,33.88
+동해(104→103),통과 전,동해,104,104-13,37.0567,131.8767,2023-08-06,30,19.28,34.11
+동해(104→103),통과 전,동해,104,104-13,37.0567,131.8767,2023-08-06,50,12.28,34.19
+동해(104→103),통과 전,동해,104,104-14,37.0567,132.1933,2023-08-06,0,28.92,32.26
+동해(104→103),통과 전,동해,104,104-14,37.0567,132.1933,2023-08-06,10,26.29,33.58
+동해(104→103),통과 전,동해,104,104-14,37.0567,132.1933,2023-08-06,20,23.65,33.82
+동해(104→103),통과 전,동해,104,104-14,37.0567,132.1933,2023-08-06,30,18.3,34.14
+동해(104→103),통과 전,동해,104,104-14,37.0567,132.1933,2023-08-06,50,15.9,34.36
+서해(310→311),통과 전,서해,310,310-03,35.335,125.8217,2023-08-08,0,21.67,31.35
+서해(310→311),통과 전,서해,310,310-03,35.335,125.8217,2023-08-08,10,20.06,31.69
+서해(310→311),통과 전,서해,310,310-03,35.335,125.8217,2023-08-08,20,18.94,31.84
+서해(310→311),통과 전,서해,310,310-04,35.335,125.6083,2023-08-08,0,24.68,31.15
+서해(310→311),통과 전,서해,310,310-04,35.335,125.6083,2023-08-08,10,20.65,31.92
+서해(310→311),통과 전,서해,310,310-04,35.335,125.6083,2023-08-08,20,16.31,32.76
+서해(310→311),통과 전,서해,310,310-04,35.335,125.6083,2023-08-08,30,15.13,32.74
+서해(310→311),통과 전,서해,310,310-04,35.335,125.6083,2023-08-08,50,15.02,32.71
+서해(310→311),통과 전,서해,310,310-05,35.335,125.4067,2023-08-08,0,27.41,30.82
+서해(310→311),통과 전,서해,310,310-05,35.335,125.4067,2023-08-08,10,23.73,31.44
+서해(310→311),통과 전,서해,310,310-05,35.335,125.4067,2023-08-08,20,17.28,32.74
+서해(310→311),통과 전,서해,310,310-05,35.335,125.4067,2023-08-08,30,14.62,32.88
+서해(310→311),통과 전,서해,310,310-05,35.335,125.4067,2023-08-08,50,14.26,32.87
+서해(310→311),통과 전,서해,310,310-06,35.335,125.2017,2023-08-08,0,28.76,31.06
+서해(310→311),통과 전,서해,310,310-06,35.335,125.2017,2023-08-08,10,26.81,31.41
+서해(310→311),통과 전,서해,310,310-06,35.335,125.2017,2023-08-08,20,19.98,32.32
+서해(310→311),통과 전,서해,310,310-06,35.335,125.2017,2023-08-08,30,16.36,32.77
+서해(310→311),통과 전,서해,310,310-06,35.335,125.2017,2023-08-08,50,12.26,32.94
+서해(310→311),통과 전,서해,310,310-07,35.335,125.0,2023-08-08,0,29.18,31.29
+서해(310→311),통과 전,서해,310,310-07,35.335,125.0,2023-08-08,10,28.25,31.47
+서해(310→311),통과 전,서해,310,310-07,35.335,125.0,2023-08-08,20,19.79,32.23
+서해(310→311),통과 전,서해,310,310-07,35.335,125.0,2023-08-08,30,16.17,32.92
+서해(310→311),통과 전,서해,310,310-07,35.335,125.0,2023-08-08,50,12.61,32.96
+서해(310→311),통과 전,서해,310,310-08,35.335,124.7983,2023-08-08,0,29.43,31.49
+서해(310→311),통과 전,서해,310,310-08,35.335,124.7983,2023-08-08,10,28.86,31.5
+서해(310→311),통과 전,서해,310,310-08,35.335,124.7983,2023-08-08,20,21.07,32.43
+서해(310→311),통과 전,서해,310,310-08,35.335,124.7983,2023-08-08,30,14.44,33.06
+서해(310→311),통과 전,서해,310,310-08,35.335,124.7983,2023-08-08,50,9.74,32.72
+서해(310→311),통과 전,서해,310,310-09,35.335,124.5933,2023-08-08,0,29.2,31.55
+서해(310→311),통과 전,서해,310,310-09,35.335,124.5933,2023-08-08,10,27.53,31.55
+서해(310→311),통과 전,서해,310,310-09,35.335,124.5933,2023-08-08,20,18.53,32.69
+서해(310→311),통과 전,서해,310,310-09,35.335,124.5933,2023-08-08,30,12.58,32.82
+서해(310→311),통과 전,서해,310,310-09,35.335,124.5933,2023-08-08,50,9.15,32.64
+서해(310→311),통과 전,서해,310,310-10,35.335,124.3917,2023-08-08,0,29.53,31.55
+서해(310→311),통과 전,서해,310,310-10,35.335,124.3917,2023-08-08,10,29.46,31.54
+서해(310→311),통과 전,서해,310,310-10,35.335,124.3917,2023-08-08,20,21.42,32.17
+서해(310→311),통과 전,서해,310,310-10,35.335,124.3917,2023-08-08,30,13.17,32.84
+서해(310→311),통과 전,서해,310,310-10,35.335,124.3917,2023-08-08,50,9.22,32.69
+서해(310→311),통과 후,서해,311,311-04,34.7167,125.7317,2023-08-12,0,20.95,32.33
+서해(310→311),통과 후,서해,311,311-04,34.7167,125.7317,2023-08-12,10,20.7,32.31
+서해(310→311),통과 후,서해,311,311-04,34.7167,125.7317,2023-08-12,20,19.77,32.44
+서해(310→311),통과 후,서해,311,311-04,34.7167,125.7317,2023-08-12,30,18.47,32.51
+서해(310→311),통과 후,서해,311,311-05,34.7167,125.5317,2023-08-12,0,21.97,32.34
+서해(310→311),통과 후,서해,311,311-05,34.7167,125.5317,2023-08-12,10,20.26,32.31
+서해(310→311),통과 후,서해,311,311-05,34.7167,125.5317,2023-08-12,20,18.06,32.53
+서해(310→311),통과 후,서해,311,311-05,34.7167,125.5317,2023-08-12,30,17.47,32.62
+서해(310→311),통과 후,서해,311,311-05,34.7167,125.5317,2023-08-12,50,17.16,32.66
+서해(310→311),통과 후,서해,311,311-06,34.7167,125.3233,2023-08-12,0,25.29,31.6
+서해(310→311),통과 후,서해,311,311-06,34.7167,125.3233,2023-08-12,10,22.82,31.91
+서해(310→311),통과 후,서해,311,311-06,34.7167,125.3233,2023-08-12,20,19.06,32.52
+서해(310→311),통과 후,서해,311,311-06,34.7167,125.3233,2023-08-12,30,17.94,32.64
+서해(310→311),통과 후,서해,311,311-06,34.7167,125.3233,2023-08-12,50,15.48,32.91
+서해(310→311),통과 후,서해,311,311-07,34.7167,125.0,2023-08-12,0,27.1,31.36
+서해(310→311),통과 후,서해,311,311-07,34.7167,125.0,2023-08-12,10,24.67,31.81
+서해(310→311),통과 후,서해,311,311-07,34.7167,125.0,2023-08-12,20,15.8,32.51
+서해(310→311),통과 후,서해,311,311-07,34.7167,125.0,2023-08-12,30,12.88,33.25
+서해(310→311),통과 후,서해,311,311-07,34.7167,125.0,2023-08-12,50,12.03,33.43
+서해(310→311),통과 후,서해,311,311-08,34.7167,124.7983,2023-08-12,0,26.99,31.39
+서해(310→311),통과 후,서해,311,311-08,34.7167,124.7983,2023-08-12,10,25.22,31.51
+서해(310→311),통과 후,서해,311,311-08,34.7167,124.7983,2023-08-12,20,16.63,32.38
+서해(310→311),통과 후,서해,311,311-08,34.7167,124.7983,2023-08-12,30,13.01,33.15
+서해(310→311),통과 후,서해,311,311-08,34.7167,124.7983,2023-08-12,50,11.73,33.45
+서해(310→311),통과 후,서해,311,311-09,34.7167,124.5967,2023-08-12,0,28.67,31.4
+서해(310→311),통과 후,서해,311,311-09,34.7167,124.5967,2023-08-12,10,28.25,31.37
+서해(310→311),통과 후,서해,311,311-09,34.7167,124.5967,2023-08-12,20,16.87,32.75
+서해(310→311),통과 후,서해,311,311-09,34.7167,124.5967,2023-08-12,30,13.09,33.23
+서해(310→311),통과 후,서해,311,311-09,34.7167,124.5967,2023-08-12,50,11.44,33.34
+서해(310→311),통과 후,서해,311,311-10,34.7167,124.39,2023-08-12,0,28.84,31.57
+서해(310→311),통과 후,서해,311,311-10,34.7167,124.39,2023-08-12,10,28.64,31.55
+서해(310→311),통과 후,서해,311,311-10,34.7167,124.39,2023-08-12,20,15.51,32.8
+서해(310→311),통과 후,서해,311,311-10,34.7167,124.39,2023-08-12,30,13.0,33.3
+서해(310→311),통과 후,서해,311,311-10,34.7167,124.39,2023-08-12,50,11.16,33.28`;
+
+const DEPTHS = [0, 10, 20, 30, 50];
+/* 바다 속 그림에 보여줄 대표 정점 3곳 (연안·중간·먼바다).
+   통과 전·후가 되도록 비슷한 경도(동서 위치)에 있는 정점끼리 골랐다. */
+const SHOW = {
+  "동해": { "통과 전": ["104-00", "104-07", "104-11"], "통과 후": ["103-00", "103-07", "103-11"] },
+  "서해": { "통과 전": ["310-10", "310-07", "310-04"], "통과 후": ["311-10", "311-07", "311-05"] }
+};
+const LINE_NAME = { "동해": { "통과 전": "104정선", "통과 후": "103정선" },
+                    "서해": { "통과 전": "310정선", "통과 후": "311정선" } };
+
+/* ===== 2. CSV 문자열 → 정점별로 묶기 =====
+   DATA[해역][구분] = [{id, lat, lon, date, sal:{깊이:염분}}, ...] (경도 순, 서→동) */
+const DATA = {};
+RAW.trim().split("\n").forEach(line => {
+  const c = line.split(",");
+  const phase = c[1], sea = c[2], id = c[4];
+  DATA[sea] ??= {}; DATA[sea][phase] ??= {};
+  const st = DATA[sea][phase][id] ??= { id, lat: +c[5], lon: +c[6], date: c[7], sal: {} };
+  st.sal[+c[8]] = +c[10];
+});
+for (const sea in DATA) for (const ph in DATA[sea])
+  DATA[sea][ph] = Object.values(DATA[sea][ph]).sort((a, b) => a.lon - b.lon);
+
+/* 깊이별 평균 */
+function means(sea, phase) {
+  return DEPTHS.map(d => {
+    const v = DATA[sea][phase].map(s => s.sal[d]).filter(x => x !== undefined);
+    return { d, mean: v.reduce((a, b) => a + b, 0) / v.length, n: v.length };
+  });
+}
+
+/* ===== 3. 색 척도: 염분 값 → 파스텔 색 (여러 기준색 사이를 직선 보간) ===== */
+const SMIN = 30.8, SMAX = 34.4;
+const STOPS = [[30.8, [255, 244, 220]], [32.0, [214, 236, 223]], [33.0, [169, 207, 232]], [34.4, [132, 146, 214]]];
+function salColor(s) {
+  for (let i = 0; i < STOPS.length - 1; i++) {
+    const [s0, c0] = STOPS[i], [s1, c1] = STOPS[i + 1];
+    if (s <= s1 || i === STOPS.length - 2) {
+      const t = Math.max(0, Math.min(1, (s - s0) / (s1 - s0)));
+      return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * t)).join(",")})`;
+    }
+  }
+}
+document.getElementById("legendBar").style.background =
+  `linear-gradient(90deg, ${STOPS.map(([s]) => salColor(s) + " " + ((s - SMIN) / (SMAX - SMIN) * 100) + "%").join(",")})`;
+document.getElementById("legendRange").textContent = `(${SMIN} ~ ${SMAX} psu)`;
+
+/* ===== 3-1. 변화량 색 척도: 감소는 파랑, 증가는 주황, 0에 가까울수록 흰색 =====
+   (통과 후 − 통과 전) 값을 −DMAX ~ +DMAX 범위에서 색으로 바꾼다 */
+function pairs(sea) {           // 대표 정점을 서→동 순서대로 짝짓기 (연안·중간·먼바다)
+  const pick = ph => DATA[sea][ph].filter(s => SHOW[sea][ph].includes(s.id));
+  const b = pick("통과 전"), a = pick("통과 후");
+  return b.map((s, i) => ({ before: s, after: a[i] }));
+}
+let DMAX = 0;
+["동해", "서해"].forEach(sea => pairs(sea).forEach(p => DEPTHS.forEach(d => {
+  if (p.before.sal[d] !== undefined && p.after.sal[d] !== undefined)
+    DMAX = Math.max(DMAX, Math.abs(p.after.sal[d] - p.before.sal[d]));
+})));
+DMAX = Math.ceil(DMAX * 10) / 10;
+const DEC = [143, 176, 224], ZERO = [248, 248, 251], INC = [238, 160, 132];
+function diffColor(v) {
+  const t = Math.min(1, Math.abs(v) / DMAX), c = v < 0 ? DEC : INC;
+  return `rgb(${ZERO.map((z, k) => Math.round(z + (c[k] - z) * t)).join(",")})`;
+}
+document.getElementById("legendBarDiff").style.background =
+  `linear-gradient(90deg, ${diffColor(-DMAX)}, ${diffColor(0)}, ${diffColor(DMAX)})`;
+document.getElementById("legendRangeDiff").textContent = `(−${DMAX.toFixed(1)} ~ +${DMAX.toFixed(1)} psu)`;
+
+/* ===== 4. 바다 속 단면 그림 ===== */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const tip = document.getElementById("tip");
+let state = { sea: "동해", phase: "통과 전" };
+
+function drawOcean() {
+  const svg = document.getElementById("ocean");
+  svg.innerHTML = "";
+  const isDiff = state.phase === "변화";
+  const P = pairs(state.sea);
+  // 변화 모드에서는 '통과 후' 정점을 기준으로 그리고, 짝(before)을 함께 쓴다
+  const stations = isDiff ? P.map(p => p.after)
+    : DATA[state.sea][state.phase].filter(s => SHOW[state.sea][state.phase].includes(s.id));
+  ["legendSal"].forEach(id => document.getElementById(id).style.display = isDiff ? "none" : "flex");
+  document.getElementById("legendDiff").style.display = isDiff ? "flex" : "none";
+  document.getElementById("diffNote").style.display = isDiff ? "block" : "none";
+  const W = 960, left = 70, right = 20, top = 60, H = 300; // H: 0~55 m를 그리는 높이
+  const y = d => top + d / 55 * H;
+  // 각 관측 깊이가 담당하는 구간 (위아래 관측 깊이의 중간까지)
+  const band = { 0: [0, 5], 10: [5, 15], 20: [15, 25], 30: [25, 40], 50: [40, 55] };
+
+  const defs = el("defs", {}, svg);
+  const g = el("linearGradient", { id: "water", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: "0", "stop-color": "#e3f0f8" }, g);
+  el("stop", { offset: "1", "stop-color": "#b7c6e6" }, g);
+  const p = el("pattern", { id: "hatch", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 8, height: 8, fill: "#eef0f4" }, p);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 8, stroke: "#cfd3dc", "stroke-width": 3 }, p);
+
+  // 하늘·바다
+  el("rect", { x: 0, y: 0, width: W, height: top, fill: "#fbfbfe" }, svg);
+  el("rect", { x: left - 10, y: top, width: W - left - right + 20, height: H, fill: "url(#water)", rx: 6 }, svg);
+  el("path", { d: `M${left - 10} ${top} q 30 -12 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 t 60 0 V${top + 4} H${left - 10}Z`,
+    fill: "#cfe3f2" }, svg);
+  el("text", { x: left - 10, y: 22, "font-size": 14, fill: "#6b7186" }, svg,
+     state.sea === "서해" ? "◀ 먼바다 (서쪽)" : "◀ 연안 (서쪽, 육지 쪽)");
+  el("text", { x: W - right, y: 22, "font-size": 14, fill: "#6b7186", "text-anchor": "end" }, svg,
+     state.sea === "서해" ? "연안 (동쪽, 육지 쪽) ▶" : "먼바다 (동쪽) ▶");
+
+  // 깊이 눈금
+  DEPTHS.forEach(d => {
+    el("text", { x: left - 18, y: (y(band[d][0]) + y(band[d][1])) / 2 + 5, "font-size": 14, fill: "#4a5068", "text-anchor": "end" }, svg, d + " m");
+  });
+  el("text", { x: 14, y: top + H / 2, "font-size": 13, fill: "#6b7186", transform: `rotate(-90 14 ${top + H / 2})`, "text-anchor": "middle" }, svg, "깊이 ↓");
+
+  // 정점 기둥
+  const n = stations.length, colW = (W - left - right) / n, gap = Math.min(10, colW * 0.12);
+  const layer = el("g", { class: "fade" }, svg);
+  stations.forEach((s, i) => {
+    const x = left + i * colW + gap / 2, w = colW - gap;
+    // 배 아이콘
+    el("path", { d: `M${x + w / 2 - 12} ${top - 14} h24 l-5 8 h-14z`, fill: "#7d76c9" }, layer);
+    el("line", { x1: x + w / 2, y1: top - 6, x2: x + w / 2, y2: top, stroke: "#7d76c9", "stroke-dasharray": "2 2" }, layer);
+    DEPTHS.forEach(d => {
+      const [a, b] = band[d];
+      const pb = P[i].before.sal[d], pa = P[i].after.sal[d];
+      // 변화 모드: v = 통과 후 − 통과 전 (둘 중 하나라도 없으면 undefined)
+      const v = isDiff ? (pb === undefined || pa === undefined ? undefined : pa - pb) : s.sal[d];
+      const fill = v === undefined ? "url(#hatch)" : (isDiff ? diffColor(v) : salColor(v));
+      const r = el("rect", { x, y: y(a) + 2, width: w, height: y(b) - y(a) - 4, rx: 6, fill, class: "cell" }, layer);
+      if (v !== undefined) {
+        const label = isDiff ? (v > 0.005 ? "▲ +" : v < -0.005 ? "▼ " : "") + v.toFixed(2) : v.toFixed(2);
+        el("text", { x: x + w / 2, y: (y(a) + y(b)) / 2 + 5, "font-size": 17, "text-anchor": "middle",
+          fill: "#23283a", "font-weight": 600, "pointer-events": "none" }, layer, label);
+      }
+      r.addEventListener("mousemove", e => {
+        const f = x => x === undefined ? "관측 없음" : x.toFixed(2) + " psu";
+        tip.innerHTML = isDiff
+          ? `<b>${P[i].before.id} → ${P[i].after.id}</b> · 깊이 ${d} m<br>통과 전: ${f(pb)}<br>통과 후: ${f(pa)}<br>변화: ${v === undefined ? "계산 불가" : (v > 0 ? "+" : "") + v.toFixed(2) + " psu"}`
+          : `<b>정점 ${s.id}</b> (${s.date.slice(5).replace("-", "/")})<br>위치: 북위 ${s.lat.toFixed(2)}°, 동경 ${s.lon.toFixed(2)}°<br>깊이 ${d} m · 염분 ${f(v)}`;
+        tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 14 + "px"; tip.style.opacity = 1;
+      });
+      r.addEventListener("mouseleave", () => tip.style.opacity = 0);
+    });
+    const where = ["연안", "중간", "먼바다"][state.sea === "동해" ? i : n - 1 - i]; // 동해는 서쪽이 연안, 서해는 동쪽이 연안
+    el("text", { x: x + w / 2, y: top + H + 22, "font-size": 15, "text-anchor": "middle", fill: "#4a5068", "font-weight": 700 }, layer, where + " · " + (isDiff ? P[i].before.id + "→" + s.id : s.id));
+    const md = t => t.date.slice(5).replace("-", "/");
+    el("text", { x: x + w / 2, y: top + H + 40, "font-size": 12, "text-anchor": "middle", fill: "#8a90a3" }, layer,
+       isDiff ? md(P[i].before) + " → " + md(s) : md(s));
+  });
+
+  if (isDiff) {
+    document.getElementById("stationInfo").innerHTML =
+      `<b>${state.sea} · 전후 변화</b> — ${LINE_NAME[state.sea]["통과 전"]} → ${LINE_NAME[state.sea]["통과 후"]}, 같은 위치대(연안·중간·먼바다)끼리 염분이 얼마나 달라졌는지`;
+    return;
+  }
+  const dates = [...new Set(stations.map(s => s.date.slice(5).replace("-", "/")))].sort().join(", ");
+  document.getElementById("stationInfo").innerHTML =
+    `<b>${state.sea} · ${state.phase}</b> — ${LINE_NAME[state.sea][state.phase]}의 대표 정점 ${n}곳, 관측일 ${dates} (북위 약 ${stations[0].lat.toFixed(2)}°)`;
+}
+
+/* ===== 5. 평균 비교 그래프 + 표 ===== */
+function drawCompare() {
+  const sea = state.sea, B = means(sea, "통과 전"), A = means(sea, "통과 후");
+  const svg = document.getElementById("profile"); svg.innerHTML = "";
+  const L = 56, R = 400, T = 40, Bt = 320;
+  const all = [...B, ...A].map(o => o.mean);
+  const xmin = Math.floor(Math.min(...all) * 2) / 2, xmax = Math.ceil(Math.max(...all) * 2) / 2;
+  const X = v => L + (v - xmin) / (xmax - xmin) * (R - L), Y = d => T + d / 50 * (Bt - T);
+
+  for (let v = xmin; v <= xmax + 1e-9; v += 0.5) {
+    el("line", { x1: X(v), y1: T, x2: X(v), y2: Bt, stroke: "#eef0f5" }, svg);
+    el("text", { x: X(v), y: T - 10, "font-size": 12, "text-anchor": "middle", fill: "#6b7186" }, svg, v.toFixed(1));
+  }
+  DEPTHS.forEach(d => {
+    el("line", { x1: L, y1: Y(d), x2: R, y2: Y(d), stroke: "#eef0f5" }, svg);
+    el("text", { x: L - 10, y: Y(d) + 4, "font-size": 12, "text-anchor": "end", fill: "#6b7186" }, svg, d + " m");
+  });
+  el("text", { x: (L + R) / 2, y: 14, "font-size": 12.5, "text-anchor": "middle", fill: "#4a5068" }, svg, "평균 염분 (psu) → 오른쪽일수록 짬");
+  [[B, "#e39a7f", "6 5", "통과 전"], [A, "#5f7fc8", "", "통과 후"]].forEach(([arr, col, dash, name], k) => {
+    el("polyline", { points: arr.map(o => X(o.mean) + "," + Y(o.d)).join(" "), fill: "none", stroke: col, "stroke-width": 3, "stroke-dasharray": dash }, svg);
+    arr.forEach(o => el("circle", { cx: X(o.mean), cy: Y(o.d), r: 5, fill: col }, svg));
+    el("line", { x1: L + 10 + k * 120, y1: 345, x2: L + 40 + k * 120, y2: 345, stroke: col, "stroke-width": 3, "stroke-dasharray": dash }, svg);
+    el("text", { x: L + 46 + k * 120, y: 350, "font-size": 13, fill: "#4a5068" }, svg, name);
+  });
+
+  let h = `<tr><th>깊이</th><th>통과 전 평균</th><th>통과 후 평균</th><th>변화</th></tr>`;
+  DEPTHS.forEach((d, i) => {
+    const diff = A[i].mean - B[i].mean, cls = diff > 0 ? "up" : "down";
+    h += `<tr><td>${d} m</td><td>${B[i].mean.toFixed(2)} <span class="note">(${B[i].n}곳)</span></td>
+          <td>${A[i].mean.toFixed(2)} <span class="note">(${A[i].n}곳)</span></td>
+          <td class="${cls}">${diff > 0 ? "▲ +" : "▼ "}${diff.toFixed(2)}</td></tr>`;
+  });
+  const gapB = B[2].mean - B[0].mean, gapA = A[2].mean - A[0].mean;
+  h += `<tr><td colspan="4" class="note" style="text-align:left">0 m와 20 m의 염분 차이: 통과 전 <b>${gapB.toFixed(2)}</b> → 통과 후 <b>${gapA.toFixed(2)}</b></td></tr>`;
+  document.getElementById("cmpTable").innerHTML = h;
+
+  document.getElementById("compareLead").textContent =
+    `${sea}의 정점들을 깊이별로 평균 내어 통과 전(점선)과 통과 후(실선)를 겹쳐 보았습니다. 위쪽 단추로 해역을 바꾸면 이 비교도 함께 바뀝니다.`;
+  document.getElementById("interp").innerHTML = INTERP[sea];
+}
+
+/* 해석 문장: 위 평균값(파이썬으로 다시 계산해 확인함)이 뒷받침하는 범위까지만 서술 */
+const INTERP = {
+  "동해": `<h3>🔎 동해에서 보이는 것</h3><ul>
+    <li>표면(0 m)의 평균 염분은 <b>32.14 → 32.46 psu로 높아졌고</b>, 20 m는 <b>33.60 → 33.03 psu로 낮아졌습니다.</b></li>
+    <li>그 결과 표면과 20 m 사이의 염분 차이가 <b>약 1.46 → 0.57 psu로 줄었습니다.</b> 위의 덜 짠 물과 아래의 더 짠 물이 섞였을 때 기대되는 모습과 같은 방향입니다.</li>
+    <li>태풍은 비도 많이 뿌렸지만, 이 관측에서는 표면이 오히려 짜졌습니다. 비로 묽어지는 효과보다 섞이는 효과가 더 크게 나타났을 <b>가능성</b>이 있습니다.</li>
+    <li>다만 관측 위치(104 → 103정선)가 다르므로 이 차이를 모두 태풍 탓으로 볼 수는 없습니다.</li></ul>`,
+  "서해": `<h3>🔎 서해에서 보이는 것</h3><ul>
+    <li>평균 염분이 <b>모든 깊이에서 조금씩 높아졌습니다</b> (0 m: +0.43, 50 m: +0.39 psu).</li>
+    <li>하지만 표면과 아래층의 차이는 크게 줄지 않아, 평균으로는 동해만큼 뚜렷한 ‘섞임’의 모습이 보이지 않습니다.</li>
+    <li>육지에 가까운 정점(예: 위 그림의 연안 정점 311-05)에서는 관측된 모든 깊이의 염분이 32.3~32.7 psu로 거의 비슷해, 위아래가 고르게 섞인 모습이 보입니다.</li>
+    <li>서해는 통과 전·후 관측선이 약 70 km 떨어져 있어, 장소 차이의 영향이 섞여 있을 수 있습니다.</li></ul>`
+};
+
+/* ===== 6. 단추 동작 ===== */
+function bindSeg(id, key) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(`#${id} button`).forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    state[key] = b.dataset[key];
+    drawOcean(); if (key === "sea") drawCompare();
+  }));
+}
+bindSeg("seaSeg", "sea"); bindSeg("phaseSeg", "phase");
+
+/* ===== 7. 퀴즈 (결과는 화면에만 표시, 저장하지 않음) ===== */
+const QUIZ = [
+  { q: "Q1. 동해에서 표면(0 m)의 평균 염분은 태풍이 지나간 뒤 어떻게 변했나요?",
+    opts: ["높아졌다", "낮아졌다", "그대로였다"], a: 0,
+    exp: "32.14 → 32.46 psu로 약 0.3 높아졌습니다. 비가 많이 왔는데도 표면이 짜진 점이 흥미롭습니다." },
+  { q: "Q2. 동해에서 표면(0 m)과 20 m 사이의 염분 차이는 어떻게 되었나요?",
+    opts: ["커졌다", "줄었다", "변화 없음"], a: 1,
+    exp: "약 1.46 → 0.57 psu로 줄었습니다. 위아래 물이 섞이면 이렇게 층 사이 차이가 줄어듭니다." },
+  { q: "Q3. 이 데이터만으로 “염분 변화는 전부 태풍 때문이다”라고 말할 수 있을까요?",
+    opts: ["예, 확실하다", "아니요, 단정할 수 없다"], a: 1,
+    exp: "통과 전과 후의 관측 위치가 수십 km 다르고, 해류·강물 같은 다른 원인도 있습니다. ‘태풍 전후로 이런 차이가 관찰되었다’까지가 데이터가 말해 주는 범위입니다." }
+];
+let score = 0, answered = 0;
+const quiz = document.getElementById("quiz");
+QUIZ.forEach((item, qi) => {
+  const box = document.createElement("div"); box.className = "q";
+  box.innerHTML = `<p class="qt">${item.q}</p><div class="opts"></div><div class="fb"></div>`;
+  const opts = box.querySelector(".opts"), fb = box.querySelector(".fb");
+  item.opts.forEach((o, oi) => {
+    const b = document.createElement("button"); b.textContent = o;
+    b.addEventListener("click", () => {
+      if (box.dataset.done) return;
+      box.dataset.done = 1; answered++;
+      const ok = oi === item.a; if (ok) score++;
+      b.classList.add(ok ? "right" : "wrong");
+      opts.children[item.a].classList.add("right");
+      fb.style.display = "block";
+      fb.innerHTML = (ok ? "✅ 정답! " : "💡 다시 볼까요? ") + item.exp;
+      if (answered === QUIZ.length) document.getElementById("scoreLine").innerHTML =
+        `<span class="score">${QUIZ.length}문제 중 ${score}문제를 맞혔어요.</span> 태풍 전후로 바다 속 염분이 달라진 모습을 관찰하셨나요?`;
+    });
+    opts.appendChild(b);
+  });
+  quiz.appendChild(box);
+});
+const sl = document.createElement("p"); sl.id = "scoreLine"; sl.style.margin = "4px 0 0"; quiz.appendChild(sl);
+
+drawOcean(); drawCompare();
+</script>
+</body>
+</html>

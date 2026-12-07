@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“오른쪽을 조심해!” 진행 방향으로 읽는 태풍 위험지도</title>
+<style>
+:root{
+  --bg:#0a1a33; --bg2:#0e2344; --sea:#0f2d55; --land:#2a3d5a; --land-line:#4f6789;
+  --ink:#e9eff8; --muted:#a3b5cd; --dim:#6f86a6; --line:rgba(255,255,255,.12);
+  --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.08);
+  --red:#ff5a5f; --red-soft:rgba(255,90,95,.28); --blue:#4ea8ff; --blue-soft:rgba(78,168,255,.26);
+  --gold:#ffd27a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* 상단 내비게이션 */
+nav.top{position:sticky;top:0;z-index:20;background:rgba(10,26,51,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:22px;height:54px}
+nav.top .brand{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+nav.top .brand b{color:var(--red)}
+nav.top a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+nav.top a span{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--card2);text-align:center;line-height:20px;font-size:12px;margin-right:6px;color:var(--ink)}
+nav.top a:hover{color:var(--ink)}
+
+/* 첫 화면 */
+header.hero{padding:84px 0 64px;background:radial-gradient(ellipse at 75% 20%,#16386b 0%,transparent 60%),linear-gradient(180deg,#0b1f3f,var(--bg))}
+.hero h1{font-size:40px;line-height:1.25;margin:0 0 18px;letter-spacing:-.03em}
+.hero h1 .r{color:var(--red)}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:760px;margin:0 0 28px}
+.hero .flow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.hero .flow div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:200px}
+.hero .flow b{display:block;font-size:13px;color:var(--gold);letter-spacing:.06em}
+.hero .flow span{font-size:14px;color:var(--muted)}
+.notice{display:inline-flex;gap:8px;align-items:center;background:rgba(255,210,122,.1);border:1px solid rgba(255,210,122,.35);color:#ffe2a6;border-radius:10px;padding:8px 14px;font-size:14px;margin-top:26px}
+
+/* 섹션 */
+section.step{padding:72px 0 40px;border-top:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
+h2{font-size:32px;margin:6px 0 10px;letter-spacing:-.02em}
+h3{font-size:21px;margin:0 0 8px;letter-spacing:-.01em}
+p.sub{color:var(--muted);max-width:820px;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.muted{color:var(--muted)} .small{font-size:13.5px} .tiny{font-size:12px;color:var(--dim)}
+.r{color:var(--red)} .b{color:var(--blue)}
+.term{border-bottom:1px dashed var(--muted);cursor:help}
+.callout{border-left:4px solid var(--gold);background:rgba(255,210,122,.07);padding:14px 18px;border-radius:0 12px 12px 0;margin:16px 0}
+.warn{border-left-color:#ff9f43;background:rgba(255,159,67,.08)}
+
+/* 버튼 */
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.chip{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 15px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+button.chip:hover{border-color:var(--muted)}
+button.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+button.act{background:var(--blue);border:0;color:#04172f;border-radius:10px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+button.act.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* 요약 카드 */
+.tycards{display:grid;grid-template-columns:1.55fr repeat(4,1fr);gap:12px;margin-bottom:22px;align-items:stretch}
+.tycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s}
+.tycard:hover{background:var(--card2)}
+.tycard.on{border-color:var(--ink);background:var(--card2)}
+.tycard .role{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--dim);margin-bottom:4px}
+.tycard.main{border-color:rgba(255,210,122,.55);background:linear-gradient(135deg,rgba(255,210,122,.14),rgba(255,210,122,.03))}
+.tycard.main.on{border-color:var(--gold)}
+.tycard.main .role{color:var(--gold)}
+.tycard.main .nm{font-size:24px}
+.tycard.main .nums b{font-size:22px}
+.tycard .nm{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px}
+.tycard .dot{width:11px;height:11px;border-radius:50%}
+.tycard .per{font-size:12px;color:var(--dim)}
+.tycard .nums{display:flex;gap:12px;margin-top:6px;font-size:13px}
+.tycard .nums b{font-size:17px}
+.tycard .ds{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* 지도 영역 */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+svg{display:block;width:100%;height:auto}
+.mapbox{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
+.land path{fill:var(--land);stroke:var(--land-line);stroke-width:.6}
+.grid line{stroke:rgba(255,255,255,.06);stroke-width:1}
+.gridlab{fill:rgba(255,255,255,.28);font-size:10px}
+.maplegend{position:absolute;left:12px;bottom:12px;background:rgba(10,26,51,.85);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px}
+.maplegend div{display:flex;align-items:center;gap:7px}
+.maplegend.below{position:static;border:0;border-top:1px solid var(--line);border-radius:0;display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px}
+.maplegend.below .tiny{display:block}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.readout div{background:var(--card2);border-radius:10px;padding:10px 12px}
+.readout small{display:block;color:var(--dim);font-size:12px}
+.readout b{font-size:20px}
+.readout b em{font-style:normal;font-size:13px;color:var(--muted);font-weight:500;margin-left:3px}
+#playBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;min-width:64px;padding:8px 14px;line-height:1.15;white-space:nowrap}
+#playBtn .ico{font-size:12px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.slidrow{display:flex;gap:10px;align-items:center}
+.placelist{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:13.5px}
+.placelist span.s{font-weight:700}
+.pt{cursor:pointer}
+.spin{animation:spin 2.2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(-360deg)}}
+
+/* 차트 */
+.axis text{fill:var(--muted);font-size:11px}
+.axis line,.axis path{stroke:rgba(255,255,255,.2)}
+.chartlab{fill:var(--muted);font-size:12px}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#06142a;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;max-width:300px;opacity:0;transition:opacity .1s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* 개념 */
+.concept svg{background:rgba(0,0,0,.18);border-radius:12px;margin:8px 0 12px}
+.concept p{margin:0 0 8px;font-size:15px}
+.statrow{display:flex;gap:12px;margin:12px 0}
+.resultbox{border:1px solid rgba(255,210,122,.45);background:linear-gradient(135deg,rgba(255,210,122,.12),rgba(255,210,122,.02));border-radius:16px;padding:18px 20px;margin:14px 0}
+.resultbox .rl{font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--gold);margin-bottom:8px}
+.resultbox .stat{background:rgba(0,0,0,.18)}
+.resultbox .stat b{font-size:28px}
+.interp{border-left:4px solid var(--gold);padding:4px 0 4px 14px;margin-top:6px;font-size:16px}
+.interp p{margin:4px 0}
+.badge{display:inline-block;background:var(--gold);color:#2a1d00;font-weight:800;font-size:12px;letter-spacing:.06em;border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.card.feature{border-color:rgba(255,210,122,.45)}
+.quote{font-size:17px;font-weight:700;border:1px solid rgba(255,210,122,.45);background:rgba(255,210,122,.08);border-radius:12px;padding:14px 18px;margin:16px 0}
+.scrollx{overflow-x:auto}
+/* 히어로 핵심 발견 카드 */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:center}
+.keyfind{border:2px solid var(--gold);border-radius:20px;padding:24px 26px;background:linear-gradient(145deg,rgba(255,210,122,.16),rgba(255,90,95,.12));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.keyfind .kl{display:inline-block;background:var(--gold);color:#2a1d00;font-weight:800;font-size:13px;letter-spacing:.08em;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.keyfind p{margin:0;font-size:16px}
+.keyfind .kn{font-size:68px;font-weight:800;letter-spacing:-.03em;color:var(--gold);line-height:1.1;margin:6px 0 2px}
+.keyfind .kn em{font-size:26px;font-style:normal;margin-left:6px}
+.keyfind .kmsg{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,210,122,.35);font-weight:700}
+/* 최종 결론 */
+.finalcard{border:1px solid var(--line);border-radius:20px;padding:32px 38px;background:var(--card)}
+.finallist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.finallist li{display:flex;gap:14px;align-items:flex-start;font-size:18px;line-height:1.55}
+.finallist li i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--card2);color:var(--gold);font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.finallist li.key{font-weight:800}
+.finalfoot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.mapnote{fill:#ffe2a6;font-size:12px;font-weight:700}
+.stat{flex:1;background:var(--card2);border-radius:12px;padding:12px 14px}
+.stat small{display:block;color:var(--dim);font-size:12px}
+.stat b{font-size:24px}
+
+/* 임팩트 */
+.bigcompare{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin:8px 0 20px}
+.bigcompare .side{border-radius:16px;padding:20px 22px}
+.bigcompare .R{background:var(--red-soft);border:1px solid rgba(255,90,95,.5)}
+.bigcompare .L{background:var(--blue-soft);border:1px solid rgba(78,168,255,.5)}
+.bigcompare .num{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.bigcompare .num em{font-size:20px;font-style:normal;font-weight:600;margin-left:4px}
+.bigcompare .vs{font-size:20px;color:var(--muted);text-align:center;font-weight:800}
+.bigcompare .vs b{display:block;font-size:30px;color:var(--gold)}
+ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
+
+/* 진단 */
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th,.table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center}
+.table th{color:var(--muted);font-weight:600;font-size:13px}
+.table td:first-child,.table th:first-child{text-align:left}
+.table tr.sel td{background:rgba(255,255,255,.07)}
+.table tbody tr{cursor:pointer}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:700;font-size:13px}
+.tag.R{background:var(--red-soft);color:#ffb3b5}
+.tag.L{background:var(--blue-soft);color:#b5dbff}
+.diagcards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.dc{border-radius:12px;padding:12px;border:1px solid var(--line)}
+.dc.R{background:var(--red-soft)} .dc.L{background:var(--blue-soft)}
+.dc .n{font-weight:800}
+.dc .s{font-size:18px;font-weight:800;margin:2px 0}
+.dc .k{font-size:13px;color:var(--ink)}
+.dc .t{font-size:12px;color:var(--muted)}
+.guide{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.guide .opt h4{margin:14px 0 8px;font-size:14px;color:var(--muted)}
+.actionbox{border-radius:16px;padding:20px 24px;border:1px solid var(--line);min-height:240px}
+.actionbox.R{background:linear-gradient(135deg,rgba(255,90,95,.18),rgba(255,90,95,.04))}
+.actionbox.L{background:linear-gradient(135deg,rgba(78,168,255,.18),rgba(78,168,255,.04))}
+.actionbox h3{margin-bottom:4px}
+.actionbox ol{margin:10px 0 0;padding-left:22px} .actionbox li{margin:6px 0}
+
+/* 퀴즈 */
+.quiz{max-width:780px}
+.qopts{display:grid;gap:10px;margin:16px 0}
+.qopt{text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px 16px;font:inherit;cursor:pointer}
+.qopt:hover:not(:disabled){border-color:var(--muted)}
+.qopt.ok{border-color:#3ddc97;background:rgba(61,220,151,.14)}
+.qopt.no{border-color:var(--red);background:var(--red-soft)}
+.qfb{display:none;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:12px}
+.qprog{display:flex;gap:6px;margin-bottom:14px}
+.qprog i{flex:1;height:5px;border-radius:3px;background:var(--card2)}
+.qprog i.done{background:var(--gold)}
+
+/* 모바일 화면 */
+@media (max-width:900px){
+  body{font-size:15px}
+  .wrap{padding:0 16px}
+  .hero-grid,.grid2,.grid3,.mapgrid,.guide,.bigcompare{grid-template-columns:1fr !important}
+  header.hero{padding:44px 0 40px}
+  .hero h1{font-size:30px} h2{font-size:24px}
+  .keyfind .kn{font-size:52px}
+  .tycards{grid-template-columns:1fr 1fr}
+  .tycard.main{grid-column:1/-1}
+  .diagcards{grid-template-columns:1fr 1fr !important}
+  nav.top .brand{display:none} nav.top .wrap{gap:14px;justify-content:space-between} nav.top a span{display:none}
+  .scrollx svg{min-width:760px}
+  .finalcard{padding:26px 20px} .finallist li{font-size:17px}
+  .bigcompare .num{font-size:38px}
+}
+footer{border-top:1px solid var(--line);padding:46px 0 70px;margin-top:40px;color:var(--muted);font-size:14px}
+footer h4{color:var(--ink);margin:0 0 8px;font-size:15px}
+footer ul{margin:0;padding-left:18px} footer li{margin:3px 0}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <div class="brand">“<b>오른쪽</b>을 조심해!”</div>
+  <a href="#observe"><span>1</span>관찰</a>
+  <a href="#connect"><span>2</span>연결</a>
+  <a href="#impact"><span>3</span>임팩트</a>
+  <a href="#request"><span>4</span>요청</a>
+  <a href="#conclusion"><span>★</span>정리</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+  <div>
+  <div class="eyebrow">대표 사례: 2023 태풍 카눈 · 비교 사례: 송다 · 트라세 · 종다리 · 산산</div>
+  <h1 style="margin-top:10px">“<span class="r">오른쪽</span>을 조심해!”<br>진행 방향으로 읽는 <span style="white-space:nowrap">태풍 위험지도</span></h1>
+  <p class="lead">태풍 뉴스는 보통 ‘얼마나 강한가’를 먼저 알려 줍니다. 그런데 같은 태풍이라도 <b>태풍이 가는 방향의 오른쪽이냐 왼쪽이냐</b>, 그리고 <b>산이 있느냐</b>에 따라 겪는 비와 바람이 달라질 수 있습니다. 한반도를 남에서 북으로 관통한 <b>카눈</b>을 중심으로, 2022~2024년 태풍 5개의 실제 기록으로 확인해 봅시다.</p>
+  </div>
+  </div>
+  <div class="flow">
+    <div><b>1 관찰</b><span>카눈은 어디로 지나갔나?</span></div>
+    <div><b>2 연결</b><span>왜 오른쪽이 더 위험할까?</span></div>
+    <div><b>3 임팩트</b><span>실제 비·바람은 얼마나 달랐나?</span></div>
+    <div><b>4 요청</b><span>우리 동네는? 어떻게 대비할까?</span></div>
+  </div>
+  <div class="notice">⚠ 이 페이지는 과거 기록으로 배우는 학습 도구입니다. 실제 태풍이 올 때는 반드시 <b>기상청 태풍 정보와 특보</b>를 따르세요.</div>
+</div></header>
+
+<!-- ============ 1. 관찰 ============ -->
+<section class="step" id="observe"><div class="wrap">
+  <div class="eyebrow">STEP 1 · 관찰</div>
+  <h2>카눈은 어디로 지나갔을까?</h2>
+  <p class="sub">대표 사례 <b>카눈</b>이 먼저 보입니다. 비교 사례 카드를 눌러 다른 태풍과도 비교해 보세요. 슬라이더로 시각을 옮겨 보세요. 태풍 주변의 <span class="r">붉은 반원</span>은 진행 방향의 오른쪽(<b>위험반원</b>), <span class="b">푸른 반원</span>은 왼쪽(<b>안전반원</b>)입니다. 시각을 옮기면 태풍이 가는 방향이 바뀌고, 반원도 함께 돌아갑니다.</p>
+
+  <div class="tycards" id="tycards"></div>
+
+  <div class="mapgrid">
+    <div class="mapbox">
+      <svg id="map1" aria-label="태풍 경로 지도"></svg>
+      <div class="maplegend below">
+        <div><span class="sw" style="background:var(--red-soft);border:1px solid var(--red)"></span>오른쪽 = 위험반원</div>
+        <div><span class="sw" style="background:var(--blue-soft);border:1px solid var(--blue)"></span>왼쪽 = 안전반원</div>
+        <div class="tiny">반원 크기(반지름 300 km)는 설명용이며 실제 태풍 크기가 아닙니다.<br>한국 주변을 크게 보기 위해 남쪽 먼바다는 지도에서 잘렸습니다.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 id="tyName">태풍</h3>
+      <div class="small muted" id="tyDesc"></div>
+      <div class="slidrow" style="margin-top:14px">
+        <button class="act" id="playBtn"><span>재생</span><span class="ico">▶</span></button>
+        <input type="range" id="slider" min="0" max="10" value="0" aria-label="시각 선택">
+      </div>
+      <div class="small" style="margin-top:6px"><b id="tTime"></b> <span class="tiny" id="tIdx"></span></div>
+      <div class="readout">
+        <div><small>중심기압 (태풍 한가운데의 공기 압력)</small><b id="tP"></b></div>
+        <div><small>최대풍속 (태풍이 내는 가장 센 바람)</small><b id="tW"></b></div>
+        <div><small>진행방향 (16방위)</small><b id="tD"></b></div>
+        <div><small>중심 위치</small><b id="tLL" style="font-size:16px"></b></div>
+      </div>
+      <div class="small" style="margin-bottom:6px"><b>지금 이 시각 기준</b>, 우리나라 10곳은 태풍 진행 방향의 어느 쪽?</div>
+      <div class="placelist" id="placeNow"></div>
+      <p class="tiny" style="margin:10px 0 0">● 도시 ▲ 산지. 좌우는 ‘태풍이 가는 방향’과 ‘태풍 중심→장소’ 방향을 비교해 계산했습니다(방법은 STEP 3 참고). 태풍이 멀리 있을 때는 좌우가 정해져도 실제 영향은 작습니다.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>태풍 세기는 시간에 따라 어떻게 바뀌었을까?</h3>
+    <p class="small muted" style="margin:0 0 10px"><b>중심기압</b>은 태풍 한가운데의 공기 압력이며 단위는 hPa(헥토파스칼)입니다. 숫자가 <b>낮을수록 강한</b> 태풍입니다. <b>최대풍속</b>은 m/s(1초에 몇 미터를 가는 빠르기)로 나타냅니다. 노란 세로선은 위 슬라이더에서 고른 시각이며, 그래프를 눌러도 시각을 옮길 수 있습니다.</p>
+    <div class="grid2">
+      <svg id="lineP"></svg>
+      <svg id="lineW"></svg>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 2. 연결 ============ -->
+<section class="step" id="connect"><div class="wrap">
+  <div class="eyebrow">STEP 2 · 연결</div>
+  <h2>왜 오른쪽이 더 위험할까? 핵심 개념 4가지</h2>
+  <p class="sub">그림을 보며 네 가지만 기억해 보세요.</p>
+
+  <div class="grid2">
+    <div class="card concept">
+      <h3>① 위험반원 · 안전반원</h3>
+      <svg id="cSemi" viewBox="0 0 520 300"></svg>
+      <p>북반구의 태풍은 <b>시계 반대 방향</b>으로 돌면서 앞으로 나아갑니다. <span class="r">오른쪽</span>은 도는 바람과 이동 방향이 같아 <b>바람이 더 세지고</b>(위험반원), <span class="b">왼쪽</span>은 방향이 반대라 <b>조금 약해집니다</b>(안전반원).</p>
+      <p class="small muted">‘안전반원’도 피해가 없다는 뜻은 아닙니다.</p>
+    </div>
+
+    <div class="card concept">
+      <h3>② 바람 방향이 도는 쪽이 다르다</h3>
+      <svg id="cWind" viewBox="0 0 520 300"></svg>
+      <div class="btns" style="margin-bottom:10px"><button class="act" id="windPlay">▶ 재생</button><button class="act ghost" id="windReset">처음으로</button></div>
+      <p>태풍이 지나가는 동안 바람 방향이 <span class="r">오른쪽</span>은 <b>시계 방향</b>으로(<b>순전</b>), <span class="b">왼쪽</span>은 <b>시계 반대 방향</b>으로(<b>반전</b>) 바뀝니다.</p>
+      <p class="small muted">▶ 재생을 누르고 관측자 아래 기록을 확인하세요(오른쪽: 남동→남→남서, 왼쪽: 동→북→서). 화살표가 길수록 센 바람입니다. (설명용 모식도)</p>
+    </div>
+
+    <div class="card concept">
+      <h3>③ 전향: 태풍이 방향을 꺾는다</h3>
+      <svg id="cTurn" viewBox="0 0 520 300"></svg>
+      <p>북서쪽으로 올라오던 태풍이 북쪽의 <b>편서풍</b>(서쪽에서 동쪽으로 부는 큰 바람) 지역에 들어서면 <b>북동쪽으로 방향을 바꾸는</b> 경우가 많습니다. 이것이 <b>전향</b>입니다.</p>
+      <p class="small muted">방향이 바뀌면 오른쪽·왼쪽도 바뀝니다. 예: 산산은 2024년 8월 29일 밤부터 진행방향이 동·북동으로 바뀌었습니다.</p>
+    </div>
+
+    <div class="card concept">
+      <h3>④ 지형성 강수: 산은 비를 부른다</h3>
+      <svg id="cOro" viewBox="0 0 520 300"></svg>
+      <p>습한 바람이 산비탈을 타고 올라가면 공기가 식어 수증기가 <b>구름과 비</b>로 바뀝니다. 이것이 <b>지형성 강수</b>입니다. 바람이 불어오는 쪽 산비탈에 비가 많이 내립니다.</p>
+      <p class="small muted">예: 카눈 때(2023년 8월 9일) 경로 <span class="b">왼쪽</span> 지점들의 평균 강수량이 오른쪽보다 컸습니다. 자료 비고에 따르면 제주 한라산의 지형성 강수 영향입니다. 안전반원이라도 산지는 비에 대비해야 합니다.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <h3>⑤ 기압이 낮을수록 바람이 세다</h3>
+        <p class="small">5개 태풍의 131개 시점에서 <b>중심기압</b>과 <b>최대풍속</b>을 함께 찍은 버블 차트입니다. 원이 클수록 같은 값을 가진 시점이 많습니다.</p>
+        <div class="resultbox">
+          <div class="rl">분석 결과</div>
+          <div class="statrow" style="margin:0 0 12px">
+            <div class="stat"><small>상관계수</small><b id="statR"></b></div>
+            <div class="stat"><small>결정계수</small><b id="statR2"></b></div>
+            <div class="stat"><small>분석 시점</small><b id="statN"></b></div>
+          </div>
+          <div class="rl" style="margin-top:4px">해석</div>
+          <div class="interp">
+            <p><b>중심기압이 낮을수록 풍속은 강해지는 경향</b>이 나타났다.</p>
+            <p>기압과 풍속 사이에는 <b>매우 강한 음의 상관관계</b>가 확인되었다.</p>
+          </div>
+        </div>
+        <p class="small" style="margin:0 0 8px"><b>회귀식</b>: 최대풍속(m/s) ≈ <span id="statEq"></span> → 중심기압이 <b>1 hPa 낮아질 때</b> 최대풍속은 평균적으로 약 <b id="statSlope"></b> 커집니다.</p>
+        <p class="tiny"><b>상관계수 r</b>: 두 값이 함께 변하는 정도(−1~1). −1에 가까울수록 ‘하나가 작아지면 다른 하나는 커지는’ 관계가 뚜렷합니다.<br>
+        <b>결정계수 R²</b>: 회귀선(직선)이 자료를 얼마나 잘 설명하는지(0~1). 0.98이면 이 자료에서 풍속 변화의 약 98%가 기압과의 직선 관계로 설명된다는 뜻입니다.<br>
+        상관관계는 두 값이 함께 변한다는 뜻이며, 이 결과는 2022~2024년 태풍 5개의 기록에서 얻은 것입니다. 다른 태풍에도 똑같이 맞는다고 보장할 수는 없습니다.</p>
+      </div>
+      <svg id="bubble"></svg>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 3. 임팩트 ============ -->
+<section class="step" id="impact"><div class="wrap">
+  <div class="eyebrow">STEP 3 · 임팩트</div>
+  <h2>실제 비와 바람은 얼마나 달랐을까?</h2>
+  <p class="sub">기상청이 태풍마다 발표한 ‘하루 동안 비·바람이 가장 강했던 <b>상위 10개 관측 지점</b>’을 경로의 오른쪽·왼쪽으로 나누고 평균을 비교했습니다.</p>
+
+  <div class="card">
+    <h3>대표 사례: 한반도를 남에서 북으로 가로지른 태풍 카눈 (2023)</h3>
+    <div class="bigcompare">
+      <div class="side R">
+        <div class="small"><b>8월 10일 · 경로 오른쪽</b> 상위 지점 평균 일강수량</div>
+        <div class="num" id="bigR"></div>
+        <div class="small muted">오른쪽 지점 10곳 · 왼쪽 0곳</div>
+      </div>
+      <div class="vs">약<b id="bigRatio"></b>차이<small style="display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px">(서로 다른 날 비교)</small></div>
+      <div class="side L">
+        <div class="small"><b>8월 11일 · 경로 왼쪽</b> 상위 지점 평균 일강수량</div>
+        <div class="num" id="bigL"></div>
+        <div class="small muted">오른쪽 지점 0곳 · 왼쪽 11곳</div>
+      </div>
+    </div>
+    <div class="callout warn small">
+      <b>해석할 때 주의할 점</b>
+      <ul class="tight">
+        <li>두 값은 <b>서로 다른 날</b>의 기록입니다. 8월 11일에는 카눈이 육지에서 약해지는 중이었으므로(중심기압 992 hPa 이상), 이 차이가 <b>전부 좌우 위치 때문이라고 할 수는 없습니다</b>.</li>
+        <li>바로 전날인 8월 9일에는 오히려 <b>왼쪽 평균(169.6 mm)이 오른쪽(94.0 mm)보다 컸습니다</b>. 왼쪽 지점에 포함된 제주 한라산의 <b>지형성 강수</b> 때문으로 보입니다.</li>
+        <li>바람(일최대순간풍속)은 비만큼 좌우 차이가 뚜렷하지 않았습니다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+      <h3 style="margin:0">좌우 비교 차트: 태풍·날짜별 평균</h3>
+      <div class="btns" id="barToggle">
+        <button class="chip on" data-m="rain">일강수량 (mm)</button>
+        <button class="chip" data-m="wind">일최대순간풍속 (m/s)</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin:0 0 6px">막대에 마우스를 올리면 지점 수와 참고 사항이 나옵니다. ‘지점 없음’은 상위 10개 지점이 그쪽에 하나도 없었다는 뜻입니다.</p>
+    <div class="scrollx"><svg id="bar"></svg></div>
+    <div class="grid2 small" style="margin-top:12px">
+      <div class="callout" style="margin:0"><b>이 차트에서 읽을 수 있는 것</b>
+        <ul class="tight">
+          <li><b>송다·종다리</b>는 서해로 올라와 우리나라 대부분이 경로 <span class="r">오른쪽</span>이었고, 상위 지점도 거의 모두 오른쪽이었습니다.</li>
+          <li><b>산산</b>은 일본 쪽으로 지나가 우리나라 전체가 경로 <span class="b">왼쪽</span>(약 260~700 km)이었습니다.</li>
+          <li>그래서 한 날짜에 좌우를 함께 비교할 수 있는 대표 사례는 한반도를 관통한 <b>카눈</b>입니다.</li>
+        </ul>
+      </div>
+      <div class="callout warn" style="margin:0"><b>자료의 한계와 전처리 기준</b>
+        <ul class="tight">
+          <li>각 날짜 <b>상위 10개 지점 기준</b>이라 전국 전체의 분포가 아닙니다.</li>
+          <li>보성 57.1 m/s는 이상치로 보고 제외했습니다.</li>
+          <li>중복된 지점은 한 번만 셌고, 태풍 중심과 멀리 떨어진 날의 강수는 제외했습니다.</li>
+          <li>송다 7/31은 트라세와 영향 기간이 겹칩니다.</li>
+          <li>좌표를 찾지 못한 지점(대덕, 도리도)은 좌우 판정에서 빠졌습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>거리별 분포: 우리나라 10곳은 태풍 경로에서 얼마나 떨어져 있었나?</h3>
+    <p class="small muted" style="margin:0 0 6px">각 점은 한 장소입니다. 가로축은 태풍 경로까지의 가장 가까운 거리(km)입니다. 색은 그때 그 장소가 경로의 오른쪽인지 왼쪽인지를 나타냅니다. 위험반원이라도 멀리 떨어져 있으면 영향이 작고, 가까울수록 영향이 큽니다.</p>
+    <div class="scrollx"><svg id="scatter"></svg></div>
+    <p class="small" style="margin:8px 0 0">카눈은 10곳 모두 <b>182 km 이내</b>로 가깝게 지나갔고, 오른쪽과 왼쪽이 섞여 있습니다. 나머지 4개 태풍은 10곳이 모두 한쪽에 있었습니다(송다·트라세·종다리는 오른쪽, 산산은 왼쪽).</p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="grid2" style="align-items:center">
+      <div>
+        <h3>좌우는 어떻게 판정했을까? (벡터의 외적)</h3>
+        <p class="small">① 태풍이 가는 방향을 화살표 <b>A</b>로, ② 태풍 중심에서 장소까지를 화살표 <b>B</b>로 나타냅니다. ③ 두 화살표로 <b>외적</b>(A<sub>x</sub>·B<sub>y</sub> − A<sub>y</sub>·B<sub>x</sub>)을 계산합니다. 값이 <b>음수(−)</b>이면 B가 A의 시계 방향 쪽, 즉 <span class="r">오른쪽</span>입니다. <b>양수(+)</b>이면 <span class="b">왼쪽</span>입니다.</p>
+        <p class="small muted">예: 태풍이 북쪽(A = (0, 1))으로 가고 장소가 동쪽(B = (1, 0))에 있으면 0×0 − 1×1 = −1 → 오른쪽.</p>
+      </div>
+      <svg id="cCross" viewBox="0 0 420 220"></svg>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 4. 요청 ============ -->
+<section class="step" id="request"><div class="wrap">
+  <div class="eyebrow">STEP 4 · 요청</div>
+  <h2>우리 동네는 오른쪽이었을까? 그리고 어떻게 대비할까?</h2>
+  <p class="sub">장소를 고르면 5개 태풍이 지나갈 때 그 장소가 경로의 어느 쪽이었는지 보여 줍니다. (장소 목록에서 고르는 방식이며 위치 정보는 수집하지 않습니다.)</p>
+
+  <div class="card">
+    <h3>① 우리 동네 진단</h3>
+    <div class="btns" id="placeBtns" style="margin:10px 0"></div>
+    <div class="grid2" style="grid-template-columns:1.1fr 1fr;align-items:start">
+      <div>
+        <p id="diagSummary" style="margin:6px 0 0;font-size:17px"></p>
+        <div class="diagcards" id="diagCards" style="grid-template-columns:repeat(3,1fr)"></div>
+        <p class="tiny">거리는 태풍 경로까지의 가장 가까운 거리(km), 시각은 그때의 시각입니다. 오른쪽에 있었어도 수백 km 떨어져 있었다면 영향은 작을 수 있습니다.</p>
+      </div>
+      <div class="mapbox"><svg id="map2" aria-label="진단 지도"></svg>
+        <div class="maplegend">
+          <div><span class="sw" style="background:var(--red)"></span>이 장소가 오른쪽이었던 태풍</div>
+          <div><span class="sw" style="background:var(--blue)"></span>이 장소가 왼쪽이었던 태풍</div>
+        </div>
+      </div>
+    </div>
+    <details style="margin-top:14px">
+      <summary class="small" style="cursor:pointer;color:var(--muted)">10개 장소 × 5개 태풍 전체 결과 표 보기</summary>
+      <table class="table" id="matrix" style="margin-top:10px"></table>
+    </details>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>② 대비 행동 안내</h3>
+    <p class="small muted" style="margin:0 0 6px">태풍 예보에서 우리 지역이 경로의 어느 쪽인지, 우리 지역이 해안인지 산지인지 골라 보세요.</p>
+    <div class="guide">
+      <div class="opt">
+        <h4>태풍 진행 방향 기준 우리 지역은?</h4>
+        <div class="btns" id="gSide"><button class="chip on" data-v="R">오른쪽 (위험반원)</button><button class="chip" data-v="L">왼쪽 (안전반원)</button></div>
+        <h4>우리 지역의 지형은?</h4>
+        <div class="btns" id="gGeo"><button class="chip on" data-v="coast">해안</button><button class="chip" data-v="mount">산지</button></div>
+      </div>
+      <div class="actionbox R" id="actionBox"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>③ 예측 체험: 가상의 태풍 경로를 그려 보세요</h3>
+    <p class="small muted" style="margin:0 0 10px">지도를 차례로 클릭하면 그 순서대로 태풍이 지나가는 가상 경로가 그려집니다. 경로를 따라 <span class="r">오른쪽 구역</span>과 <span class="b">왼쪽 구역</span>이 색으로 표시되고, 10개 장소가 어느 쪽인지 위의 외적 방법으로 계산됩니다. (실제 예보가 아닌 체험입니다. 색칠된 폭 150 km는 설명용입니다.)</p>
+    <div class="mapgrid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+      <div class="mapbox" style="cursor:crosshair"><svg id="map3" aria-label="가상 경로 그리기 지도"></svg></div>
+      <div>
+        <div class="btns" style="margin-bottom:12px"><button class="act ghost" id="vUndo">↶ 마지막 점 지우기</button><button class="act ghost" id="vClear">모두 지우기</button></div>
+        <div id="vResult" class="small"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card quiz" style="margin-top:20px;max-width:none">
+    <h3>④ 퀴즈: 데이터로 확인해 볼까요?</h3>
+    <div id="quiz"></div>
+  </div>
+</div></section>
+
+<!-- ============ 이것만은 기억하세요 ============ -->
+<section class="step" id="conclusion"><div class="wrap">
+  <div class="eyebrow">정리</div>
+  <h2 style="margin-bottom:22px">이것만은 기억하세요</h2>
+  <div class="finalcard">
+    <ol class="finallist">
+      <li><i>1</i><span>태풍이 얼마나 강한지만으로는 위험을 다 알기 어려워요.</span></li>
+      <li><i>2</i><span>태풍이 가는 방향의 <b class="r">오른쪽</b>은 바람과 비가 더 강한 경우가 많다고 알려져 있어요. 이번 자료에서는 특히 비에서 차이가 컸어요.</span></li>
+      <li><i>3</i><span>카눈 때는 경로 <b class="r">오른쪽</b> 지역에 비가 많이 내렸어요.</span></li>
+      <li><i>4</i><span><b>산이 있는 곳</b>은 <b class="b">왼쪽</b>이라도 비가 많이 올 수 있어요.</span></li>
+      <li><i>5</i><span>태풍 소식을 들으면 <b>세기·경로·우리 지역의 지형</b>을 함께 살펴봐요.</span></li>
+    </ol>
+    <div class="finalfoot">2022~2024년 태풍 5개의 과거 기록(상위 관측 지점 기준)으로 정리한 내용입니다. 실제 태풍이 올 때는 기상청 태풍 정보와 특보를 따르세요.</div>
+  </div>
+</div></section>
+
+<footer><div class="wrap grid3">
+  <div>
+    <h4>데이터 출처</h4>
+    <ul>
+      <li>기상청 국가태풍센터 태풍 경로 자료 (2022 송다·트라세, 2023 카눈, 2024 종다리·산산 / 131개 시점)</li>
+      <li>기상청 태풍별 관측 순위 자료 (일별 최대순간풍속·일강수량 상위 10개 지점)</li>
+      <li>기상청 기상자료개방포털 관측지점 정보 (위도·경도·해발고도)</li>
+    </ul>
+  </div>
+  <div>
+    <h4>분석 방법</h4>
+    <ul>
+      <li>기술통계: 태풍별·날짜별 평균 비교</li>
+      <li>좌우 판정: 진행 방향 벡터와 ‘중심→지점’ 벡터의 외적 부호</li>
+      <li>거리: 지점과 태풍 경로 사이의 최단 거리(km)</li>
+      <li>상관·회귀: 중심기압(hPa)과 최대풍속(m/s)의 선형회귀</li>
+    </ul>
+  </div>
+  <div>
+    <h4>이 페이지가 다루지 않는 것</h4>
+    <ul>
+      <li>실시간 태풍 예보·경보 → <b>기상청 특보를 따르세요</b></li>
+      <li>미래 태풍의 경로·강수량 예측</li>
+      <li>인명·재산 피해 규모 분석</li>
+      <li>해수면 온도 등 해양 자료</li>
+      <li>2022~2024년 5개 태풍 외의 사례</li>
+    </ul>
+  </div>
+</div></footer>
+
+<div id="tip"></div>
+
+<script>
+/* =========================================================
+   데이터: 첨부된 엑셀 파일(Typhoon_WebApp_Data2.xlsx)의 시트를
+   그대로 옮겨 넣은 것입니다. 외부 API나 파일을 불러오지 않습니다.
+   - summary : Typhoon_Summary (태풍명, 기간, 시점수, 최저중심기압, 최대풍속, 설명)
+   - path    : Typhoon_Path    (태풍명, 시각, 위도, 경도, 중심기압, 최대풍속, 진행방향)
+   - lr      : LeftRight_Analysis (태풍명, 날짜, 오른쪽/왼쪽 평균강수, 평균풍속, 지점수, 좌표미확인, 비고)
+   - locs    : Locations (이름, 종류, 위도, 경도)
+   - prep    : Prepared_Result (태풍명, 장소, 좌우판정, 거리_km, 최근접시각)
+   - quiz    : Quiz (번호, 문제, 선택지1, 선택지2, 정답, 해설)
+   LAND: 지도 배경용 해안선 좌표(Natural Earth 공개 지도 자료를 단순화)
+   ========================================================= */
+const D = {"summary":[["송다","2022-07-28~2022-07-31",13,994,20,"서해를 따라 북상"],["트라세","2022-07-31~2022-08-01",4,998,18,"짧게 영향"],["카눈","2023-07-28~2023-08-11",64,930,50,"한반도 관통"],["종다리","2024-08-19~2024-08-20",12,996,19,"약한 세력"],["산산","2024-08-22~2024-08-31",38,935,49,"매우 강한 태풍"]],"path":[["송다","2022-07-28 21:00",22.5,138.9,1002,18,"북북서"],["송다","2022-07-29 03:00",25.1,137.7,1000,18,"북북서"],["송다","2022-07-29 09:00",27.6,135.3,1000,18,"북서"],["송다","2022-07-29 15:00",28.9,132,1000,18,"서북서"],["송다","2022-07-29 21:00",29.7,130.1,1000,18,"서북서"],["송다","2022-07-30 03:00",30.5,128.2,1000,18,"서북서"],["송다","2022-07-30 09:00",31.2,126.3,1000,18,"서"],["송다","2022-07-30 15:00",31.9,124.9,996,20,"북서"],["송다","2022-07-30 21:00",32.7,124.1,996,20,"북서"],["송다","2022-07-31 03:00",33.4,123.5,998,18,"북북서"],["송다","2022-07-31 09:00",33.6,123.1,998,17,"서북서"],["송다","2022-07-31 15:00",33.9,123.2,994,17,"북북동"],["송다","2022-07-31 21:00",34.3,123.1,996,17,"북"],["트라세","2022-07-31 12:00",26.7,127.8,998,18,"북북서"],["트라세","2022-07-31 15:00",27.6,127.6,998,18,"북"],["트라세","2022-07-31 21:00",28.6,127.2,998,18,"북북서"],["트라세","2022-08-01 03:00",30.3,126.5,998,18,"북서"],["카눈","2023-07-28 03:00",12.4,138.2,1000,18,"북북서"],["카눈","2023-07-28 09:00",13.1,137,1000,18,"서북서"],["카눈","2023-07-28 15:00",13.8,136.3,1000,18,"북서"],["카눈","2023-07-28 21:00",14.6,135.6,998,19,"북북서"],["카눈","2023-07-29 03:00",15.2,134.6,996,20,"서북서"],["카눈","2023-07-29 09:00",16.2,134,996,20,"북북서"],["카눈","2023-07-29 15:00",16.7,133.7,994,21,"북서"],["카눈","2023-07-29 21:00",17,133.5,990,24,"북서"],["카눈","2023-07-30 03:00",17.6,133.3,985,27,"북북서"],["카눈","2023-07-30 09:00",18.6,132.9,985,27,"북북서"],["카눈","2023-07-30 15:00",19.6,132.6,980,29,"북북서"],["카눈","2023-07-30 21:00",20.3,132.4,975,32,"북북서"],["카눈","2023-07-31 03:00",21.1,132.1,965,37,"북북서"],["카눈","2023-07-31 09:00",22,132.1,955,40,"북"],["카눈","2023-07-31 15:00",22.8,131.5,945,45,"북서"],["카눈","2023-07-31 21:00",23.5,131,940,47,"북서"],["카눈","2023-08-01 03:00",24.1,130.3,935,49,"북서"],["카눈","2023-08-01 09:00",24.6,129.4,935,49,"서북서"],["카눈","2023-08-01 15:00",25,128.7,930,50,"서북서"],["카눈","2023-08-01 21:00",25.2,128,930,50,"서"],["카눈","2023-08-02 03:00",25.5,127.4,930,50,"북서"],["카눈","2023-08-02 09:00",25.7,126.8,930,50,"서북서"],["카눈","2023-08-02 15:00",26.1,126.1,935,49,"서북서"],["카눈","2023-08-02 21:00",26.2,125.6,935,49,"서북서"],["카눈","2023-08-03 03:00",26.5,125,940,47,"북서"],["카눈","2023-08-03 09:00",26.7,124.8,940,47,"북"],["카눈","2023-08-03 15:00",26.7,124.3,945,45,"서"],["카눈","2023-08-03 21:00",26.7,124.3,950,43,"북"],["카눈","2023-08-04 03:00",26.9,124.2,960,39,"북서"],["카눈","2023-08-04 09:00",27,124.5,965,37,"동"],["카눈","2023-08-04 15:00",27.1,125.1,970,35,"동북동"],["카눈","2023-08-04 21:00",27.4,125.7,970,35,"동북동"],["카눈","2023-08-05 03:00",27.6,126.3,970,35,"북동"],["카눈","2023-08-05 09:00",27.7,126.8,970,35,"동남동"],["카눈","2023-08-05 15:00",27.8,127.6,970,35,"동북동"],["카눈","2023-08-05 21:00",27.8,128.4,970,35,"동"],["카눈","2023-08-06 03:00",27.9,129,970,35,"동"],["카눈","2023-08-06 09:00",27.7,129.4,970,35,"남동"],["카눈","2023-08-06 15:00",27.8,130,970,35,"북동"],["카눈","2023-08-06 21:00",27.5,130.5,970,35,"동"],["카눈","2023-08-07 03:00",27.9,130.9,970,35,"북동"],["카눈","2023-08-07 09:00",27.7,131.1,970,35,"동남동"],["카눈","2023-08-07 15:00",27.8,131.2,970,35,"동"],["카눈","2023-08-07 21:00",28,131.2,970,35,"북"],["카눈","2023-08-08 03:00",28.4,131.1,970,35,"북"],["카눈","2023-08-08 09:00",28.9,130.8,970,35,"북북동"],["카눈","2023-08-08 15:00",29.5,130.8,970,35,"북"],["카눈","2023-08-08 21:00",30,130.4,970,35,"북서"],["카눈","2023-08-09 03:00",30.5,129.7,970,35,"북서"],["카눈","2023-08-09 09:00",30.9,129.2,970,35,"북서"],["카눈","2023-08-09 15:00",31.6,128.8,965,37,"북북서"],["카눈","2023-08-09 18:00",32,128.8,965,37,"북"],["카눈","2023-08-09 21:00",32.5,128.7,970,35,"북"],["카눈","2023-08-10 00:00",32.8,128.6,970,35,"북북서"],["카눈","2023-08-10 03:00",33.4,128.5,970,35,"북"],["카눈","2023-08-10 06:00",34,128.5,970,35,"북"],["카눈","2023-08-10 09:00",34.7,128.5,975,32,"북"],["카눈","2023-08-10 12:00",35.7,128.6,980,29,"북"],["카눈","2023-08-10 15:00",36.6,128.3,985,24,"북북서"],["카눈","2023-08-10 18:00",37.1,128,985,22,"북북서"],["카눈","2023-08-10 21:00",37.6,127.5,990,20,"북서"],["카눈","2023-08-11 00:00",38,127,992,19,"북서"],["카눈","2023-08-11 03:00",38.2,126.6,994,18,"서북서"],["카눈","2023-08-11 06:00",38.5,126.4,996,14,"북북서"],["종다리","2024-08-19 03:00",24.2,125.5,1000,18,"서남서"],["종다리","2024-08-19 09:00",24.8,125.9,998,19,"북북동"],["종다리","2024-08-19 15:00",26.3,126,996,19,"북"],["종다리","2024-08-19 18:00",26.9,125.9,996,19,"북"],["종다리","2024-08-19 21:00",27.6,125.8,998,19,"북"],["종다리","2024-08-20 00:00",28.5,125.7,998,19,"북"],["종다리","2024-08-20 03:00",29.4,125.6,998,19,"북"],["종다리","2024-08-20 06:00",30.3,125.6,998,19,"북"],["종다리","2024-08-20 09:00",31,125.6,998,19,"북"],["종다리","2024-08-20 12:00",31.8,125.6,998,19,"북"],["종다리","2024-08-20 15:00",32.6,125.5,998,19,"북"],["종다리","2024-08-20 18:00",33.5,125.5,1000,18,"북"],["산산","2024-08-22 03:00",17.1,142.3,1002,17,"서"],["산산","2024-08-22 09:00",17,141.8,1000,18,"남서"],["산산","2024-08-22 15:00",16.8,141.4,998,19,"남서"],["산산","2024-08-22 21:00",16.8,141.2,994,21,"서"],["산산","2024-08-23 03:00",16.7,141.1,990,24,"남"],["산산","2024-08-23 09:00",17.2,141.3,985,27,"북북동"],["산산","2024-08-23 15:00",17.9,141.4,985,27,"서"],["산산","2024-08-23 21:00",18.2,141.4,985,27,"북"],["산산","2024-08-24 03:00",18.9,141.4,985,27,"북"],["산산","2024-08-24 09:00",20,141.3,980,29,"북"],["산산","2024-08-24 15:00",21.7,141,980,29,"북북서"],["산산","2024-08-24 21:00",22.3,140.9,980,29,"북북서"],["산산","2024-08-25 03:00",23.6,140.3,980,29,"북북서"],["산산","2024-08-25 09:00",24.6,139,980,29,"북서"],["산산","2024-08-25 15:00",25.7,137.6,980,29,"서북서"],["산산","2024-08-25 21:00",26.4,136.5,975,32,"북서"],["산산","2024-08-26 03:00",26.7,135.3,975,32,"서"],["산산","2024-08-26 09:00",27.2,133.9,975,32,"서북서"],["산산","2024-08-26 15:00",27.5,132.8,975,32,"서북서"],["산산","2024-08-26 21:00",27.7,132,970,35,"서북서"],["산산","2024-08-27 03:00",28,131.1,965,37,"서북서"],["산산","2024-08-27 09:00",28.2,130.8,955,40,"북서"],["산산","2024-08-27 15:00",28.5,130.4,950,43,"북서"],["산산","2024-08-27 21:00",28.7,130.3,945,45,"북"],["산산","2024-08-28 03:00",29,130.1,940,47,"북서"],["산산","2024-08-28 09:00",29.2,130,935,49,"북"],["산산","2024-08-28 15:00",29.9,130,935,49,"북북서"],["산산","2024-08-28 21:00",30.5,130.1,940,47,"북북동"],["산산","2024-08-29 03:00",31.2,130,945,45,"북북서"],["산산","2024-08-29 09:00",32.1,130.3,960,39,"북북동"],["산산","2024-08-29 15:00",32.8,130.4,980,29,"북"],["산산","2024-08-29 21:00",32.9,130.5,985,27,"동"],["산산","2024-08-30 03:00",33.3,131.2,992,23,"북동"],["산산","2024-08-30 09:00",33.6,131.7,994,21,"북동"],["산산","2024-08-30 15:00",33.7,132.4,994,21,"동북동"],["산산","2024-08-30 21:00",34,133.5,996,20,"동"],["산산","2024-08-31 03:00",33.8,134.1,996,20,"동남동"],["산산","2024-08-31 09:00",33.5,135.3,996,15,"동남동"]],"lr":[["송다","7/30",157.8,null,22.4,null,"10/9","0/0",null,"보성 57.1 m/s 이상치 제외; 7/31은 트라세와 기간 겹침"],["송다","7/31",312.7,null,25.3,null,"10/10","0/0",null,"7/31은 트라세와 기간 겹침"],["카눈","8/9",94,169.6,28.7,24.7,"2/3","7/7","대덕","제주 한라산은 왼쪽이지만 지형성 강수"],["카눈","8/10",309.9,null,30.8,30,"10/8","0/2",null,"한반도 관통일(대표 사례)"],["카눈","8/11",null,58.9,23,19.5,"0/5","11/3","도리도",null],["종다리","8/19",11.7,null,12.8,null,"10/10","0/0",null,null],["종다리","8/20",115.3,null,22.4,20.6,"10/8","0/1","도리도",null],["산산","8/28",null,134.7,null,20.4,"0/0","10/11",null,"한국 전체가 경로 왼쪽 약 260~700 km"],["산산","8/29",null,73.6,null,21.3,"0/0","10/11",null,"한국 전체가 경로 왼쪽 약 260~700 km"],["산산","8/30",null,18.4,null,18.4,"0/0","10/10",null,"한국 전체가 경로 왼쪽 약 260~700 km"]],"locs":[["서울","도시",37.5665,126.978],["부산","도시",35.1796,129.0756],["대구","도시",35.8714,128.6014],["인천","도시",37.4563,126.7052],["대전","도시",36.3504,127.3845],["백록담","산지",33.3617,126.5332],["천왕봉","산지",35.3368,127.7307],["대청봉","산지",38.1194,128.4656],["백운대","산지",37.6586,126.978],["태백산정상","산지",37.0965,128.9176]],"prep":[["송다","서울","오른쪽",504,"7/31 21시"],["송다","부산","오른쪽",510,"7/30 6시"],["송다","대구","오른쪽",530,"7/31 21시"],["송다","인천","오른쪽",478,"7/31 21시"],["송다","대전","오른쪽",451,"7/31 21시"],["송다","백록담","오른쪽",218,"7/30 13시"],["송다","천왕봉","오른쪽",438,"7/31 21시"],["송다","대청봉","오른쪽",642,"7/31 21시"],["송다","백운대","오른쪽",511,"7/31 21시"],["송다","태백산정상","오른쪽",611,"7/31 21시"],["트라세","서울","오른쪽",808,"8/1 3시"],["트라세","부산","오른쪽",594,"8/1 3시"],["트라세","대구","오른쪽",650,"8/1 3시"],["트라세","인천","오른쪽",795,"8/1 3시"],["트라세","대전","오른쪽",677,"8/1 3시"],["트라세","백록담","오른쪽",340,"8/1 3시"],["트라세","천왕봉","오른쪽",571,"8/1 3시"],["트라세","대청봉","오른쪽",887,"8/1 3시"],["트라세","백운대","오른쪽",818,"8/1 3시"],["트라세","태백산정상","오른쪽",788,"8/1 3시"],["카눈","서울","왼쪽",35,"8/10 22시"],["카눈","부산","오른쪽",48,"8/10 10시"],["카눈","대구","오른쪽",5,"8/10 12시"],["카눈","인천","왼쪽",61,"8/10 22시"],["카눈","대전","왼쪽",86,"8/10 15시"],["카눈","백록담","왼쪽",182,"8/10 3시"],["카눈","천왕봉","왼쪽",75,"8/10 10시"],["카눈","대청봉","오른쪽",102,"8/10 21시"],["카눈","백운대","왼쪽",28,"8/10 22시"],["카눈","태백산정상","오른쪽",73,"8/10 16시"],["종다리","서울","오른쪽",471,"8/20 18시"],["종다리","부산","오른쪽",379,"8/20 18시"],["종다리","대구","오른쪽",388,"8/20 18시"],["종다리","인천","오른쪽",453,"8/20 18시"],["종다리","대전","오른쪽",360,"8/20 18시"],["종다리","백록담","오른쪽",96,"8/20 17시"],["종다리","천왕봉","오른쪽",289,"8/20 18시"],["종다리","대청봉","오른쪽",579,"8/20 18시"],["종다리","백운대","오른쪽",481,"8/20 18시"],["종다리","태백산정상","오른쪽",506,"8/20 18시"],["산산","서울","왼쪽",608,"8/29 23시"],["산산","부산","왼쪽",283,"8/29 23시"],["산산","대구","왼쪽",370,"8/30 0시"],["산산","인천","왼쪽",612,"8/29 21시"],["산산","대전","왼쪽",477,"8/29 21시"],["산산","백록담","왼쪽",365,"8/29 15시"],["산산","천왕봉","왼쪽",371,"8/29 21시"],["산산","대청봉","왼쪽",580,"8/30 9시"],["산산","백운대","왼쪽",616,"8/29 23시"],["산산","태백산정상","왼쪽",463,"8/30 9시"]],"quiz":[[1,"2023년 태풍 카눈 때 강원 동해안에 비가 아주 많이 내렸다. 그 이유는?","태풍 경로의 오른쪽(위험반원)에 있어서","태풍 경로의 왼쪽(안전반원)에 있어서",1,"태풍이 가는 방향의 오른쪽은 바람과 비가 강한 위험반원이다. 카눈이 북쪽으로 지나간 8/10, 비가 가장 많이 온 10곳이 모두 경로 오른쪽인 강원 동해안이었다."],[2,"2024년 태풍 산산은 매우 강한 태풍이었지만, 우리나라는 바람 피해가 적었다. 그 이유는?","태풍이 우리나라를 바로 지나가서","우리나라가 태풍 경로의 왼쪽에 멀리 있어서",2,"산산은 일본 쪽으로 지나가, 우리나라는 경로 왼쪽(안전반원)으로 260 km 이상 떨어져 있었다."],[3,"태풍의 중심기압이 낮을수록 바람은 어떻게 될까?","강해진다","약해진다",1,"중심기압이 낮을수록 주변과의 기압 차가 커져 바람이 강해진다. 5개 태풍 자료에서도 기압이 1 hPa 낮아질 때 풍속이 약 0.5 m/s 커졌다."],[4,"태풍 카눈은 육지에 올라온 뒤 하루 만에 크게 약해졌다. 그 이유는?","육지가 바다보다 따뜻해서","바다에서 오던 수증기(에너지)가 끊겨서",2,"태풍의 에너지원은 바다의 수증기다. 상륙하면 수증기 공급이 끊기고 마찰이 커져, 카눈의 중심기압은 970 hPa에서 996 hPa로 올라가며 약해졌다."],[5,"태풍 경로의 왼쪽(안전반원)이었던 제주 한라산에도 비가 많이 내렸다. 그 이유는?","공기가 산을 타고 올라가며 비구름이 만들어져서","안전반원에서는 원래 비가 더 많이 와서",1,"습한 공기가 산을 오르며 비를 만드는 지형성 강수 때문이다. 안전반원이라도 산지라면 많은 비에 대비해야 한다."]]};
+const LAND = [[[117.31,8.44],[117.22,8.37],[117.23,8.46],[117.35,8.71],[117.88,9.24],[118.03,9.27],[118.12,9.35],[119.02,10.35],[119.22,10.48],[119.31,10.69],[119.26,10.85],[119.5,11.35],[119.56,11.27],[119.53,11.1],[119.56,11.05],[119.53,10.95],[119.69,10.5],[119.59,10.41],[119.37,10.33],[119.29,10.25],[119.19,10.06],[118.78,9.92],[118.77,9.77],[118.44,9.26],[118.13,9.1],[117.99,8.88],[117.78,8.73],[117.57,8.64],[117.52,8.54],[117.31,8.44]],[[122.5,11.61],[122.61,11.56],[122.73,11.61],[122.84,11.6],[122.93,11.53],[122.9,11.44],[123.16,11.54],[123.12,11.29],[123.02,11.12],[122.8,10.99],[122.77,10.82],[122.52,10.69],[122.2,10.62],[122.05,10.51],[121.95,10.44],[121.94,10.49],[121.98,10.64],[121.96,10.87],[122.05,11.1],[122.1,11.68],[121.89,11.79],[121.92,11.85],[122.03,11.9],[122.29,11.77],[122.5,11.61]],[[123.13,9.06],[122.99,9.06],[122.87,9.32],[122.56,9.48],[122.41,9.69],[122.4,9.82],[122.47,9.96],[122.71,9.99],[122.86,10.09],[122.87,10.28],[122.82,10.5],[122.96,10.7],[122.97,10.84],[123.03,10.91],[123.26,10.99],[123.51,10.92],[123.57,10.78],[123.16,9.86],[123.15,9.61],[123.31,9.36],[123.32,9.27],[123.23,9.12],[123.13,9.06]],[[124.57,11.34],[124.65,11.31],[124.82,11.4],[124.93,11.37],[125.03,11.21],[125.01,10.79],[125.16,10.64],[125.27,10.31],[125.25,10.26],[125.15,10.27],[125.14,10.19],[124.99,10.37],[125.02,10.11],[125.03,10.03],[124.78,10.17],[124.79,10.33],[124.74,10.44],[124.8,10.73],[124.74,10.88],[124.66,10.96],[124.5,10.9],[124.44,10.92],[124.37,11.37],[124.31,11.49],[124.33,11.53],[124.38,11.52],[124.57,11.34]],[[125.24,12.53],[125.31,12.45],[125.32,12.32],[125.54,12.19],[125.46,11.95],[125.49,11.59],[125.61,11.32],[125.57,11.24],[125.7,11.16],[125.75,11.07],[125.74,11.05],[125.63,11.13],[125.43,11.11],[125.23,11.15],[125.16,11.27],[125.03,11.34],[124.92,11.56],[124.98,11.64],[125,11.77],[124.88,11.78],[124.68,12.02],[124.44,12.15],[124.33,12.4],[124.29,12.57],[124.57,12.53],[125.15,12.57],[125.24,12.53]],[[120.7,13.48],[120.92,13.5],[121.12,13.38],[121.2,13.43],[121.54,13.09],[121.47,12.93],[121.54,12.64],[121.41,12.42],[121.4,12.3],[121.32,12.3],[121.24,12.22],[121.15,12.24],[120.96,12.45],[120.9,12.65],[120.8,12.75],[120.77,12.97],[120.68,13.13],[120.51,13.26],[120.46,13.39],[120.34,13.41],[120.4,13.52],[120.7,13.48]],[[126.01,9.32],[126.09,9.26],[126.19,9.28],[126.19,9.13],[126.31,8.95],[126.32,8.85],[126.14,8.6],[126.37,8.48],[126.38,8.33],[126.46,8.2],[126.44,7.83],[126.57,7.68],[126.58,7.25],[126.44,7.01],[126.29,6.88],[126.22,6.89],[126.19,6.85],[126.24,6.73],[126.19,6.31],[126.11,6.49],[126.04,6.84],[125.82,7.33],[125.69,7.26],[125.64,7.1],[125.46,6.91],[125.38,6.69],[125.59,6.47],[125.67,6.22],[125.67,5.98],[125.46,5.66],[125.35,5.6],[125.29,5.63],[125.23,5.81],[125.27,6.03],[125.23,6.07],[125.19,6.06],[125.03,5.87],[124.97,5.87],[124.64,6],[124.21,6.23],[124.08,6.4],[123.98,6.93],[124.04,7.11],[124.19,7.27],[124.21,7.4],[123.97,7.67],[123.67,7.82],[123.55,7.83],[123.48,7.76],[123.39,7.41],[123.18,7.53],[123.1,7.7],[122.99,7.55],[122.84,7.53],[122.79,7.72],[122.71,7.77],[122.62,7.76],[122.48,7.64],[122.14,6.95],[122.1,6.91],[122.03,6.93],[121.9,7.07],[121.92,7.2],[122.05,7.36],[122.13,7.81],[122.34,8.03],[122.67,8.13],[122.91,8.16],[123,8.22],[123,8.36],[123.09,8.48],[123.34,8.57],[123.44,8.7],[123.68,8.62],[123.78,8.55],[123.85,8.43],[123.88,8.19],[123.75,8.06],[124.16,8.2],[124.4,8.6],[124.62,8.52],[124.73,8.56],[124.79,8.87],[124.87,8.97],[125.14,8.87],[125.21,9.03],[125.38,8.99],[125.5,9.01],[125.54,9.14],[125.41,9.67],[125.47,9.76],[125.52,9.76],[125.88,9.51],[126.01,9.32]],[[121.1,18.62],[121.85,18.29],[121.95,18.29],[122.04,18.33],[122.15,18.49],[122.22,18.5],[122.27,18.46],[122.32,18.32],[122.18,18.06],[122.15,17.66],[122.24,17.44],[122.39,17.31],[122.41,17.18],[122.52,17.12],[122.42,16.82],[122.14,16.19],[121.79,16.08],[121.6,15.93],[121.56,15.83],[121.61,15.67],[121.39,15.32],[121.69,14.77],[121.63,14.68],[121.63,14.58],[121.77,14.17],[121.91,14.02],[122.21,13.93],[122.23,13.98],[122.29,14],[122.2,14.15],[122.49,14.32],[122.63,14.32],[122.86,14.25],[122.94,14.19],[123.07,13.96],[123.06,13.79],[123.1,13.75],[123.23,13.75],[123.3,13.84],[123.31,13.94],[123.26,13.98],[123.32,14.06],[123.43,13.97],[123.81,13.84],[123.86,13.8],[123.81,13.72],[123.61,13.7],[123.55,13.65],[123.82,13.27],[123.79,13.11],[124.14,13.04],[124.14,12.79],[124.06,12.57],[123.96,12.6],[123.88,12.69],[123.95,12.92],[123.92,12.94],[123.74,12.9],[123.31,13.04],[123.3,13.22],[123.16,13.44],[122.9,13.59],[122.78,13.74],[122.54,13.93],[122.49,13.93],[122.47,13.89],[122.51,13.66],[122.6,13.56],[122.67,13.4],[122.68,13.25],[122.6,13.19],[122.51,13.26],[122.5,13.36],[122.38,13.52],[122.07,13.79],[121.78,13.94],[121.5,13.84],[121.45,13.79],[121.45,13.71],[121.34,13.65],[121.2,13.64],[121.1,13.68],[121.01,13.76],[120.93,13.76],[120.84,13.89],[120.73,13.9],[120.64,13.81],[120.62,14.19],[120.92,14.49],[120.94,14.65],[120.89,14.71],[120.71,14.78],[120.59,14.88],[120.55,14.77],[120.59,14.48],[120.56,14.44],[120.44,14.45],[120.25,14.79],[120.14,14.8],[120.08,14.85],[119.93,15.43],[119.88,15.87],[119.77,16.01],[119.77,16.25],[119.83,16.33],[120.16,16.05],[120.34,16.07],[120.37,16.11],[120.39,16.22],[120.33,16.4],[120.3,16.65],[120.41,16.96],[120.43,17.38],[120.36,17.64],[120.6,18.51],[120.82,18.6],[121.1,18.62]],[[116.81,6.69],[116.79,6.61],[116.91,6.66],[117.13,6.97],[117.23,6.94],[117.29,6.68],[117.61,6.51],[117.69,6.35],[117.69,6.27],[117.61,6.2],[117.65,6.07],[117.62,5.94],[117.5,5.88],[117.82,5.94],[118,6.05],[118.12,5.86],[117.94,5.79],[117.97,5.71],[118.25,5.82],[118.35,5.81],[118.51,5.73],[118.59,5.59],[118.96,5.43],[119.22,5.41],[119.27,5.31],[119.22,5.16],[118.91,5.02],[118.67,4.96],[118.38,5.02],[118.26,4.99],[118.18,4.83],[118.32,4.67],[118.56,4.5],[118.59,4.46],[118.55,4.38],[118.01,4.25],[117.7,4.34],[117.46,4.08],[117.56,4],[117.78,4],[117.06,4],[118.99,4],[115.26,4],[108.91,4],[113.71,4],[113.95,4.29],[114.01,4.57],[114.3,4.61],[114.43,4.66],[114.99,5.02],[115.05,5.02],[115.03,4.9],[115.14,4.9],[115.38,4.93],[115.52,5.05],[115.58,5.19],[115.47,5.25],[115.42,5.41],[115.6,5.6],[115.62,5.55],[115.74,5.53],[115.8,5.54],[115.88,5.61],[115.92,5.72],[116.06,5.88],[116.14,6.13],[116.5,6.52],[116.75,6.98],[116.83,6.95],[116.85,6.83],[116.81,6.69]],[[142.76,48],[144.71,48],[142.57,48],[142.56,47.74],[142.67,47.54],[142.94,47.32],[143.22,46.79],[143.38,46.81],[143.48,46.75],[143.58,46.36],[143.43,46.03],[143.35,46.48],[143.28,46.56],[142.83,46.61],[142.69,46.71],[142.58,46.7],[142.4,46.56],[142.21,46.09],[142.08,45.92],[141.93,46.09],[141.83,46.45],[141.86,46.69],[142.04,47.14],[141.97,47.59],[142.18,48],[141.86,48],[142.21,48],[141.66,48],[142.76,48]],[[143.82,44.12],[144.1,44.1],[144.48,43.95],[144.72,43.93],[144.87,43.98],[145.37,44.33],[145.35,44.23],[145.13,43.87],[145.1,43.77],[145.14,43.66],[145.34,43.3],[145.49,43.28],[145.67,43.39],[145.83,43.39],[145.62,43.29],[145.5,43.18],[145.35,43.18],[144.92,43],[144.63,42.95],[144.2,42.97],[143.97,42.88],[143.58,42.6],[143.43,42.42],[143.37,42.32],[143.31,42.08],[143.24,42],[142.51,42.26],[141.85,42.58],[141.41,42.55],[140.99,42.34],[140.71,42.56],[140.48,42.56],[140.35,42.44],[140.33,42.29],[140.53,42.13],[140.73,42.12],[141.15,41.81],[141.08,41.76],[140.91,41.74],[140.66,41.82],[140.49,41.67],[140.39,41.52],[140.27,41.46],[140.09,41.43],[140,41.58],[140.11,41.91],[140.06,42.07],[139.83,42.28],[139.83,42.45],[139.89,42.65],[140.12,42.73],[140.43,42.95],[140.49,43.05],[140.4,43.17],[140.39,43.3],[140.49,43.34],[140.78,43.21],[141.14,43.18],[141.3,43.2],[141.38,43.28],[141.41,43.38],[141.4,43.64],[141.65,44.02],[141.66,44.26],[141.76,44.48],[141.78,44.72],[141.72,44.94],[141.58,45.16],[141.67,45.4],[141.83,45.44],[141.94,45.51],[142.42,45.12],[142.88,44.67],[143.29,44.4],[143.82,44.12]],[[141.23,41.37],[141.45,41.4],[141.4,41.1],[141.43,40.72],[141.46,40.61],[141.65,40.47],[141.8,40.29],[141.99,39.79],[141.98,39.43],[141.9,39.11],[141.66,38.98],[141.55,38.76],[141.47,38.4],[141.11,38.34],[140.96,38.15],[140.93,37.95],[141.04,37.47],[141,37.11],[140.97,37],[140.79,36.85],[140.73,36.73],[140.63,36.5],[140.57,36.23],[140.62,36.06],[140.87,35.72],[140.64,35.66],[140.46,35.51],[140.42,35.27],[140.36,35.18],[140.06,35.04],[139.92,34.9],[139.8,34.96],[139.84,35.01],[139.83,35.3],[140.1,35.59],[139.99,35.67],[139.83,35.66],[139.79,35.61],[139.77,35.49],[139.65,35.41],[139.67,35.32],[139.74,35.25],[139.68,35.15],[139.64,35.14],[139.47,35.3],[139.25,35.28],[139.13,35.15],[139.09,34.84],[138.9,34.63],[138.84,34.62],[138.76,34.7],[138.8,34.97],[138.9,35.02],[138.72,35.12],[138.58,35.09],[138.25,34.73],[138.19,34.6],[137.54,34.66],[137.06,34.58],[137.08,34.62],[137.29,34.7],[137.27,34.77],[137.03,34.77],[136.96,34.84],[136.94,34.72],[136.91,34.71],[136.87,34.73],[136.85,34.98],[136.9,35.03],[136.8,35.05],[136.69,34.98],[136.53,34.68],[136.62,34.59],[136.88,34.43],[136.85,34.32],[136.33,34.18],[135.92,33.56],[135.69,33.49],[135.45,33.55],[135.18,33.9],[135.13,34.01],[135.14,34.18],[135.1,34.29],[135.31,34.42],[135.41,34.55],[135.42,34.62],[135.36,34.65],[135.04,34.63],[134.74,34.77],[134.59,34.77],[134.21,34.7],[133.97,34.53],[133.44,34.43],[133.14,34.3],[133.02,34.33],[132.77,34.26],[132.66,34.25],[132.42,34.35],[132.31,34.32],[132.24,34.23],[132.14,33.84],[131.74,34.05],[131.23,33.95],[131.07,34.02],[130.92,33.98],[130.89,34.26],[130.95,34.35],[131,34.39],[131.35,34.41],[132.26,35.02],[132.62,35.31],[132.7,35.42],[132.92,35.51],[133.27,35.56],[133.38,35.46],[133.62,35.51],[133.98,35.51],[134.21,35.54],[134.46,35.63],[134.88,35.66],[135.18,35.75],[135.27,35.72],[135.23,35.59],[135.33,35.53],[135.68,35.5],[135.8,35.55],[136.09,35.77],[136.02,35.87],[136.01,35.99],[136.07,36.12],[136.16,36.22],[136.36,36.36],[136.7,36.74],[136.75,36.95],[136.72,37.2],[136.84,37.38],[137.32,37.52],[137.34,37.44],[137.15,37.28],[136.93,37.17],[136.9,37.12],[136.99,37.03],[137.02,36.84],[137.25,36.75],[137.34,36.77],[137.51,36.95],[138.32,37.22],[138.63,37.47],[138.88,37.84],[139.25,38.01],[139.4,38.14],[139.52,38.5],[139.8,38.88],[139.91,39.23],[140.04,39.41],[140.06,39.62],[140.05,39.75],[140,39.86],[139.74,39.92],[139.91,40.02],[140.01,40.26],[139.92,40.53],[139.97,40.67],[140.28,40.85],[140.34,41.01],[140.32,41.16],[140.39,41.23],[140.63,41.2],[140.68,40.89],[140.75,40.83],[140.94,40.94],[141.12,40.88],[141.22,40.99],[141.26,41.1],[141.25,41.21],[141.2,41.24],[140.8,41.14],[140.8,41.25],[140.86,41.43],[140.94,41.5],[141.11,41.46],[141.23,41.37]],[[134.36,34.26],[134.5,34.22],[134.64,34.23],[134.64,34.04],[134.69,33.93],[134.68,33.85],[134.74,33.82],[134.38,33.61],[134.24,33.44],[134.18,33.25],[133.96,33.45],[133.63,33.51],[133.29,33.36],[133.15,33.08],[133.02,32.98],[132.98,32.84],[132.87,32.75],[132.8,32.75],[132.64,32.76],[132.71,32.9],[132.49,32.92],[132.49,33.01],[132.43,33.06],[132.52,33.26],[132.51,33.29],[132.4,33.33],[132.41,33.43],[132.03,33.34],[132.64,33.69],[132.79,33.99],[132.94,34.1],[132.99,34.09],[133.13,33.93],[133.19,33.93],[133.58,34.02],[133.64,34.13],[133.6,34.24],[133.71,34.24],[133.95,34.35],[134.07,34.36],[134.36,34.26]],[[131.18,33.6],[131.37,33.57],[131.58,33.65],[131.69,33.6],[131.71,33.5],[131.54,33.27],[131.9,33.25],[131.85,33.12],[131.95,33.05],[131.91,32.97],[132.01,32.92],[131.66,32.47],[131.46,31.88],[131.46,31.67],[131.34,31.4],[131.07,31.44],[131.04,31.38],[131.1,31.26],[130.9,31.11],[130.69,31.01],[130.79,31.27],[130.7,31.58],[130.78,31.6],[130.8,31.67],[130.78,31.71],[130.65,31.72],[130.56,31.56],[130.54,31.4],[130.64,31.27],[130.59,31.18],[130.2,31.29],[130.15,31.41],[130.29,31.45],[130.32,31.6],[130.19,31.77],[130.2,31.95],[130.19,32.09],[130.4,32.22],[130.64,32.62],[130.5,32.66],[130.57,32.73],[130.55,32.83],[130.38,33.09],[130.24,33.18],[130.13,33.1],[130.17,33.01],[130.18,32.85],[130.33,32.85],[130.34,32.7],[130.24,32.68],[130.05,32.77],[129.77,32.57],[129.83,32.73],[129.69,32.88],[129.68,33.06],[129.83,32.89],[129.99,32.85],[129.9,33.02],[129.58,33.24],[129.61,33.34],[129.66,33.36],[129.84,33.32],[129.83,33.44],[130.07,33.52],[130.17,33.6],[130.37,33.63],[130.49,33.84],[130.72,33.93],[130.95,33.87],[131.06,33.67],[131.18,33.6]],[[121.01,22.62],[120.9,22.38],[120.84,21.92],[120.74,21.96],[120.58,22.36],[120.32,22.55],[120.07,23.15],[120.14,23.4],[120.13,23.65],[120.63,24.48],[120.84,24.72],[121.04,25.03],[121.37,25.16],[121.52,25.28],[121.59,25.28],[121.69,25.18],[121.85,25.1],[121.93,24.97],[121.82,24.82],[121.83,24.53],[121.61,24.05],[121.4,23.17],[121.16,22.78],[121.01,22.62]],[[110.89,19.99],[110.97,19.88],[111.01,19.66],[110.82,19.56],[110.64,19.29],[110.45,18.75],[110.05,18.5],[110.07,18.45],[110.02,18.42],[109.82,18.4],[109.7,18.26],[109.52,18.22],[109.34,18.3],[109.03,18.37],[108.7,18.54],[108.68,18.75],[108.64,18.87],[108.67,19.3],[109.28,19.76],[109.18,19.77],[109.26,19.88],[109.51,19.9],[109.65,19.98],[109.91,19.96],[110.08,19.99],[110.21,20.06],[110.34,20.04],[110.39,19.98],[110.39,20.06],[110.59,19.98],[110.59,20.07],[110.65,20.14],[110.89,19.99]],[[108,48],[152,48],[135.21,48],[141.49,48],[139.52,47.98],[139.37,47.89],[139,47.38],[138.59,47.06],[138.39,46.74],[138.34,46.54],[138.21,46.46],[138.11,46.25],[137.69,45.82],[137.15,45.39],[136.8,45.17],[136.46,44.82],[136.25,44.67],[136.14,44.49],[135.87,44.37],[135.53,43.97],[135.48,43.83],[135.26,43.69],[135.13,43.53],[134.01,42.95],[133.71,42.83],[133.59,42.83],[133.16,42.7],[133.06,42.72],[133,42.81],[132.86,42.79],[132.71,42.88],[132.48,42.91],[132.3,42.88],[132.34,43.24],[132.31,43.31],[131.95,43.1],[131.87,43.1],[132.01,43.28],[131.94,43.3],[131.8,43.25],[131.16,42.63],[130.71,42.66],[130.83,42.52],[130.73,42.33],[130.64,42.27],[130.46,42.3],[130.24,42.18],[129.76,41.71],[129.69,41.6],[129.68,41.49],[129.76,41.39],[129.77,41.3],[129.71,41.12],[129.74,40.93],[129.71,40.86],[129.34,40.73],[129.11,40.49],[128.7,40.32],[128.51,40.13],[128.3,40.04],[127.97,40],[127.87,39.9],[127.57,39.78],[127.53,39.7],[127.52,39.38],[127.46,39.4],[127.42,39.37],[127.38,39.3],[127.4,39.21],[127.79,39.08],[127.97,38.9],[128.33,38.68],[128.62,38.18],[129.05,37.68],[129.34,37.27],[129.42,37.06],[129.47,36.74],[129.39,36.32],[129.41,36.05],[129.46,36.01],[129.57,36.05],[129.42,35.5],[129.21,35.18],[128.98,35.1],[128.51,35.1],[128.42,35.02],[128.44,34.87],[128.09,34.93],[128.04,35.02],[127.71,34.96],[127.64,34.89],[127.74,34.78],[127.72,34.72],[127.63,34.69],[127.52,34.84],[127.4,34.82],[127.39,34.74],[127.48,34.63],[127.32,34.46],[127.17,34.55],[127.26,34.66],[127.25,34.76],[127.03,34.61],[126.9,34.44],[126.76,34.51],[126.61,34.4],[126.58,34.32],[126.53,34.31],[126.48,34.49],[126.27,34.67],[126.3,34.72],[126.53,34.7],[126.47,34.76],[126.59,34.82],[126.42,34.82],[126.29,35.15],[126.36,35.22],[126.49,35.5],[126.62,35.57],[126.49,35.61],[126.49,35.65],[126.72,35.77],[126.75,35.87],[126.65,35.92],[126.69,36.01],[126.54,36.17],[126.55,36.48],[126.49,36.69],[126.39,36.65],[126.18,36.69],[126.16,36.77],[126.22,36.87],[126.49,37.01],[126.58,37.02],[126.78,36.95],[126.87,36.82],[126.98,36.94],[126.87,36.98],[126.74,37.19],[126.79,37.3],[126.65,37.45],[126.66,37.55],[126.56,37.72],[126.63,37.78],[126.37,37.88],[126.2,37.83],[126.12,37.74],[126.05,37.87],[125.94,37.87],[125.77,37.99],[125.69,37.96],[125.58,37.81],[125.45,37.73],[125.36,37.72],[125.31,37.84],[124.99,37.93],[125.25,38.06],[125.21,38.08],[124.69,38.13],[124.88,38.23],[124.88,38.34],[125.07,38.56],[125.31,38.66],[125.55,38.69],[125.17,38.81],[125.16,38.87],[125.41,39.29],[125.36,39.53],[125.1,39.59],[124.78,39.76],[124.74,39.74],[124.73,39.65],[124.64,39.61],[124.56,39.79],[124.35,39.91],[124.38,40],[124.35,40.01],[124.11,39.84],[123.76,39.82],[123.65,39.88],[123.58,39.79],[123.35,39.76],[123.23,39.69],[123.03,39.67],[122.96,39.62],[122.84,39.6],[122.33,39.37],[121.98,39.05],[121.86,39],[121.68,39],[121.63,38.95],[121.65,38.86],[121.32,38.81],[121.16,38.73],[121.11,38.92],[121.68,39.11],[121.63,39.22],[121.82,39.39],[121.28,39.39],[121.3,39.45],[121.27,39.55],[121.52,39.64],[121.47,39.76],[121.52,39.85],[121.8,39.95],[122.19,40.36],[122.26,40.5],[122.27,40.54],[122.18,40.6],[122.14,40.69],[121.86,40.84],[121.83,40.97],[121.73,40.85],[121.18,40.9],[120.77,40.59],[120.48,40.23],[119.59,39.9],[119.39,39.75],[119.26,39.56],[119.22,39.41],[118.98,39.18],[118.63,39.18],[118.3,39.07],[118.15,39.19],[118.04,39.23],[117.87,39.19],[117.78,39.13],[117.55,38.69],[117.65,38.42],[117.77,38.31],[118.01,38.18],[118.54,38.1],[118.8,38.13],[118.94,38.04],[119.09,37.7],[118.99,37.64],[118.95,37.33],[119.11,37.2],[119.45,37.13],[119.76,37.15],[119.89,37.25],[119.88,37.35],[120.16,37.49],[120.31,37.62],[120.26,37.68],[120.75,37.83],[121.05,37.73],[121.22,37.6],[121.39,37.58],[121.64,37.46],[121.96,37.44],[122.06,37.53],[122.34,37.4],[122.67,37.4],[122.57,37.32],[122.59,37.18],[122.45,37.07],[122.52,37],[122.52,36.95],[122.34,36.83],[122.24,36.85],[122.16,36.96],[121.93,36.96],[121.05,36.61],[120.81,36.63],[120.8,36.61],[120.88,36.54],[120.89,36.44],[120.78,36.46],[120.71,36.41],[120.68,36.17],[120.64,36.13],[120.39,36.05],[120.33,36.11],[120.33,36.23],[120.18,36.2],[120.1,36.12],[120.18,36.02],[120.29,35.98],[120.06,35.86],[119.98,35.74],[119.72,35.59],[119.53,35.36],[119.43,35.3],[119.35,35.11],[119.22,35.01],[119.17,34.85],[119.2,34.75],[119.35,34.75],[119.58,34.58],[119.96,34.45],[120.27,34.27],[120.51,33.64],[120.87,33.02],[120.9,32.84],[120.85,32.76],[120.86,32.66],[120.99,32.57],[121.34,32.43],[121.4,32.37],[121.4,32.21],[121.45,32.15],[121.68,32.05],[121.83,31.9],[121.87,31.7],[121.76,31.7],[121.35,31.86],[120.97,31.87],[120.79,32.03],[120.52,32.11],[120.03,31.94],[120.19,31.91],[120.5,32.02],[120.71,31.98],[120.79,31.82],[121.2,31.63],[121.35,31.48],[121.66,31.32],[121.79,31.16],[121.88,30.92],[121.42,30.79],[121.31,30.7],[121,30.56],[120.9,30.39],[120.82,30.35],[120.45,30.39],[120.2,30.24],[120.35,30.25],[120.5,30.3],[120.63,30.13],[120.91,30.16],[121.16,30.3],[121.26,30.3],[121.43,30.23],[121.68,29.98],[122.08,29.87],[121.51,29.48],[121.69,29.51],[121.89,29.63],[121.94,29.61],[121.97,29.49],[121.92,29.13],[121.85,29.13],[121.79,29.23],[121.72,29.26],[121.54,29.24],[121.49,29.19],[121.45,29.13],[121.67,29.01],[121.68,28.95],[121.64,28.92],[121.54,28.93],[121.66,28.85],[121.63,28.77],[121.52,28.71],[121.47,28.64],[121.61,28.29],[121.51,28.32],[121.36,28.23],[121.27,28.22],[121.22,28.35],[121.15,28.33],[120.96,28.04],[120.75,28.01],[120.83,27.94],[120.83,27.89],[120.69,27.75],[120.66,27.64],[120.59,27.58],[120.63,27.48],[120.61,27.41],[120.38,27.16],[120.28,27.1],[120.14,26.89],[120.09,26.67],[119.97,26.59],[119.88,26.61],[119.88,26.68],[119.82,26.74],[119.83,26.85],[119.71,26.73],[119.59,26.79],[119.64,26.62],[119.72,26.61],[119.79,26.55],[119.88,26.33],[119.46,26.05],[119.14,26.12],[119.26,25.97],[119.33,25.95],[119.5,26.01],[119.62,26],[119.65,25.92],[119.54,25.59],[119.62,25.39],[119.59,25.37],[119.42,25.46],[119.18,25.45],[119.14,25.41],[119.17,25.35],[119.29,25.23],[118.98,25.21],[118.91,25.13],[118.95,25],[118.91,24.93],[118.64,24.84],[118.72,24.75],[118.66,24.62],[118.56,24.58],[118.41,24.6],[118.3,24.57],[118.19,24.63],[118.09,24.63],[118.01,24.56],[118.01,24.48],[117.84,24.47],[117.88,24.4],[118.03,24.38],[118.06,24.25],[117.84,24.01],[117.74,24.01],[117.63,23.84],[117.47,23.84],[117.43,23.79],[117.46,23.74],[117.37,23.59],[117.33,23.71],[117.29,23.71],[117.08,23.58],[116.91,23.65],[116.86,23.45],[116.71,23.36],[116.63,23.35],[116.7,23.28],[116.67,23.23],[116.54,23.18],[116.52,23.01],[116.47,22.95],[116.25,22.98],[116.16,22.89],[115.85,22.8],[115.64,22.85],[115.56,22.82],[115.5,22.72],[115.38,22.72],[115.2,22.82],[114.91,22.68],[114.85,22.62],[114.75,22.63],[114.71,22.74],[114.65,22.75],[114.54,22.62],[114.55,22.53],[114.34,22.59],[114.27,22.54],[114.34,22.4],[114.27,22.3],[113.9,22.4],[113.9,22.43],[114.01,22.51],[113.83,22.61],[113.62,22.86],[113.59,23.02],[113.62,23.13],[113.52,23.1],[113.45,23.05],[113.44,22.94],[113.33,22.91],[113.55,22.59],[113.55,22.4],[113.59,22.35],[113.55,22.22],[113.27,22.09],[113.15,22.08],[113.09,22.21],[113.01,22.12],[112.95,21.91],[112.9,21.88],[112.81,21.95],[112.59,21.78],[112.42,21.88],[112.43,21.96],[112.36,21.98],[112.39,21.8],[112.3,21.74],[111.94,21.85],[111.87,21.72],[111.78,21.72],[111.6,21.56],[111.39,21.54],[111.32,21.49],[111.02,21.51],[111,21.43],[110.77,21.39],[110.57,21.21],[110.46,21.23],[110.41,21.34],[110.38,21.17],[110.2,21.04],[110.16,20.94],[110.18,20.86],[110.36,20.84],[110.39,20.79],[110.31,20.67],[110.51,20.52],[110.52,20.46],[110.45,20.36],[110.35,20.29],[110.12,20.26],[109.94,20.29],[109.88,20.36],[109.89,20.41],[109.98,20.4],[109.97,20.45],[109.86,20.51],[109.79,20.62],[109.81,20.71],[109.66,20.92],[109.71,21.05],[109.68,21.13],[109.76,21.23],[109.78,21.34],[109.92,21.38],[109.93,21.48],[109.83,21.48],[109.76,21.56],[109.69,21.53],[109.57,21.69],[109.52,21.69],[109.54,21.54],[109.35,21.45],[109.15,21.43],[109.08,21.44],[109.13,21.54],[109.1,21.59],[109.03,21.63],[108.77,21.63],[108.61,21.77],[108.59,21.9],[108.48,21.9],[108.52,21.67],[108.5,21.63],[108.45,21.61],[108.32,21.69],[108.25,21.56],[108.15,21.57],[108,21.51],[108,16.31],[108.03,16.33],[108.21,16.09],[108.27,16.09],[108.29,15.99],[108.58,15.58],[108.82,15.38],[108.94,15],[109.09,14.72],[109.09,14.55],[109.3,13.86],[109.29,13.77],[109.25,13.85],[109.27,13.28],[109.42,12.96],[109.45,12.6],[109.33,12.75],[109.22,12.65],[109.31,12.39],[109.21,12.41],[109.22,12.07],[109.26,11.95],[109.25,11.91],[109.2,12],[109.16,11.84],[109.2,11.73],[109.13,11.6],[109.04,11.59],[108.99,11.34],[108.82,11.32],[108.7,11.2],[108.55,11.16],[108.27,10.93],[108.1,10.9],[108,10.72],[108,8.58],[108,13.57],[108,4],[108,30.11],[108,48],[152,48],[108,48]],[[145.71,18.76],[145.68,18.73],[145.64,18.81],[145.71,18.76]],[[145.71,16.34],[145.66,16.34],[145.63,16.38],[145.7,16.38],[145.71,16.34]],[[145.26,14.16],[145.22,14.11],[145.15,14.16],[145.23,14.19],[145.26,14.16]],[[114.23,22.21],[114.21,22.2],[114.14,22.27],[114.19,22.3],[114.25,22.26],[114.23,22.21]],[[126.75,34.34],[126.77,34.3],[126.65,34.35],[126.65,34.39],[126.7,34.4],[126.75,34.34]],[[121.16,6.07],[121.22,6],[121.39,6],[121.41,5.96],[121.29,5.87],[121.22,5.94],[121.08,5.89],[121.02,5.92],[120.93,5.9],[120.88,5.95],[120.9,6.01],[121.04,6.1],[121.16,6.07]],[[134.35,34.48],[134.25,34.42],[134.19,34.5],[134.33,34.53],[134.37,34.52],[134.35,34.48]],[[134.6,7.38],[134.54,7.36],[134.51,7.44],[134.52,7.53],[134.61,7.62],[134.65,7.71],[134.66,7.66],[134.6,7.38]],[[145.78,18.08],[145.73,18.06],[145.81,18.17],[145.84,18.14],[145.78,18.08]],[[145.75,15.13],[145.75,15.11],[145.68,15.12],[145.71,15.21],[145.79,15.26],[145.82,15.27],[145.75,15.13]],[[144.74,13.26],[144.66,13.29],[144.65,13.43],[144.79,13.53],[144.84,13.62],[144.94,13.57],[144.78,13.41],[144.74,13.26]],[[145.66,14.97],[145.62,14.92],[145.59,15.03],[145.65,15.06],[145.66,14.97]],[[138.14,9.5],[138.06,9.45],[138.15,9.58],[138.19,9.59],[138.21,9.55],[138.14,9.5]],[[117.36,8.22],[117.29,8.19],[117.28,8.31],[117.35,8.29],[117.36,8.22]],[[117.08,7.88],[117.03,7.81],[116.97,7.89],[116.97,8.02],[117.08,8.07],[117.08,7.88]],[[119.92,10.49],[119.79,10.45],[119.76,10.55],[119.85,10.64],[119.95,10.6],[120.01,10.57],[119.92,10.49]],[[119.86,11.53],[119.85,11.39],[119.73,11.43],[119.72,11.47],[119.86,11.53]],[[120.1,12.17],[120.19,12.17],[120.23,12.22],[120.34,12.08],[120.32,12.01],[120.1,11.99],[120.01,12.01],[119.96,12.07],[119.86,12.2],[119.9,12.31],[120.1,12.17]],[[120.04,11.7],[119.94,11.69],[119.86,11.95],[119.95,11.96],[120.07,11.86],[120.04,11.7]],[[122.65,10.47],[122.54,10.43],[122.52,10.49],[122.54,10.61],[122.65,10.72],[122.7,10.74],[122.74,10.65],[122.65,10.47]],[[123.37,9.45],[123.33,9.42],[123.32,9.49],[123.4,9.89],[123.39,9.97],[123.71,10.47],[123.93,10.96],[123.97,11.19],[124.04,11.27],[124.05,10.59],[124.01,10.4],[123.95,10.32],[123.7,10.13],[123.49,9.59],[123.37,9.45]],[[123.76,11.28],[123.81,11.15],[123.74,11.15],[123.71,11.25],[123.76,11.28]],[[124.6,9.79],[124.58,9.75],[124.48,9.75],[124.36,9.63],[124.12,9.6],[123.94,9.62],[123.87,9.68],[123.82,9.82],[123.91,9.92],[124.06,10],[124.17,10.14],[124.34,10.16],[124.58,10.03],[124.56,9.88],[124.6,9.79]],[[124.81,9.14],[124.78,9.08],[124.67,9.13],[124.65,9.23],[124.74,9.24],[124.81,9.14]],[[123.7,9.24],[123.71,9.13],[123.62,9.1],[123.54,9.13],[123.49,9.22],[123.66,9.28],[123.7,9.24]],[[120.25,5.26],[120.19,5.17],[120.12,5.22],[120.1,5.17],[119.88,5.06],[119.82,5.07],[119.83,5.13],[120.16,5.33],[120.21,5.34],[120.25,5.26]],[[122.09,6.43],[121.96,6.42],[121.81,6.61],[121.83,6.66],[121.91,6.68],[122.06,6.74],[122.32,6.6],[122.25,6.58],[122.2,6.48],[122.09,6.43]],[[126.06,9.77],[125.99,9.84],[126,9.93],[126.08,10.06],[126.13,9.94],[126.12,9.86],[126.17,9.8],[126.06,9.77]],[[125.69,9.91],[125.67,9.89],[125.5,10.12],[125.52,10.31],[125.61,10.38],[125.67,10.44],[125.69,10.39],[125.65,10.24],[125.7,10.07],[125.69,9.91]],[[120.27,13.75],[120.27,13.68],[120.1,13.78],[120.1,13.84],[120.21,13.82],[120.27,13.75]],[[121.91,13.54],[122,13.55],[122.12,13.46],[122.12,13.36],[122.04,13.24],[122,13.2],[121.83,13.33],[121.82,13.43],[121.87,13.57],[121.91,13.54]],[[122.09,12.35],[122.01,12.11],[121.92,12.33],[121.99,12.44],[122,12.6],[122.14,12.65],[122.09,12.35]],[[122.31,12.53],[122.26,12.5],[122.25,12.56],[122.29,12.59],[122.31,12.53]],[[122.66,12.31],[122.6,12.29],[122.44,12.43],[122.47,12.49],[122.6,12.49],[122.67,12.42],[122.66,12.31]],[[123.28,12.85],[123.37,12.7],[122.95,13.06],[122.96,13.11],[123.04,13.11],[123.28,12.85]],[[123.77,12.45],[123.78,12.37],[123.74,12.4],[123.59,12.63],[123.62,12.68],[123.71,12.61],[123.77,12.45]],[[123.72,12.29],[123.91,12.17],[124.04,11.97],[124.04,11.75],[123.85,11.91],[123.72,11.95],[123.74,12],[123.47,12.22],[123.16,11.93],[123.27,12.4],[123.23,12.58],[123.56,12.44],[123.72,12.29]],[[124.35,13.63],[124.33,13.57],[124.25,13.59],[124.17,13.53],[124.06,13.61],[124.04,13.66],[124.12,13.79],[124.15,14.03],[124.22,14.08],[124.31,13.95],[124.42,13.87],[124.4,13.68],[124.35,13.63]],[[122.18,14.05],[122.17,14.01],[121.95,14.18],[121.96,14.23],[122.18,14.05]],[[122.03,15],[122.05,14.97],[121.97,14.89],[122.02,14.76],[121.99,14.66],[121.91,14.67],[121.92,14.71],[121.92,14.8],[121.82,14.96],[121.84,15.04],[121.97,15.05],[122.03,15]],[[121.92,18.9],[121.86,18.82],[121.82,18.84],[121.86,18.94],[121.94,19.01],[121.99,18.96],[121.92,18.9]],[[121.25,19.08],[121.25,19.02],[121.2,19.05],[121.19,19.14],[121.21,19.18],[121.25,19.08]],[[121.52,19.36],[121.53,19.27],[121.47,19.27],[121.37,19.36],[121.39,19.4],[121.52,19.36]],[[121.96,20.37],[121.91,20.36],[121.94,20.45],[122.03,20.47],[121.96,20.37]],[[121.88,20.78],[121.83,20.7],[121.79,20.7],[121.8,20.75],[121.85,20.84],[121.88,20.78]],[[126.82,4.03],[126.71,4.02],[126.71,4.07],[126.81,4.26],[126.72,4.34],[126.72,4.42],[126.76,4.55],[126.81,4.54],[126.92,4.29],[126.82,4.03]],[[126.72,4],[126.66,4],[126.64,4.04],[126.72,4]],[[117.92,4.05],[117.74,4],[117.63,4.12],[117.66,4.25],[117.71,4.26],[117.88,4.19],[117.92,4.05]],[[108.32,4],[108,4],[108,4.04],[108.25,4.22],[108.25,4.15],[108.4,4],[108.32,4]],[[117.14,7.17],[117.08,7.11],[117.06,7.26],[117.15,7.34],[117.27,7.35],[117.27,7.22],[117.14,7.17]],[[152,46.9],[151.82,46.79],[151.75,46.79],[151.71,46.85],[151.87,46.87],[152,47.02],[152,47.14],[152,46.9]],[[149.69,45.64],[149.45,45.59],[149.67,45.84],[149.8,45.88],[149.96,46.02],[150.35,46.21],[150.55,46.21],[150.23,46.01],[150.2,45.93],[149.88,45.78],[149.69,45.64]],[[148.6,45.32],[148.26,45.22],[147.91,44.99],[147.78,44.96],[147.66,44.98],[147.56,44.84],[147.31,44.68],[147.21,44.55],[147.1,44.53],[146.9,44.4],[146.97,44.57],[147.14,44.66],[147.15,44.77],[147.56,45.06],[147.88,45.23],[147.87,45.3],[147.92,45.38],[148.06,45.26],[148.32,45.28],[148.61,45.48],[148.77,45.53],[148.83,45.49],[148.8,45.41],[148.84,45.36],[148.79,45.32],[148.6,45.32]],[[146.71,43.74],[146.68,43.72],[146.61,43.74],[146.62,43.81],[146.83,43.86],[146.88,43.83],[146.9,43.8],[146.71,43.74]],[[146.21,44.5],[146.36,44.42],[146.57,44.44],[146.52,44.37],[146.44,44.38],[146.3,44.28],[146.11,44.25],[145.91,44.1],[145.77,43.94],[145.59,43.85],[145.55,43.66],[145.44,43.74],[145.43,43.81],[145.46,43.87],[145.75,44.07],[146.11,44.5],[146.21,44.5]],[[124.29,24.52],[124.24,24.36],[124.19,24.34],[124.13,24.35],[124.08,24.44],[124.12,24.47],[124.21,24.46],[124.3,24.59],[124.33,24.57],[124.29,24.52]],[[123.89,24.28],[123.68,24.29],[123.75,24.35],[123.77,24.41],[123.94,24.36],[123.89,24.28]],[[125.45,24.74],[125.27,24.73],[125.28,24.87],[125.32,24.85],[125.33,24.8],[125.45,24.74]],[[128.26,26.65],[127.95,26.46],[127.87,26.44],[127.9,26.33],[127.79,26.26],[127.8,26.15],[127.73,26.1],[127.65,26.09],[127.65,26.16],[127.73,26.31],[127.73,26.43],[127.93,26.56],[127.95,26.59],[127.89,26.63],[127.91,26.69],[128.05,26.64],[128.1,26.67],[128.26,26.88],[128.33,26.81],[128.26,26.65]],[[129,27.72],[128.9,27.73],[128.91,27.9],[128.95,27.91],[129.02,27.77],[129,27.72]],[[129.45,28.21],[129.37,28.13],[129.16,28.25],[129.32,28.36],[129.51,28.4],[129.58,28.46],[129.69,28.52],[129.71,28.43],[129.46,28.27],[129.45,28.21]],[[129.32,28.1],[129.23,28.1],[129.19,28.19],[129.32,28.1]],[[130.62,30.26],[130.45,30.26],[130.39,30.39],[130.5,30.47],[130.67,30.37],[130.62,30.26]],[[130.96,30.4],[130.87,30.39],[130.87,30.44],[131.04,30.82],[131.08,30.79],[131.06,30.64],[130.96,30.4]],[[128.67,32.78],[128.84,32.76],[128.89,32.65],[128.82,32.65],[128.75,32.59],[128.66,32.63],[128.67,32.78]],[[130.08,32.23],[130,32.19],[129.96,32.24],[130.02,32.29],[129.98,32.35],[130.01,32.52],[130.17,32.54],[130.2,32.34],[130.08,32.23]],[[130.38,32.42],[130.29,32.42],[130.24,32.46],[130.37,32.53],[130.46,32.52],[130.38,32.42]],[[133.37,36.2],[133.33,36.17],[133.24,36.18],[133.19,36.23],[133.21,36.29],[133.3,36.34],[133.38,36.25],[133.37,36.2]],[[138.34,37.82],[138.23,37.83],[138.28,37.85],[138.32,37.97],[138.25,37.99],[138.25,38.08],[138.31,38.16],[138.5,38.32],[138.45,38.08],[138.57,38.07],[138.5,37.9],[138.34,37.82]],[[139.48,42.08],[139.43,42.08],[139.43,42.2],[139.56,42.24],[139.48,42.08]],[[141.07,45.33],[141.03,45.27],[140.98,45.36],[140.97,45.46],[141,45.46],[141.06,45.45],[141.07,45.33]],[[141.3,45.12],[141.14,45.15],[141.13,45.21],[141.2,45.25],[141.31,45.18],[141.3,45.12]],[[139.84,33.06],[139.78,33.08],[139.78,33.13],[139.87,33.09],[139.84,33.06]],[[139.46,34.73],[139.45,34.68],[139.37,34.72],[139.37,34.78],[139.43,34.78],[139.46,34.73]],[[134.93,34.29],[134.82,34.2],[134.68,34.25],[134.67,34.29],[134.83,34.47],[135,34.54],[134.91,34.4],[134.93,34.29]],[[129.08,32.84],[129.05,32.83],[129,32.95],[129.11,33.13],[129.12,33.07],[129.18,32.99],[129.08,32.84]],[[129.49,33.22],[129.37,33.18],[129.46,33.33],[129.57,33.36],[129.49,33.22]],[[129.8,33.75],[129.73,33.71],[129.68,33.74],[129.7,33.83],[129.72,33.86],[129.78,33.83],[129.8,33.75]],[[129.28,34.12],[129.21,34.08],[129.19,34.14],[129.21,34.32],[129.34,34.28],[129.28,34.12]],[[129.39,34.35],[129.37,34.31],[129.27,34.37],[129.33,34.61],[129.45,34.69],[129.48,34.54],[129.38,34.42],[129.39,34.35]],[[132.58,34.11],[132.55,34.07],[132.46,34.09],[132.52,34.16],[132.58,34.11]],[[132.27,33.94],[132.31,33.91],[132.44,33.91],[132.36,33.85],[132.21,33.87],[132.21,33.95],[132.27,33.94]],[[118.41,24.52],[118.45,24.46],[118.43,24.41],[118.3,24.44],[118.29,24.48],[118.41,24.52]],[[118.18,24.5],[118.15,24.44],[118.09,24.45],[118.08,24.5],[118.1,24.55],[118.18,24.5]],[[128.74,34.8],[128.65,34.74],[128.52,34.82],[128.49,34.86],[128.58,34.93],[128.72,35.01],[128.74,34.8]],[[128.07,34.81],[128.06,34.71],[127.98,34.7],[127.94,34.77],[127.88,34.73],[127.84,34.81],[127.83,34.88],[127.91,34.92],[128.04,34.88],[128.07,34.81]],[[127.8,34.61],[127.79,34.58],[127.74,34.63],[127.79,34.68],[127.8,34.61]],[[126.33,33.22],[126.24,33.22],[126.18,33.28],[126.2,33.37],[126.34,33.46],[126.69,33.55],[126.9,33.52],[126.93,33.44],[126.87,33.34],[126.58,33.24],[126.33,33.22]],[[126.23,34.37],[126.17,34.35],[126.11,34.4],[126.23,34.53],[126.25,34.56],[126.35,34.55],[126.38,34.5],[126.23,34.37]],[[126.52,37.74],[126.51,37.6],[126.41,37.65],[126.37,37.77],[126.41,37.82],[126.52,37.74]],[[121.86,31.49],[121.78,31.46],[121.34,31.64],[121.21,31.81],[121.46,31.76],[121.58,31.64],[121.81,31.55],[121.86,31.49]],[[122.3,29.96],[122.03,30.01],[121.97,30.14],[122.11,30.14],[122.28,30.07],[122.32,30.03],[122.3,29.96]],[[122.17,29.68],[122.04,29.74],[122.06,29.77],[122.12,29.78],[122.17,29.68]],[[122.4,29.89],[122.4,29.85],[122.37,29.85],[122.33,29.93],[122.4,29.95],[122.4,29.89]],[[119.82,25.46],[119.75,25.41],[119.7,25.43],[119.72,25.55],[119.7,25.59],[119.78,25.65],[119.84,25.59],[119.82,25.46]],[[110.39,21.09],[110.42,21.06],[110.52,21.08],[110.5,20.97],[110.42,21.01],[110.26,21.03],[110.39,21.09]],[[124.31,10.61],[124.34,10.71],[124.37,10.69],[124.38,10.63],[124.31,10.61]],[[125.28,9.98],[125.29,9.93],[125.16,10.06],[125.13,10.15],[125.23,10.12],[125.28,9.98]],[[122.94,7.41],[122.94,7.36],[122.84,7.31],[122.81,7.32],[122.8,7.39],[122.82,7.43],[122.94,7.41]],[[125.78,6.96],[125.77,6.91],[125.68,7.07],[125.72,7.19],[125.78,7.13],[125.78,6.96]],[[125.97,9.59],[125.95,9.57],[125.92,9.62],[125.95,9.74],[125.97,9.76],[125.99,9.68],[125.97,9.59]],[[124.61,11.49],[124.48,11.49],[124.43,11.53],[124.36,11.67],[124.44,11.69],[124.57,11.64],[124.62,11.55],[124.61,11.49]],[[124.85,11.6],[124.84,11.54],[124.81,11.56],[124.74,11.66],[124.73,11.72],[124.79,11.68],[124.85,11.6]],[[129.72,31.66],[129.69,31.64],[129.71,31.72],[129.79,31.79],[129.79,31.74],[129.72,31.66]],[[126.42,36.49],[126.4,36.43],[126.34,36.47],[126.32,36.61],[126.39,36.57],[126.42,36.49]],[[124.91,39.54],[124.85,39.51],[124.89,39.6],[124.93,39.61],[124.91,39.54]],[[121.25,28.09],[121.13,28.06],[121.13,28.14],[121.2,28.2],[121.25,28.09]],[[113.55,22.8],[113.56,22.76],[113.42,22.86],[113.4,22.9],[113.46,22.9],[113.55,22.8]],[[112.79,21.6],[112.77,21.58],[112.71,21.7],[112.78,21.77],[112.86,21.75],[112.8,21.7],[112.79,21.6]],[[112.64,21.64],[112.52,21.62],[112.56,21.67],[112.65,21.71],[112.64,21.64]],[[114,22.21],[113.85,22.22],[113.88,22.28],[114.04,22.33],[114,22.21]],[[126.17,34.73],[126.11,34.71],[126.05,34.84],[126.01,34.87],[126.08,34.92],[126.17,34.83],[126.17,34.73]],[[142.19,26.62],[142.12,26.73],[142.2,26.65],[142.19,26.62]],[[130.92,37.48],[130.87,37.45],[130.82,37.48],[130.84,37.54],[130.9,37.55],[130.94,37.53],[130.92,37.48]],[[145.88,43.46],[145.94,43.45],[145.91,43.42],[145.88,43.46]],[[151.65,7.35],[151.58,7.34],[151.61,7.38],[151.63,7.39],[151.65,7.35]],[[151.88,7.43],[151.87,7.47],[151.91,7.45],[151.88,7.43]],[[124.74,37.98],[124.75,37.95],[124.66,37.93],[124.64,37.98],[124.74,37.98]]];
+
+/* ---------- 공통 도구 ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in (attrs||{})) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(tag, attrs, parent, t){ const e=el(tag,attrs,parent); e.textContent=t; return e; }
+const tip = $('#tip');
+function showTip(ev, html){ tip.innerHTML=html; tip.style.opacity=1; tip.style.left=(ev.clientX+14)+'px'; tip.style.top=(ev.clientY+14)+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+function hover(node, fn){ node.addEventListener('mousemove', e=>showTip(e, fn())); node.addEventListener('mouseleave', hideTip); }
+
+const RED='#ff5a5f', BLUE='#4ea8ff', GOLD='#ffd27a';
+// 대표 사례 카눈을 맨 앞에, 비교 사례는 최근 태풍부터
+const MAIN_TY = '카눈';
+const ORDER = ['카눈','산산','종다리','트라세','송다'];
+const SUMMARY = ORDER.map(n=>D.summary.find(s=>s[0]===n));
+const TYS = SUMMARY.map(s=>s[0]);
+const COLORS = {'송다':'#f2b84b','트라세':'#5fd3c6','카눈':'#ffffff','종다리':'#b9a4ff','산산':'#8fd16a'};
+const SIDE_KO = {R:'오른쪽', L:'왼쪽'};
+
+const PATH = {}; TYS.forEach(t=>PATH[t]=[]);
+D.path.forEach(r=>PATH[r[0]].push({t:r[1], date:new Date(r[1].replace(' ','T')+':00'), lat:r[2], lon:r[3], p:r[4], w:r[5], dir:r[6]}));
+const LOCS = D.locs.map(r=>({name:r[0], type:r[1], lat:r[2], lon:r[3]}));
+const PREP = D.prep.map(r=>({ty:r[0], place:r[1], side:r[2]==='오른쪽'?'R':'L', km:r[3], time:r[4]}));
+
+function fmtTime(s){ const [d,h]=s.split(' '); const [y,m,dd]=d.split('-'); return `${+y}년 ${+m}월 ${+dd}일 ${+h.split(':')[0]}시`; }
+
+/* ---------- 좌우 판정에 쓰는 기하 계산 ----------
+   지구 표면의 좁은 영역을 평면으로 보고, 위도·경도 차이를 km로 바꿉니다.
+   (경도 1° ≈ 111.32 km × cos(위도), 위도 1° ≈ 110.57 km)              */
+const RAD = Math.PI/180;
+const DIR_DEG = {'북':0,'북북동':22.5,'북동':45,'동북동':67.5,'동':90,'동남동':112.5,'남동':135,'남남동':157.5,
+                 '남':180,'남남서':202.5,'남서':225,'서남서':247.5,'서':270,'서북서':292.5,'북서':315,'북북서':337.5};
+function toKm(lat0, lon0, lat, lon){ return [(lon-lon0)*111.32*Math.cos(lat0*RAD), (lat-lat0)*110.57]; }
+function headingVec(dir){ const b=DIR_DEG[dir]*RAD; return [Math.sin(b), Math.cos(b)]; } // [동쪽 성분, 북쪽 성분]
+// 외적: A(진행방향) × B(중심→장소). 음수면 오른쪽, 양수면 왼쪽
+function cross(A, B){ return A[0]*B[1] - A[1]*B[0]; }
+function sideOf(A, c, p){ return cross(A, toKm(c.lat,c.lon,p.lat,p.lon)) < 0 ? 'R' : 'L'; }
+// 중심(lat,lon)에서 방위각 bearing(도) 방향으로 km만큼 떨어진 점
+function dest(lat, lon, bearing, km){ const b=bearing*RAD; return [lat+km*Math.cos(b)/110.57, lon+km*Math.sin(b)/(111.32*Math.cos(lat*RAD))]; }
+
+/* ---------- 지도 그리기 ----------
+   위도·경도를 SVG 화면 좌표로 바꾸는 간단한 투영(등장방형 도법)을 씁니다. */
+function makeMap(svg, bb, W, step){
+  const k0 = Math.cos(((bb.lat0+bb.lat1)/2)*RAD);
+  const s = W/((bb.lon1-bb.lon0)*k0);
+  const H = Math.round((bb.lat1-bb.lat0)*s);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const proj = (lon,lat)=>[(lon-bb.lon0)*k0*s, (bb.lat1-lat)*s];
+  const inv  = (x,y)=>[bb.lon0 + x/(k0*s), bb.lat1 - y/s];
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--sea)'},svg);
+  const g = el('g',{class:'grid'},svg);
+  for(let lon=Math.ceil(bb.lon0/step)*step; lon<=bb.lon1; lon+=step){ const x=proj(lon,0)[0]; el('line',{x1:x,x2:x,y1:0,y2:H},g); txt('text',{x:x+3,y:H-6,class:'gridlab'},g,lon+'°E'); }
+  for(let lat=Math.ceil(bb.lat0/step)*step; lat<=bb.lat1; lat+=step){ const y=proj(0,lat)[1]; el('line',{x1:0,x2:W,y1:y,y2:y},g); txt('text',{x:4,y:y-3,class:'gridlab'},g,lat+'°N'); }
+  const land = el('g',{class:'land'},svg);
+  el('path',{d: LAND.map(r=>'M'+r.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')}, land);
+  // 화면 클릭 위치 → SVG 좌표
+  const svgPoint = ev => { const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x,q.y]; };
+  return {svg, bb, proj, inv, W, H, svgPoint, layer:()=>el('g',{},svg)};
+}
+const ptsStr = arr => arr.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+function marker(parent, x, y, type, fill, r){
+  r = r||5;
+  if(type==='산지') return el('polygon',{points:`${x},${y-r*1.25} ${x+r*1.1},${y+r*.8} ${x-r*1.1},${y+r*.8}`, fill, stroke:'#06142a','stroke-width':1.2}, parent);
+  return el('circle',{cx:x, cy:y, r, fill, stroke:'#06142a','stroke-width':1.2}, parent);
+}
+
+/* =========================================================
+   STEP 1. 관찰: 태풍 경로 지도 + 시간 슬라이더
+   ========================================================= */
+// 한국·일본 주변 해역이 중심이 되도록 확대한 범위
+const M1 = makeMap($('#map1'), {lon0:119, lon1:143, lat0:22.5, lat1:40.5}, 640, 5);
+const g1Semi=M1.layer(), g1Paths=M1.layer(), g1Locs=M1.layer(), g1Now=M1.layer();
+let curTy='카눈', curIdx=0, timer=null;
+
+// 요약 카드
+SUMMARY.forEach(s=>{
+  const main=s[0]===MAIN_TY;
+  const c=document.createElement('div'); c.className='tycard'+(main?' main':''); c.dataset.ty=s[0];
+  c.innerHTML=`<div class="role">${main?'★ 대표 사례':'비교 사례'}</div><div class="nm"><span class="dot" style="background:${COLORS[s[0]]}"></span>${s[0]}</div>
+    <div class="per">${s[1].replace('~',' ~ ')}</div>
+    <div class="nums"><div><small class="tiny">최저 중심기압</small><br><b>${s[3]}</b> hPa</div><div><small class="tiny">최대풍속</small><br><b>${s[4]}</b> m/s</div></div>
+    <div class="ds">${s[5]}</div>`;
+  c.onclick=()=>selectTy(s[0]);
+  $('#tycards').appendChild(c);
+});
+
+function drawPaths(){
+  g1Paths.innerHTML='';
+  TYS.forEach(t=>{
+    const sel=t===curTy, pts=PATH[t].map(p=>M1.proj(p.lon,p.lat));
+    const line=el('polyline',{points:ptsStr(pts),fill:'none',stroke:COLORS[t],'stroke-width':sel?2.6:1.3,opacity:sel?1:.38,'stroke-linejoin':'round'},g1Paths);
+    if(!sel){ line.style.cursor='pointer'; line.onclick=()=>selectTy(t); hover(line,()=>`<b>${t}</b> — 눌러서 선택`); }
+    const last=pts[pts.length-1];
+    txt('text',{x:last[0]+5,y:last[1]-4,fill:COLORS[t],'font-size':sel?13:11,'font-weight':sel?800:500,opacity:sel?1:.6},g1Paths,t);
+  });
+  // 선택한 태풍의 관측 시점(점)
+  PATH[curTy].forEach((p,i)=>{
+    const [x,y]=M1.proj(p.lon,p.lat);
+    const c=el('circle',{cx:x,cy:y,r:2.8,fill:COLORS[curTy],class:'pt'},g1Paths);
+    c.onclick=()=>setIdx(i);
+    hover(c,()=>`<b>${fmtTime(p.t)}</b><br>${p.p} hPa · ${p.w} m/s · ${p.dir}`);
+  });
+}
+
+function semiPoly(map, c, b0, b1, R){
+  const pts=[map.proj(c.lon,c.lat)];
+  for(let a=b0; a<=b1+0.01; a+=6){ const [la,lo]=dest(c.lat,c.lon,a,R); pts.push(map.proj(lo,la)); }
+  return ptsStr(pts);
+}
+
+function update(){
+  const P=PATH[curTy], p=P[curIdx], b=DIR_DEG[p.dir], R=300;
+  // 위험반원(오른쪽): 진행방향 b에서 시계방향으로 180° / 안전반원(왼쪽): 나머지 180°
+  g1Semi.innerHTML='';
+  el('polygon',{points:semiPoly(M1,p,b,b+180,R),fill:RED,'fill-opacity':.33,stroke:RED,'stroke-width':1},g1Semi);
+  el('polygon',{points:semiPoly(M1,p,b+180,b+360,R),fill:BLUE,'fill-opacity':.3,stroke:BLUE,'stroke-width':1},g1Semi);
+  // 현재 위치와 진행 방향 화살표
+  g1Now.innerHTML='';
+  const [cx,cy]=M1.proj(p.lon,p.lat); const [hl,ho]=dest(p.lat,p.lon,b,420); const [hx,hy]=M1.proj(ho,hl);
+  el('line',{x1:cx,y1:cy,x2:hx,y2:hy,stroke:GOLD,'stroke-width':3,'marker-end':'url(#arrGold)'},g1Now);
+  // 태풍 중심이 확대한 지도 범위 밖(남쪽 먼바다)에 있을 때 안내
+  const bb=M1.bb; if(p.lat<bb.lat0||p.lat>bb.lat1||p.lon<bb.lon0||p.lon>bb.lon1) txt('text',{x:M1.W/2,y:M1.H-34,'text-anchor':'middle',class:'mapnote'},g1Now,'▼ 이 시각의 태풍 중심은 지도 남쪽 밖에 있습니다');
+  const sp=el('g',{class:'spin'},g1Now);
+  el('circle',{cx,cy,r:9,fill:'#06142a',stroke:'#fff','stroke-width':2},sp);
+  el('path',{d:`M${cx-9},${cy} A9,9 0 0 1 ${cx},${cy-9} M${cx+9},${cy} A9,9 0 0 1 ${cx},${cy+9}`,stroke:GOLD,'stroke-width':3,fill:'none'},sp);
+  // 10개 장소: 지금 시각 기준 좌우
+  const A=headingVec(p.dir);
+  g1Locs.innerHTML=''; const list=$('#placeNow'); list.innerHTML='';
+  LOCS.forEach(L=>{
+    const s=sideOf(A,p,L), [x,y]=M1.proj(L.lon,L.lat);
+    const m=marker(g1Locs,x,y,L.type,s==='R'?RED:BLUE,3.6);
+    hover(m,()=>`<b>${L.name}</b> (${L.type})<br>지금 시각 기준 <b>${SIDE_KO[s]}</b>`);
+    const d=document.createElement('div');
+    d.innerHTML=`${L.type==='산지'?'▲':'●'} ${L.name} <span class="s ${s==='R'?'r':'b'}">${SIDE_KO[s]}</span>`;
+    list.appendChild(d);
+  });
+  // 수치 표시 (모든 수치에 단위 표기)
+  $('#tTime').textContent=fmtTime(p.t);
+  $('#tIdx').textContent=`(${curIdx+1} / ${P.length}번째 기록)`;
+  $('#tP').innerHTML=`${p.p}<em>hPa</em>`;
+  $('#tW').innerHTML=`${p.w}<em>m/s</em>`;
+  $('#tD').innerHTML=`<span style="display:inline-block;transform:rotate(${b}deg)">↑</span> ${p.dir}`;
+  $('#tLL').textContent=`북위 ${p.lat}° · 동경 ${p.lon}°`;
+  $('#slider').value=curIdx;
+  drawCursor();
+}
+
+function selectTy(t){
+  curTy=t; const P=PATH[t];
+  // 처음 고를 때는 국내 영향이 큰 시점 근처를 보여 줌(카눈은 상륙 직후, 그 외는 마지막 기록)
+  curIdx = t==='카눈' ? P.findIndex(p=>p.t==='2023-08-10 09:00') : P.length-1;
+  $('#slider').max=P.length-1;
+  document.querySelectorAll('.tycard').forEach(c=>c.classList.toggle('on',c.dataset.ty===t));
+  const s=D.summary.find(x=>x[0]===t);
+  $('#tyName').innerHTML=`<span style="color:${COLORS[t]}">●</span> 태풍 ${t}`;
+  $('#tyDesc').textContent=`${s[1]} · 기록 ${s[2]}개 · ${s[5]}`;
+  stopPlay(); drawPaths(); drawStrength(); update();
+}
+function setIdx(i){ curIdx=Math.max(0,Math.min(PATH[curTy].length-1,i)); update(); }
+$('#slider').addEventListener('input',e=>{ stopPlay(); setIdx(+e.target.value); });
+function stopPlay(){ if(timer){clearInterval(timer);timer=null;} $('#playBtn').innerHTML='<span>재생</span><span class="ico">▶</span>'; }
+$('#playBtn').onclick=()=>{
+  if(timer){ stopPlay(); return; }
+  if(curIdx>=PATH[curTy].length-1) curIdx=0;
+  $('#playBtn').innerHTML='<span>정지</span><span class="ico">❚❚</span>';
+  timer=setInterval(()=>{ if(curIdx>=PATH[curTy].length-1){ stopPlay(); return; } setIdx(curIdx+1); },320);
+};
+// 화살표 모양(marker) 정의
+(function(){ const defs=el('defs',{},M1.svg);
+  const m=el('marker',{id:'arrGold',viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);
+  el('path',{d:'M0,0 L10,5 L0,10 z',fill:GOLD},m); })();
+
+/* ---------- 태풍 세기 선그래프 (중심기압, 최대풍속) ---------- */
+const LC = {};
+function lineChart(svg, key, label, unit, color, yMin, yMax){
+  const W=520,H=210,m={l:46,r:14,t:26,b:30};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  const P=PATH[curTy], t0=P[0].date.getTime(), t1=P[P.length-1].date.getTime();
+  const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r), Y=v=>m.t+(yMax-v)/(yMax-yMin)*(H-m.t-m.b);
+  txt('text',{x:m.l,y:16,class:'chartlab','font-weight':700,fill:'var(--ink)'},svg,`${label} (${unit})`);
+  const ax=el('g',{class:'axis'},svg);
+  const step=(yMax-yMin)/4;
+  for(let i=0;i<=4;i++){ const v=yMin+step*i, y=Y(v); el('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'rgba(255,255,255,.07)'},ax); txt('text',{x:m.l-6,y:y+4,'text-anchor':'end'},ax,Math.round(v)); }
+  // 날짜 눈금 (자정 기준)
+  const days=[]; const d=new Date(P[0].date); d.setHours(0,0,0,0); d.setDate(d.getDate()+1);
+  for(; d.getTime()<=t1; d.setDate(d.getDate()+1)) days.push(new Date(d));
+  const every=Math.ceil(days.length/7);
+  days.forEach((dd,i)=>{ const x=X(dd.getTime()); el('line',{x1:x,x2:x,y1:H-m.b,y2:H-m.b+4},ax); if(i%every===0) txt('text',{x,y:H-m.b+16,'text-anchor':'middle'},ax,`${dd.getMonth()+1}/${dd.getDate()}`); });
+  el('polyline',{points:ptsStr(P.map(p=>[X(p.date.getTime()),Y(p[key])])),fill:'none',stroke:color,'stroke-width':2.2},svg);
+  P.forEach(p=>el('circle',{cx:X(p.date.getTime()),cy:Y(p[key]),r:2.2,fill:color},svg));
+  const cur=el('line',{y1:m.t,y2:H-m.b,stroke:GOLD,'stroke-width':2},svg);
+  const dot=el('circle',{r:5,fill:GOLD,stroke:'#06142a','stroke-width':2},svg);
+  const lab=txt('text',{class:'chartlab','font-weight':700,fill:GOLD},svg,'');
+  // 그래프를 클릭하면 가장 가까운 시각으로 이동
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent',style:'cursor:pointer'},svg);
+  hit.onclick=ev=>{ const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    let best=0,bd=1e18; P.forEach((p,i)=>{const dd=Math.abs(X(p.date.getTime())-q.x); if(dd<bd){bd=dd;best=i;}}); stopPlay(); setIdx(best); };
+  LC[key]={cur,dot,lab,X,Y,unit,W};
+}
+function drawStrength(){
+  lineChart($('#lineP'),'p','중심기압','hPa','#9ecbff',920,1010);
+  lineChart($('#lineW'),'w','최대풍속','m/s','#ffb38a',10,55);
+}
+function drawCursor(){
+  const p=PATH[curTy][curIdx];
+  for(const k of ['p','w']){ const c=LC[k]; if(!c) continue; const x=c.X(p.date.getTime()), y=c.Y(p[k]);
+    c.cur.setAttribute('x1',x); c.cur.setAttribute('x2',x); c.dot.setAttribute('cx',x); c.dot.setAttribute('cy',y);
+    c.lab.textContent=`${p[k]} ${c.unit}`; c.lab.setAttribute('x', x>c.W-90 ? x-8 : x+8); c.lab.setAttribute('text-anchor', x>c.W-90?'end':'start'); c.lab.setAttribute('y', y-9); }
+}
+
+/* =========================================================
+   STEP 2. 연결: 개념 그림
+   ========================================================= */
+function arrowDefs(svg){
+  const defs=el('defs',{},svg);
+  [['aW','#e9eff8'],['aR',RED],['aB',BLUE],['aG',GOLD]].forEach(([id,c])=>{
+    const m=el('marker',{id:id+svg.id,viewBox:'0 0 10 10',refX:7,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);
+    el('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m); });
+  return id=>`url(#${id}${svg.id})`;
+}
+// ① 위험반원 그림
+(function(){
+  const s=$('#cSemi'), A=arrowDefs(s), cx=260, cy=160, R=72;
+  el('path',{d:`M${cx},${cy-R} A${R},${R} 0 0 1 ${cx},${cy+R} Z`,fill:RED,'fill-opacity':.22},s);
+  el('path',{d:`M${cx},${cy-R} A${R},${R} 0 0 0 ${cx},${cy+R} Z`,fill:BLUE,'fill-opacity':.22},s);
+  // 시계 반대 방향으로 도는 바람
+  for(let i=0;i<8;i++){ const a0=i*45*RAD, a1=(i*45+28)*RAD, r=50;
+    el('path',{d:`M${cx+r*Math.cos(a0)},${cy-r*Math.sin(a0)} A${r},${r} 0 0 0 ${cx+r*Math.cos(a1)},${cy-r*Math.sin(a1)}`,stroke:'#e9eff8','stroke-width':2.2,fill:'none','marker-end':A('aW')},s); }
+  el('circle',{cx,cy,r:9,fill:'#06142a',stroke:'#fff','stroke-width':2},s);
+  el('line',{x1:cx,y1:cy-14,x2:cx,y2:50,stroke:GOLD,'stroke-width':4,'marker-end':A('aG')},s);
+  txt('text',{x:cx+10,y:52,fill:GOLD,'font-size':13,'font-weight':700},s,'태풍 진행 방향');
+  // 오른쪽: 회전 바람(↑) + 이동(↑) = 강함
+  el('line',{x1:cx+R+20,y1:cy+28,x2:cx+R+20,y2:cy-40,stroke:RED,'stroke-width':5,'marker-end':A('aR')},s);
+  txt('text',{x:cx+R+42,y:cy-14,fill:'#ffb3b5','font-size':14,'font-weight':800},s,'오른쪽');
+  txt('text',{x:cx+R+42,y:cy+10,fill:'#ffb3b5','font-size':12},s,'도는 바람 ↑ + 이동 ↑');
+  txt('text',{x:cx+R+42,y:cy+28,fill:'#ffb3b5','font-size':12,'font-weight':700},s,'→ 더해져 강함');
+  // 왼쪽: 회전 바람(↓) − 이동(↑) = 약함
+  el('line',{x1:cx-R-20,y1:cy-12,x2:cx-R-20,y2:cy+12,stroke:BLUE,'stroke-width':4,'marker-end':A('aB')},s);
+  txt('text',{x:cx-R-34,y:cy-10,fill:'#b5dbff','font-size':14,'font-weight':800,'text-anchor':'end'},s,'왼쪽');
+  txt('text',{x:cx-R-34,y:cy+10,fill:'#b5dbff','font-size':12,'text-anchor':'end'},s,'도는 바람 ↓ + 이동 ↑');
+  txt('text',{x:cx-R-34,y:cy+28,fill:'#b5dbff','font-size':12,'font-weight':700,'text-anchor':'end'},s,'→ 상쇄되어 약함');
+  txt('text',{x:cx,y:280,fill:'var(--dim)','font-size':11.5,'text-anchor':'middle'},s,'북반구 태풍: 바람이 시계 반대 방향으로 돎');
+})();
+
+/* ② 풍향 변화 애니메이션
+   태풍 중심이 남→북으로 움직일 때, 오른쪽·왼쪽 관측자가 느끼는 바람을 계산합니다.
+   바람 = (중심 둘레를 시계 반대 방향으로 도는 바람) + (태풍이 움직이는 속도)
+   '바람이 불어오는 방향'의 변화를 기록하면 오른쪽은 시계 방향(순전), 왼쪽은 반시계 방향(반전)으로 돕니다. */
+(function(){
+  const s=$('#cWind'), A=arrowDefs(s), W=520, H=300, cx=260, obsDx=130, obsY=150;
+  const N16=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
+  el('line',{x1:cx,y1:H-10,x2:cx,y2:10,stroke:'rgba(255,255,255,.18)','stroke-dasharray':'4 5'},s);
+  txt('text',{x:cx+6,y:22,fill:GOLD,'font-size':12},s,'태풍 경로 (북쪽으로 이동)');
+  const ring=el('g',{},s);
+  const obs=[{x:cx+obsDx,side:'R',col:RED,name:'오른쪽 관측자'},{x:cx-obsDx,side:'L',col:BLUE,name:'왼쪽 관측자'}];
+  obs.forEach(o=>{
+    el('circle',{cx:o.x,cy:obsY,r:46,fill:'none',stroke:'rgba(255,255,255,.1)'},s);
+    o.arrow=el('line',{x1:o.x,y1:obsY,x2:o.x,y2:obsY,stroke:o.col,'stroke-width':5,'marker-end':A(o.side==='R'?'aR':'aB')},s);
+    el('circle',{cx:o.x,cy:obsY,r:5,fill:o.col},s);
+    txt('text',{x:o.x,y:obsY+66,fill:o.col,'font-size':13,'font-weight':800,'text-anchor':'middle'},s,o.name);
+    o.label=txt('text',{x:o.x,y:obsY+84,fill:'#e9eff8','font-size':12,'text-anchor':'middle'},s,'');
+    o.hist=txt('text',{x:o.x,y:obsY+100,fill:'var(--muted)','font-size':11.5,'text-anchor':'middle'},s,'');
+  });
+  const ctr=el('g',{},s);
+  el('circle',{cx:0,cy:0,r:10,fill:'#06142a',stroke:'#fff','stroke-width':2},ctr);
+  let yc=H+130, run=false, raf=null, spin=0;
+  const Rm=55, Vmax=1, Vt=0.12;  // 설명용 값(단위 없음)
+  function wind(ox){ // 관측자 기준 바람 벡터(수학 좌표: x 동쪽, y 북쪽)
+    const rx=ox-cx, ry=-(obsY-yc); // 화면 y는 아래로 증가하므로 뒤집음
+    const r=Math.hypot(rx,ry)||1, v = r<Rm ? Vmax*r/Rm : Vmax*Math.pow(Rm/r,0.5);
+    return [-ry/r*v, rx/r*v + Vt]; // 반시계 접선 방향 + 이동속도(북쪽)
+  }
+  function fromDir(w){ // 바람이 '불어오는' 방향(16방위)
+    const toward=Math.atan2(w[0],w[1])/RAD; const from=(toward+180+360)%360; return N16[Math.round(from/22.5)%16]; }
+  function reset(){ yc=H+130; obs.forEach(o=>{o.seen=[];}); draw(); }
+  function draw(){
+    ctr.setAttribute('transform',`translate(${cx},${yc})`);
+    ring.innerHTML=''; spin+=0.06;
+    for(let i=0;i<6;i++){ const a0=i*60*RAD+spin, a1=a0+35*RAD, r=40;
+      el('path',{d:`M${cx+r*Math.cos(a0)},${yc-r*Math.sin(a0)} A${r},${r} 0 0 0 ${cx+r*Math.cos(a1)},${yc-r*Math.sin(a1)}`,stroke:'rgba(255,255,255,.5)','stroke-width':2,fill:'none'},ring); }
+    obs.forEach(o=>{
+      const w=wind(o.x), L=95*Math.hypot(w[0],w[1]);
+      const ang=Math.atan2(w[1],w[0]);
+      o.arrow.setAttribute('x2',o.x+L*Math.cos(ang)*0.5); o.arrow.setAttribute('y2',obsY-L*Math.sin(ang)*0.5);
+      o.arrow.setAttribute('x1',o.x-L*Math.cos(ang)*0.5); o.arrow.setAttribute('y1',obsY+L*Math.sin(ang)*0.5);
+      const f=fromDir(w); o.label.textContent=`지금 ${f}풍 (${f}쪽에서 불어옴)`;
+      if(o.seen && o.seen[o.seen.length-1]!==f) o.seen.push(f);
+      o.hist.textContent = o.seen && o.seen.length ? o.seen.filter((_,i,a)=>['북','동','남','서'].includes(_)||i===0||i===a.length-1).join(' → ') : '';
+    });
+  }
+  function loop(){ if(!run) return; yc-=1.6; if(yc<-130){ run=false; $('#windPlay').textContent='▶ 다시 재생'; return; } draw(); raf=requestAnimationFrame(loop); }
+  $('#windPlay').onclick=()=>{ if(run){ run=false; $('#windPlay').textContent='▶ 재생'; return; } if(yc<-120) reset(); run=true; $('#windPlay').textContent='❚❚ 정지'; loop(); };
+  $('#windReset').onclick=()=>{ run=false; $('#windPlay').textContent='▶ 재생'; reset(); };
+  reset();
+})();
+
+// ③ 전향 그림
+(function(){
+  const s=$('#cTurn'), A=arrowDefs(s);
+  for(let i=0;i<3;i++){ const y=40+i*22; el('line',{x1:40,y1:y,x2:480,y2:y,stroke:'rgba(255,210,122,.35)','stroke-width':2,'stroke-dasharray':'10 8','marker-end':A('aG')},s); }
+  txt('text',{x:40,y:24,fill:GOLD,'font-size':12.5,'font-weight':700},s,'편서풍 (서쪽 → 동쪽으로 부는 큰 바람, 중위도)');
+  el('path',{d:'M420,280 C360,250 300,210 260,160 C235,128 240,105 290,92 C330,82 380,78 440,70',stroke:'#fff','stroke-width':3,fill:'none','marker-end':A('aW')},s);
+  txt('text',{x:385,y:290,fill:'#e9eff8','font-size':12.5,'text-anchor':'end'},s,'처음: 북서쪽으로 이동');
+  el('circle',{cx:262,cy:150,r:7,fill:GOLD},s);
+  txt('text',{x:250,y:180,fill:GOLD,'font-size':13,'font-weight':800,'text-anchor':'end'},s,'전향점');
+  txt('text',{x:250,y:197,fill:'var(--muted)','font-size':11.5,'text-anchor':'end'},s,'방향이 꺾이는 곳');
+  txt('text',{x:330,y:118,fill:'#e9eff8','font-size':12.5},s,'전향 후: 북동쪽으로 이동');
+  txt('text',{x:20,y:240,fill:'var(--dim)','font-size':11.5},s,'아래: 남쪽 바다(아열대)');txt('text',{x:20,y:256,fill:'var(--dim)','font-size':11.5},s,'위: 북쪽(중위도)');
+})();
+
+// ④ 지형성 강수 그림
+(function(){
+  const s=$('#cOro'), A=arrowDefs(s);
+  el('path',{d:'M0,270 L150,270 L270,110 L330,140 L420,270 L520,270 L520,300 L0,300 Z',fill:'#3a5172'},s);
+  el('rect',{x:0,y:270,width:120,height:30,fill:'#1d4e86'},s);
+  txt('text',{x:10,y:292,fill:'#b5dbff','font-size':12},s,'바다');
+  [[30,250,150,250],[150,250,230,150],[230,150,275,85]].forEach(([a,b,c,d])=>el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#9ecbff','stroke-width':4,'marker-end':A('aB')},s));
+  txt('text',{x:40,y:236,fill:'#b5dbff','font-size':12.5},s,'습한 바람');
+  txt('text',{x:30,y:200,fill:'#b5dbff','font-size':12.5},s,'산을 타고 상승 → 공기가 식음');
+  [[200,80,40],[240,62,48],[285,72,38]].forEach(([x,y,r])=>el('circle',{cx:x,cy:y,r,fill:'#cfd9e6','fill-opacity':.85},s));
+  for(let i=0;i<16;i++){ const x=170+i*9, y=125+(i%3)*14; el('line',{x1:x,y1:y,x2:x-5,y2:y+18,stroke:'#9ecbff','stroke-width':2},s); }
+  txt('text',{x:315,y:40,fill:'#e9eff8','font-size':13,'font-weight':700},s,'구름 → 많은 비');
+  txt('text',{x:345,y:215,fill:'var(--muted)','font-size':12},s,'산 반대편은');txt('text',{x:345,y:231,fill:'var(--muted)','font-size':12},s,'상대적으로 비가 적음');
+})();
+
+/* ---------- ⑤ 버블 차트 + 회귀선 ----------
+   최소제곱법: 기울기 = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², 절편 = ȳ − 기울기·x̄ */
+(function(){
+  const xs=D.path.map(r=>r[4]), ys=D.path.map(r=>r[5]), n=xs.length;
+  const mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n;
+  let sxy=0,sxx=0,syy=0; for(let i=0;i<n;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)**2; syy+=(ys[i]-my)**2; }
+  const slope=sxy/sxx, icpt=my-slope*mx, r=sxy/Math.sqrt(sxx*syy);
+  $('#statR').textContent='r ≈ '+r.toFixed(2).replace('-','−'); $('#statR2').textContent='R² ≈ '+(r*r).toFixed(2); $('#statN').textContent=n+'개';
+  $('#statEq').textContent=`${slope.toFixed(2)} × 중심기압(hPa) + ${icpt.toFixed(1)}`;
+  $('#statSlope').textContent=`${Math.abs(slope).toFixed(1)} m/s`;
+  // 같은 (기압, 풍속) 값끼리 묶어 개수 세기
+  const bins={}; D.path.forEach(r=>{ const k=r[4]+'|'+r[5]; (bins[k]=bins[k]||{p:r[4],w:r[5],n:0,ty:new Set()}); bins[k].n++; bins[k].ty.add(r[0]); });
+  const svg=$('#bubble'), W=520, H=360, m={l:50,r:16,t:20,b:44};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const x0=925,x1=1005,y0=10,y1=55;
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r), Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);
+  const ax=el('g',{class:'axis'},svg);
+  for(let v=930;v<=1000;v+=10){ el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:'rgba(255,255,255,.06)'},ax); txt('text',{x:X(v),y:H-m.b+16,'text-anchor':'middle'},ax,v); }
+  for(let v=10;v<=55;v+=10){ el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'rgba(255,255,255,.06)'},ax); txt('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end'},ax,v); }
+  txt('text',{x:(m.l+W-m.r)/2,y:H-8,class:'chartlab','text-anchor':'middle'},svg,'중심기압 (hPa) → 기압이 높을수록 약한 태풍');
+  txt('text',{x:14,y:(m.t+H-m.b)/2,class:'chartlab','text-anchor':'middle',transform:`rotate(-90 14 ${(m.t+H-m.b)/2})`},svg,'최대풍속 (m/s)');
+  Object.values(bins).forEach(b=>{
+    const c=el('circle',{cx:X(b.p),cy:Y(b.w),r:3+Math.sqrt(b.n)*3.2,fill:'#9ecbff','fill-opacity':.4,stroke:'#9ecbff','stroke-width':1},svg);
+    hover(c,()=>`중심기압 <b>${b.p} hPa</b>, 최대풍속 <b>${b.w} m/s</b><br>이 값을 가진 시점: <b>${b.n}개</b><br><span class="tiny">${[...b.ty].join(', ')}</span>`);
+  });
+  el('line',{x1:X(x0),y1:Y(slope*x0+icpt),x2:X(x1),y2:Y(slope*x1+icpt),stroke:GOLD,'stroke-width':2.5},svg);
+  txt('text',{x:X(940)+8,y:Y(slope*940+icpt)-10,fill:GOLD,'font-size':12.5,'font-weight':700},svg,'회귀선');
+})();
+
+/* =========================================================
+   STEP 3. 임팩트: 좌우 비교 막대그래프
+   ========================================================= */
+const LR = D.lr.map(r=>({ty:r[0],d:r[1],rP:r[2],lP:r[3],rW:r[4],lW:r[5],rN:r[6],lN:r[7],unk:r[8],note:r[9]}));
+(function(){
+  const k=LR.find(x=>x.ty==='카눈'&&x.d==='8/10'), k2=LR.find(x=>x.ty==='카눈'&&x.d==='8/11');
+  $('#bigR').innerHTML=`${k.rP.toFixed(1)}<em>mm</em>`; $('#bigL').innerHTML=`${k2.lP.toFixed(1)}<em>mm</em>`;
+  $('#bigRatio').textContent=`${Math.round(k.rP/k2.lP)}배`;
+})();
+let barMetric='rain';
+function drawBar(){
+  const svg=$('#bar'), W=1100, rowH=50, m={l:150,r:90,t:30,b:30}, H=m.t+m.b+rowH*LR.length;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  const rain=barMetric==='rain', max=rain?350:35, unit=rain?'mm':'m/s', tick=rain?50:5;
+  const X=v=>m.l+v/max*(W-m.l-m.r);
+  const ax=el('g',{class:'axis'},svg);
+  for(let v=0;v<=max;v+=tick){ el('line',{x1:X(v),x2:X(v),y1:m.t-6,y2:H-m.b,stroke:'rgba(255,255,255,.07)'},ax); txt('text',{x:X(v),y:m.t-12,'text-anchor':'middle'},ax,v+' '+unit); }
+  let prev=null;
+  LR.forEach((r,i)=>{
+    const y=m.t+i*rowH, focus=r.ty==='카눈'&&(r.d==='8/10'||r.d==='8/11');
+    if(focus) el('rect',{x:0,y:y+1,width:W,height:rowH-2,fill:'rgba(255,210,122,.08)',rx:6},svg);
+    if(prev!==r.ty){ if(i>0) el('line',{x1:0,x2:W,y1:y,y2:y,stroke:'rgba(255,255,255,.15)'},svg);
+      txt('text',{x:8,y:y+21,fill:COLORS[r.ty],'font-size':14.5,'font-weight':800},svg,r.ty); }
+    prev=r.ty;
+    txt('text',{x:m.l-12,y:y+21,fill:'var(--ink)','font-size':13.5,'text-anchor':'end'},svg,r.d);
+    if(focus) txt('text',{x:m.l-12,y:y+38,fill:GOLD,'font-size':11,'text-anchor':'end'},svg,'대표 사례');
+    const nIdx=rain?0:1;
+    [['R',rain?r.rP:r.rW,r.rN,RED,y+8],['L',rain?r.lP:r.lW,r.lN,BLUE,y+27]].forEach(([s,v,cnt,col,yy])=>{
+      const n=String(cnt).split('/')[nIdx];
+      const g=el('g',{},svg);
+      if(v==null){
+        el('rect',{x:m.l,y:yy,width:120,height:15,fill:'none',stroke:col,'stroke-opacity':.4,'stroke-dasharray':'3 3',rx:3},g);
+        txt('text',{x:m.l+8,y:yy+12,fill:col,'fill-opacity':.7,'font-size':11.5},g,`${SIDE_KO[s]}: 지점 없음`);
+      } else {
+        el('rect',{x:m.l,y:yy,width:Math.max(2,X(v)-m.l),height:15,fill:col,rx:3},g);
+        txt('text',{x:X(v)+7,y:yy+12,fill:'var(--ink)','font-size':12.5,'font-weight':700},g,`${v.toFixed(1)} ${unit}`);
+        txt('text',{x:X(v)+70,y:yy+12,fill:'var(--dim)','font-size':11},g,`(${n}곳)`);
+      }
+      hover(g,()=>`<b>${r.ty} ${r.d} · 경로 ${SIDE_KO[s]}</b><br>${rain?'평균 일강수량':'평균 일최대순간풍속'}: <b>${v==null?'해당 지점 없음':v.toFixed(1)+' '+unit}</b><br>포함 지점 수: ${n}곳 (상위 10개 지점 기준)`
+        + (r.unk?`<br>좌표 미확인으로 제외: ${r.unk}`:'') + (r.note?`<br><span style="color:#ffe2a6">참고: ${r.note}</span>`:''));
+    });
+  });
+}
+document.querySelectorAll('#barToggle .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#barToggle .chip').forEach(x=>x.classList.toggle('on',x===b)); barMetric=b.dataset.m; drawBar(); });
+drawBar();
+
+/* ---------- 거리별 분포 산점도 ---------- */
+(function(){
+  const svg=$('#scatter'), W=1100, rowH=46, m={l:90,r:30,t:34,b:40}, H=m.t+m.b+rowH*TYS.length;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const X=v=>m.l+v/900*(W-m.l-m.r);
+  const ax=el('g',{class:'axis'},svg);
+  for(let v=0;v<=900;v+=100){ el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:'rgba(255,255,255,.07)'},ax); txt('text',{x:X(v),y:H-m.b+16,'text-anchor':'middle'},ax,v+' km'); }
+  txt('text',{x:(m.l+W-m.r)/2,y:H-4,class:'chartlab','text-anchor':'middle'},svg,'태풍 경로까지의 가장 가까운 거리 (km)');
+  TYS.forEach((t,i)=>{
+    const yc=m.t+i*rowH+rowH/2;
+    txt('text',{x:m.l-14,y:yc+5,fill:COLORS[t],'font-size':14,'font-weight':800,'text-anchor':'end'},svg,t);
+    el('line',{x1:m.l,x2:W-m.r,y1:yc,y2:yc,stroke:'rgba(255,255,255,.1)'},svg);
+    PREP.filter(p=>p.ty===t).forEach((p,j)=>{
+      const L=LOCS.find(l=>l.name===p.place), y=yc+((j%5)-2)*6;
+      const mk=marker(svg,X(p.km),y,L.type,p.side==='R'?RED:BLUE,5.5);
+      mk.setAttribute('fill-opacity',.85);
+      hover(mk,()=>`<b>${p.place}</b> (${L.type}) · 태풍 ${t}<br>경로 <b>${SIDE_KO[p.side]}</b>, 가장 가까운 거리 <b>${p.km} km</b><br>그때 시각: ${p.time}`);
+    });
+  });
+  const lg=el('g',{transform:`translate(${W-330},8)`},svg);
+  [[RED,'도시','오른쪽'],[BLUE,'도시','왼쪽']].forEach(([c,ty,lab],i)=>{ marker(lg,i*90+6,6,ty,c,5); txt('text',{x:i*90+16,y:10,fill:'var(--muted)','font-size':12},lg,lab); });
+  marker(lg,186,6,'도시','#9fb3cc',5); txt('text',{x:196,y:10,fill:'var(--muted)','font-size':12},lg,'도시');
+  marker(lg,246,6,'산지','#9fb3cc',5); txt('text',{x:256,y:10,fill:'var(--muted)','font-size':12},lg,'산지');
+})();
+
+/* ---------- 외적 설명 그림 ---------- */
+(function(){
+  const s=$('#cCross'), A=arrowDefs(s), cx=170, cy=150;
+  el('path',{d:`M${cx},${cy} L${cx},20 A130,130 0 0 1 ${cx},280 Z`,fill:RED,'fill-opacity':.15},s);
+  el('path',{d:`M${cx},${cy} L${cx},20 A130,130 0 0 0 ${cx},280 Z`,fill:BLUE,'fill-opacity':.15},s);
+  el('line',{x1:cx,y1:cy,x2:cx,y2:40,stroke:GOLD,'stroke-width':4,'marker-end':A('aG')},s);
+  txt('text',{x:cx-8,y:50,fill:GOLD,'font-size':13,'font-weight':800,'text-anchor':'end'},s,'A 진행 방향');
+  el('line',{x1:cx,y1:cy,x2:cx+120,y2:cy-30,stroke:RED,'stroke-width':3,'marker-end':A('aR')},s);
+  el('circle',{cx:cx+126,cy:cy-32,r:6,fill:RED},s);
+  txt('text',{x:cx+134,y:cy-36,fill:'#ffb3b5','font-size':13,'font-weight':700},s,'장소 (B)');
+  txt('text',{x:cx+60,y:cy+40,fill:'#ffb3b5','font-size':13},s,'A×B < 0 → 오른쪽');
+  txt('text',{x:cx-150,y:cy+40,fill:'#b5dbff','font-size':13},s,'A×B > 0 → 왼쪽');
+  el('circle',{cx,cy,r:7,fill:'#06142a',stroke:'#fff','stroke-width':2},s);
+  txt('text',{x:cx+10,y:cy+18,fill:'var(--muted)','font-size':11.5},s,'태풍 중심');
+})();
+
+/* =========================================================
+   STEP 4-①. 우리 동네 진단
+   ========================================================= */
+const M2 = makeMap($('#map2'), {lon0:118, lon1:137, lat0:24, lat1:40}, 520, 5);
+const g2Paths=M2.layer(), g2Loc=M2.layer();
+let curPlace='서울';
+LOCS.forEach(L=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=(L.type==='산지'?'▲ ':'')+L.name; b.dataset.p=L.name; b.onclick=()=>selectPlace(L.name); $('#placeBtns').appendChild(b); });
+(function(){ // 전체 결과 표 (10개 장소 × 5개 태풍: 좌우 판정 + 거리)
+  const t=$('#matrix');
+  t.innerHTML='<thead><tr><th>장소</th>'+TYS.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+
+    LOCS.map(L=>`<tr data-p="${L.name}"><td>${L.type==='산지'?'▲':'●'} ${L.name} <span class="tiny">${L.type}</span></td>`+
+      TYS.map(ty=>{ const p=PREP.find(q=>q.ty===ty&&q.place===L.name); return `<td><span class="tag ${p.side}">${SIDE_KO[p.side]}</span> ${p.km} km</td>`; }).join('')+'</tr>').join('')+'</tbody>';
+  t.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>selectPlace(tr.dataset.p));
+})();
+function selectPlace(name){
+  curPlace=name; const L=LOCS.find(l=>l.name===name), rs=TYS.map(t=>PREP.find(p=>p.ty===t&&p.place===name));
+  document.querySelectorAll('#placeBtns .chip').forEach(b=>b.classList.toggle('on',b.dataset.p===name));
+  document.querySelectorAll('#matrix tbody tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.p===name));
+  const nR=rs.filter(r=>r.side==='R').length, near=rs.reduce((a,b)=>a.km<b.km?a:b);
+  $('#diagSummary').innerHTML=`<b>${name}</b>은(는) 태풍 5개 중 <span class="r"><b>${nR}번 오른쪽</b></span>, <span class="b"><b>${5-nR}번 왼쪽</b></span>이었습니다.<br><span class="small muted">가장 가까이 지나간 태풍: <b>${near.ty}</b> (${near.km} km, 경로 ${SIDE_KO[near.side]})</span>`;
+  $('#diagCards').innerHTML=rs.map(r=>`<div class="dc ${r.side}" data-ty="${r.ty}"><div class="n" style="color:${COLORS[r.ty]}">${r.ty}</div><div class="s">${SIDE_KO[r.side]}</div><div class="k">경로까지 ${r.km} km</div><div class="t">${r.time}</div></div>`).join('');
+  // 지도: 이 장소가 오른쪽이었던 태풍은 붉은 경로, 왼쪽이었던 태풍은 푸른 경로
+  g2Paths.innerHTML=''; g2Loc.innerHTML='';
+  rs.forEach(r=>{ const pts=PATH[r.ty].map(p=>M2.proj(p.lon,p.lat)); const col=r.side==='R'?RED:BLUE;
+    el('polyline',{points:ptsStr(pts),fill:'none',stroke:col,'stroke-width':2.4,opacity:.9},g2Paths);
+    const last=pts[pts.length-1]; txt('text',{x:last[0]+5,y:last[1]+4,fill:col,'font-size':12.5,'font-weight':800},g2Paths,r.ty); });
+  LOCS.forEach(o=>{ const [x,y]=M2.proj(o.lon,o.lat); if(o.name!==name) marker(g2Loc,x,y,o.type,'rgba(233,239,248,.35)',3); });
+  const [x,y]=M2.proj(L.lon,L.lat);
+  el('circle',{cx:x,cy:y,r:11,fill:'none',stroke:GOLD,'stroke-width':2},g2Loc);
+  marker(g2Loc,x,y,L.type,GOLD,5.5);
+  txt('text',{x:x+14,y:y+4,fill:GOLD,'font-size':14,'font-weight':800},g2Loc,name);
+}
+
+/* ---------- STEP 4-②. 대비 행동 안내 ---------- */
+const GUIDE = {
+  'R-coast':{t:'오른쪽(위험반원) + 해안', risk:'바람이 가장 강하고, 높은 파도와 해일(바닷물이 크게 밀려드는 현상) 위험이 큽니다.',
+    a:['해안가·방파제·갯바위에 가지 않습니다.','창문과 간판, 지붕 등 날아갈 수 있는 물건을 단단히 고정합니다.','배는 미리 항구에 묶고, 양식장 시설을 점검합니다.','바닷가 저지대에 살면 대피 장소와 이동 경로를 미리 확인합니다.']},
+  'R-mount':{t:'오른쪽(위험반원) + 산지', risk:'강한 바람에 산을 타고 오르며 생기는 많은 비가 더해질 수 있습니다.',
+    a:['등산, 계곡 야영·물놀이를 취소합니다.','산사태·토사 유출 위험지역 주민은 미리 안전한 곳으로 대피합니다.','불어난 계곡물이나 하천을 건너지 않습니다.','강풍에 쓰러질 수 있는 나무·전신주 근처를 피합니다.']},
+  'L-coast':{t:'왼쪽(안전반원) + 해안', risk:'오른쪽보다 바람은 상대적으로 약할 수 있지만, 높은 파도와 비 피해는 여전히 생길 수 있습니다.',
+    a:['“안전반원이니 괜찮다”고 방심하지 않습니다.','해안가 산책·낚시를 하지 않습니다.','하수구와 배수구를 미리 청소해 침수를 막습니다.','태풍의 진행 방향이 바뀌면 좌우도 바뀌므로 최신 예보를 계속 확인합니다.']},
+  'L-mount':{t:'왼쪽(안전반원) + 산지', risk:'바람은 상대적으로 약해도, 산 때문에 생기는 지형성 강수로 비가 많이 올 수 있습니다(예: 카눈 때 제주 한라산).',
+    a:['산지의 많은 비에 대비해 등산·계곡 방문을 미룹니다.','산사태 징후(땅 갈라짐, 흙탕물, 나무 기울어짐)가 보이면 즉시 대피합니다.','하천·계곡 주변 주차와 야영을 피합니다.','기상청 호우 특보도 함께 확인합니다.']}
+};
+let gSide='R', gGeo='coast';
+function drawGuide(){
+  const g=GUIDE[gSide+'-'+gGeo], box=$('#actionBox');
+  box.className='actionbox '+gSide;
+  box.innerHTML=`<h3>${g.t}</h3><p class="small" style="margin:0"><b>주의할 점:</b> ${g.risk}</p><ol>${g.a.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <p class="tiny" style="margin:12px 0 0">일반적인 태풍 대비 수칙을 정리한 것으로, 이 페이지의 데이터 분석 결과는 아닙니다. 실제 대비는 반드시 기상청 태풍 정보·특보와 지자체 안내를 따르세요.</p>`;
+}
+[['#gSide',v=>gSide=v],['#gGeo',v=>gGeo=v]].forEach(([sel,set])=>document.querySelectorAll(sel+' .chip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(sel+' .chip').forEach(x=>x.classList.toggle('on',x===b)); set(b.dataset.v); drawGuide(); }));
+drawGuide();
+
+/* =========================================================
+   STEP 4-③. 예측 체험: 가상 경로 그리기
+   - 클릭한 점들을 순서대로 이은 선을 가상 경로로 봅니다.
+   - 각 구간(선분)의 오른쪽·왼쪽으로 150 km 폭의 띠를 칠합니다.
+   - 각 장소에서 가장 가까운 구간을 찾고, 그 구간 방향과의 외적 부호로 좌우를 판정합니다.
+   ========================================================= */
+const M3 = makeMap($('#map3'), {lon0:119.5, lon1:134, lat0:30.5, lat1:40.5}, 640, 2);
+const g3Band=M3.layer(), g3Line=M3.layer(), g3Loc=M3.layer();
+const vpts=[]; const BAND=150;
+(function(){ const defs=el('defs',{},M3.svg); const m=el('marker',{id:'arrV',viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs); el('path',{d:'M0,0 L10,5 L0,10 z',fill:GOLD},m); })();
+const LABEL_OFF={'서울':[8,12],'백운대':[8,-6],'인천':[-8,4,'end'],'대전':[8,4],'대구':[8,4],'부산':[8,4],'백록담':[8,4],'천왕봉':[8,10],'대청봉':[8,4],'태백산정상':[8,4]};
+M3.svg.addEventListener('click',ev=>{ const [x,y]=M3.svgPoint(ev); const [lon,lat]=M3.inv(x,y); vpts.push({lat,lon}); drawVirtual(); });
+$('#vUndo').onclick=()=>{ vpts.pop(); drawVirtual(); };
+$('#vClear').onclick=()=>{ vpts.length=0; drawVirtual(); };
+function drawVirtual(){
+  g3Band.innerHTML=''; g3Line.innerHTML=''; g3Loc.innerHTML='';
+  const bandR=el('g',{opacity:.35},g3Band), bandL=el('g',{opacity:.32},g3Band);
+  for(let i=0;i<vpts.length-1;i++){
+    const a=vpts[i], b=vpts[i+1], d=toKm(a.lat,a.lon,b.lat,b.lon), len=Math.hypot(d[0],d[1]); if(len<1) continue;
+    const brg=Math.atan2(d[0],d[1])/RAD; // 진행 방위각
+    [[brg+90,bandR,RED],[brg-90,bandL,BLUE]].forEach(([nb,g,col])=>{
+      const a2=dest(a.lat,a.lon,nb,BAND), b2=dest(b.lat,b.lon,nb,BAND);
+      el('polygon',{points:ptsStr([M3.proj(a.lon,a.lat),M3.proj(b.lon,b.lat),M3.proj(b2[1],b2[0]),M3.proj(a2[1],a2[0])]),fill:col},g);
+    });
+  }
+  if(vpts.length>1) el('polyline',{points:ptsStr(vpts.map(p=>M3.proj(p.lon,p.lat))),fill:'none',stroke:GOLD,'stroke-width':3,'marker-end':'url(#arrV)','marker-mid':'url(#arrV)'},g3Line);
+  vpts.forEach((p,i)=>{ const [x,y]=M3.proj(p.lon,p.lat); el('circle',{cx:x,cy:y,r:5,fill:i===0?'#fff':GOLD,stroke:'#06142a','stroke-width':1.5},g3Line); });
+  if(vpts.length) { const [x,y]=M3.proj(vpts[0].lon,vpts[0].lat); txt('text',{x:x+8,y:y+14,fill:'#fff','font-size':12,'font-weight':700},g3Line,'출발'); }
+  // 장소별 판정
+  const res=LOCS.map(L=>{
+    if(vpts.length<2) return {L,side:null};
+    let best=null;
+    for(let i=0;i<vpts.length-1;i++){
+      const A=toKm(L.lat,L.lon,vpts[i].lat,vpts[i].lon), B=toKm(L.lat,L.lon,vpts[i+1].lat,vpts[i+1].lon); // 장소를 원점으로 둔 km 좌표
+      const seg=[B[0]-A[0],B[1]-A[1]], len2=seg[0]**2+seg[1]**2; if(len2<1) continue;
+      let t=-(A[0]*seg[0]+A[1]*seg[1])/len2; t=Math.max(0,Math.min(1,t));
+      const q=[A[0]+t*seg[0],A[1]+t*seg[1]], dist=Math.hypot(q[0],q[1]);
+      const toPlace=[-A[0],-A[1]]; // 구간 시작점 → 장소
+      if(!best||dist<best.dist) best={dist, side: cross(seg,toPlace)<0?'R':'L'};
+    }
+    return {L, side:best?best.side:null, dist:best?best.dist:null};
+  });
+  res.forEach(r=>{ const [x,y]=M3.proj(r.L.lon,r.L.lat), col=r.side?(r.side==='R'?RED:BLUE):'#cfd9e6';
+    marker(g3Loc,x,y,r.L.type,col,5);
+    const o=LABEL_OFF[r.L.name]||[8,4]; txt('text',{x:x+o[0],y:y+o[1],fill:'#e9eff8','font-size':11.5,'text-anchor':o[2]||'start','paint-order':'stroke',stroke:'#0f2d55','stroke-width':3},g3Loc,r.L.name); });
+  const out=$('#vResult');
+  if(vpts.length<2){ out.innerHTML=`<div class="callout" style="margin:0">지도에서 <b>점을 2개 이상</b> 클릭해 주세요.<br><span class="tiny">예: 제주 남쪽 바다 → 남해안 → 동해 쪽으로 차례로 클릭</span></div>`; return; }
+  const sorted=[...res].sort((a,b)=>(a.side===b.side?a.dist-b.dist:(a.side==='R'?-1:1)));
+  const nR=res.filter(r=>r.side==='R').length;
+  out.innerHTML=`<p style="margin:0 0 8px">이 가상 경로라면 10곳 중 <span class="r"><b>${nR}곳이 오른쪽</b></span>, <span class="b"><b>${10-nR}곳이 왼쪽</b></span>입니다.</p>
+   <table class="table"><thead><tr><th>장소</th><th>좌우</th><th>경로까지 거리</th></tr></thead><tbody>${sorted.map(r=>`<tr style="cursor:default"><td>${r.L.type==='산지'?'▲':'●'} ${r.L.name}</td><td><span class="tag ${r.side}">${SIDE_KO[r.side]}</span></td><td>${Math.round(r.dist)} km</td></tr>`).join('')}</tbody></table>
+   <p class="tiny">오른쪽이면서 경로에 가까운 곳일수록 바람과 비에 더 주의해야 합니다. 산지라면 왼쪽이어도 많은 비에 대비해야 합니다.</p>`;
+}
+drawVirtual();
+
+/* ---------- STEP 4-④. 퀴즈 (엑셀 Quiz 시트) ---------- */
+(function(){
+  const Q=D.quiz.map(r=>({q:r[1],o:[r[2],r[3]],ans:r[4],exp:r[5]}));
+  let i=0, score=0; const box=$('#quiz');
+  function render(){
+    if(i>=Q.length){ box.innerHTML=`<div class="qprog">${Q.map(()=>'<i class="done"></i>').join('')}</div>
+      <p style="font-size:22px;font-weight:800;margin:6px 0">${Q.length}문제 중 ${score}문제 정답!</p>
+      <p class="muted">기억할 한 가지: 태풍 뉴스를 볼 때 <b>“우리 지역이 진행 방향의 오른쪽인가?”</b>와 <b>“산지인가?”</b>를 함께 확인하세요.</p>
+      <button class="act" id="qAgain">다시 풀기</button>`; $('#qAgain').onclick=()=>{i=0;score=0;render();}; return; }
+    const q=Q[i];
+    box.innerHTML=`<div class="qprog">${Q.map((_,k)=>`<i class="${k<i?'done':''}"></i>`).join('')}</div>
+      <div class="small muted">문제 ${i+1} / ${Q.length}</div><p style="font-size:18px;font-weight:700;margin:4px 0">${q.q}</p>
+      <div class="qopts">${q.o.map((o,k)=>`<button class="qopt" data-k="${k+1}">${k+1}. ${o}</button>`).join('')}</div>
+      <div class="qfb" id="qfb"></div><button class="act" id="qNext" style="display:none">${i<Q.length-1?'다음 문제 →':'결과 보기'}</button>`;
+    box.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k, ok=k===q.ans; if(ok) score++;
+      box.querySelectorAll('.qopt').forEach(x=>{ x.disabled=true; if(+x.dataset.k===q.ans) x.classList.add('ok'); else if(x===b) x.classList.add('no'); });
+      const fb=$('#qfb'); fb.style.display='block'; fb.innerHTML=`<b style="color:${ok?'#3ddc97':RED}">${ok?'정답입니다!':'아쉬워요.'}</b> ${q.exp}`;
+      $('#qNext').style.display='inline-block';
+    });
+    $('#qNext').onclick=()=>{ i++; render(); };
+  }
+  render();
+})();
+
+/* ---------- 시작 ---------- */
+selectTy('카눈');
+selectPlace('서울');
+</script>
+</body>
+</html>

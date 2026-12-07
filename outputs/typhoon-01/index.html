@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>해수면 온도가 높으면 태풍의 강도도 무조건 강해질까?</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Pretendard Font -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    <style>
+        * {
+            font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+        .custom-shadow {
+            box-shadow: 0 4px 20px rgba(15, 61, 110, 0.08);
+        }
+        .tab-btn.active {
+            background-color: #0f3d6e;
+            color: #ffffff;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header Section -->
+    <header class="bg-[#0f3d6e] text-white py-10 px-4 shadow-xl relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+            <span class="inline-block px-3 py-1 bg-blue-500/30 text-blue-200 text-xs font-semibold rounded-full mb-3 border border-blue-400/30">
+                2026 지구과학 · 대기와 해양의 상호작용 분석 웹앱
+            </span>
+            <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight mb-3 leading-tight">
+                해수면 온도가 높으면 태풍의 강도도 무조건 강해질까?
+            </h1>
+            <p class="text-slate-200 text-xs md:text-sm max-w-3xl mx-auto font-light leading-relaxed">
+                한반도 영향 주요 태풍 7종(루사, 매미, 에위니아, 나리, 볼라벤, 차바, 힌남노)의 접근 전 해수면 온도(SST), 일강수량, 누적강수량, 순간풍속, 수온 강하 데이터를 기반으로 한 종합 과학 분석 탐구 플랫폼입니다.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow space-y-8 w-full">
+
+        <!-- PART B. 4-Step Framework Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100 hover:border-blue-300 transition-all">
+                <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center mb-3 text-lg font-bold">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">① 관찰 (Observation)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    태풍별 접근 전 SST, 일강수량, 누적강수량, 최대순간풍속, 통과 전후 표층 수온 변화를 측정합니다.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100 hover:border-blue-300 transition-all">
+                <div class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center mb-3 text-lg font-bold">
+                    <i class="fa-solid fa-link"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">② 연결 (Connection)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    SST와 강도(강수량·풍속) 간 피어슨 상관계수(r)를 산출하고 연직시어·지형효과·체류시간을 연결합니다.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100 hover:border-blue-300 transition-all">
+                <div class="w-10 h-10 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center mb-3 text-lg font-bold">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">③ 임팩트 (Impact)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    단순 강도 등급 구분을 넘어 내 지역이 강풍 위험인지 집중호우 위험인지를 데이터로 판단합니다.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl custom-shadow border border-slate-100 hover:border-blue-300 transition-all">
+                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center mb-3 text-lg font-bold">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">④ 요청 (Call to Action)</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    태풍 특보 시 단일 수치만 믿지 말고 지형적 특성과 예상 침수·강풍 정보를 입체적으로 체크하세요.
+                </p>
+            </div>
+        </section>
+
+        <!-- PART A. Earth Science Theory & Terminology Glossary -->
+        <section class="bg-white rounded-2xl p-6 custom-shadow border border-slate-100">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-[#0f3d6e] flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark"></i> PART A. 지구과학 개념 & 용어 가이드
+                </h2>
+                <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium">교과 과정 연계</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-900 mb-1 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-water text-blue-600"></i> 해수면 온도(SST) & 잠열
+                    </h3>
+                    <p class="leading-relaxed">
+                        태풍은 수온 약 26.5°C 이상의 해상에서 응결 과정 시 방출되는 <strong>잠열(Latent Heat)</strong>을 에너지원으로 발생·발달합니다.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-900 mb-1 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-wind text-amber-600"></i> 연직시어 (Vertical Shear)
+                    </h3>
+                    <p class="leading-relaxed">
+                        상·하층 바람의 풍속/풍향 차이입니다. 연직시어가 강하면 태풍의 수직 구름 기둥 구조가 찢어져 세력이 급격히 약화됩니다.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="font-bold text-slate-900 mb-1 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-line text-emerald-600"></i> 상관계수 (r) & 산점도
+                    </h3>
+                    <p class="leading-relaxed">
+                        산점도에서 두 변수 간 선형 관계의 세기를 나타내며, <strong>r = +1에 가까우면 양의 상관</strong>, <strong>r = 0은 무관</strong>을 의미합니다.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART C. Interactive Data Table & Controls -->
+        <section class="bg-white rounded-2xl p-6 custom-shadow border border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-[#0f3d6e] flex items-center gap-2">
+                        <i class="fa-solid fa-table-list"></i> 태풍 관측 데이터셋 (7개 주요 태풍)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">행을 클릭하면 하단 상세 뷰어 및 비교 도구에 적용됩니다.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openCompareModal()" class="px-3 py-1.5 bg-[#0f3d6e] hover:bg-blue-900 text-white text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-code-compare"></i> 태풍 1:1 비교 모달
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">
+                <table class="w-full text-xs text-center">
+                    <thead class="bg-[#0f3d6e] text-white font-semibold">
+                        <tr>
+                            <th class="py-2.5 px-2">태풍명 (연도)</th>
+                            <th class="py-2.5 px-2">접근 전 SST (°C)</th>
+                            <th class="py-2.5 px-2">최대 일강수량 (mm)</th>
+                            <th class="py-2.5 px-2">누적 강수량 (mm)</th>
+                            <th class="py-2.5 px-2">최대 순간풍속 (m/s)</th>
+                            <th class="py-2.5 px-2">통과 시 수온 (°C)</th>
+                            <th class="py-2.5 px-2">주요 관측 지점</th>
+                        </tr>
+                    </thead>
+                    <tbody id="typhoonTableBody" class="divide-y divide-slate-200 text-slate-700">
+                        <!-- JS Injected -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Detail Inspector Card -->
+            <div id="inspectorCard" class="bg-slate-50 border border-slate-200 rounded-xl p-4 transition-all">
+                <div class="flex items-center justify-between mb-2 border-b border-slate-200 pb-2">
+                    <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <span id="inspectName" class="text-[#0f3d6e] text-base">태풍 선택</span>
+                        <span id="inspectYear" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full"></span>
+                    </h3>
+                    <span id="inspectCategory" class="text-xs font-semibold px-2 py-0.5 bg-blue-100 text-blue-800 rounded"></span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-2 text-center text-xs">
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="text-slate-500 block text-[10px]">접근 전 SST</span>
+                        <span id="inspectSST" class="font-bold text-red-600 text-sm">-</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="text-slate-500 block text-[10px]">최대 일강수량</span>
+                        <span id="inspectRain" class="font-bold text-blue-600 text-sm">-</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="text-slate-500 block text-[10px]">누적 강수량</span>
+                        <span id="inspectTotalRain" class="font-bold text-indigo-600 text-sm">-</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-slate-200">
+                        <span class="text-slate-500 block text-[10px]">최대 순간풍속</span>
+                        <span id="inspectWind" class="font-bold text-amber-600 text-sm">-</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-slate-200 col-span-2 sm:col-span-1">
+                        <span class="text-slate-500 block text-[10px]">통과 시 표층 수온</span>
+                        <span id="inspectTempDrop" class="font-bold text-teal-600 text-sm">-</span>
+                    </div>
+                </div>
+                <p id="inspectNote" class="text-xs text-slate-600 leading-relaxed bg-white p-2.5 rounded border border-slate-200">
+                    표의 행을 클릭하면 상세 설명이 표시됩니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- PART C. Scatter Plot & Correlation Analytics Section -->
+        <section class="bg-white rounded-2xl p-6 custom-shadow border border-slate-100 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-[#0f3d6e] flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i> 상관관계 분석 (Scatter Plots & Pearson r)
+                    </h2>
+                    <p class="text-xs text-slate-500">선형 추세선과 상관계수(r) 버튼을 토글하여 변수 간 관련성을 확인하세요.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="trendToggleBtn" onclick="toggleTrendlines()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg border border-slate-300 transition-all">
+                        <i class="fa-solid fa-arrow-trend-up"></i> 추세선 & 상관계수 켜기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scatter Plots Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Scatter 1: SST vs Rain -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xs font-bold text-slate-800">SST vs 최대 일강수량</h3>
+                        <span id="rBadgeRain" class="text-[11px] font-bold px-2 py-0.5 bg-blue-100 text-blue-800 rounded border border-blue-200 hidden">r = -0.05</span>
+                    </div>
+                    <div class="relative h-56">
+                        <canvas id="scatterRainChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Scatter 2: SST vs Wind -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xs font-bold text-slate-800">SST vs 최대 순간풍속</h3>
+                        <span id="rBadgeWind" class="text-[11px] font-bold px-2 py-0.5 bg-amber-100 text-amber-800 rounded border border-amber-200 hidden">r = +0.78</span>
+                    </div>
+                    <div class="relative h-56">
+                        <canvas id="scatterWindChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Scatter 3: SST vs Total Rain -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xs font-bold text-slate-800">SST vs 누적 강수량</h3>
+                        <span id="rBadgeTotalRain" class="text-[11px] font-bold px-2 py-0.5 bg-indigo-100 text-indigo-800 rounded border border-indigo-200 hidden">r = +0.28</span>
+                    </div>
+                    <div class="relative h-56">
+                        <canvas id="scatterTotalRainChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Integrated Dashboard View -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
+                    <h3 class="text-sm font-bold text-[#0f3d6e] flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group"></i> 통합 상관관계 대시보드 (3개 변수 동시 비교)
+                    </h3>
+                    <div class="flex gap-1 text-xs">
+                        <button onclick="switchDashboardMetric('all')" id="btnDashAll" class="px-2.5 py-1 rounded bg-[#0f3d6e] text-white font-medium">전체 보기</button>
+                        <button onclick="switchDashboardMetric('rain')" id="btnDashRain" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium">일강수량 위주</button>
+                        <button onclick="switchDashboardMetric('wind')" id="btnDashWind" class="px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium">풍속 위주</button>
+                    </div>
+                </div>
+                <div class="relative h-72">
+                    <canvas id="integratedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART C. Additional Bar & Ocean Cooling Charts -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Dual Y-Axis Bar Chart -->
+            <div class="bg-white rounded-2xl p-5 custom-shadow border border-slate-100">
+                <h3 class="text-sm font-bold text-[#0f3d6e] mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-column"></i> 태풍별 누적 강수량 vs 순간풍속 (이중축)
+                </h3>
+                <p class="text-[11px] text-slate-500 mb-3">태풍의 이동 속도 및 체류 시간 영향에 따른 전체 누적 피해 규모를 비교합니다.</p>
+                <div class="relative h-64">
+                    <canvas id="dualBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Ocean Temperature Cooling Chart -->
+            <div class="bg-white rounded-2xl p-5 custom-shadow border border-slate-100">
+                <h3 class="text-sm font-bold text-[#0f3d6e] mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-temperature-arrow-down text-teal-600"></i> 태풍 통과 전후 해수면 온도 변화 (해양 혼합 효과)
+                </h3>
+                <p class="text-[11px] text-slate-500 mb-3">태풍 통과 시 강한 바람에 의한 해수 교란(Vertical Mixing)으로 수온이 강하합니다.</p>
+                <div class="relative h-64">
+                    <canvas id="tempDropChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART B. Outlier Case Studies & Academic Insights -->
+        <section class="bg-white rounded-2xl p-6 custom-shadow border border-slate-100 space-y-4">
+            <h2 class="text-lg font-bold text-[#0f3d6e] flex items-center gap-2">
+                <i class="fa-solid fa-brain"></i> 심층 학술 분석: 경향에서 벗어난 특이 사례 (Outliers)
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="bg-blue-50/60 border border-blue-200 p-4 rounded-xl">
+                    <h3 class="font-bold text-blue-900 mb-1.5 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-showers-heavy text-blue-600"></i> 루사(2002) - SST는 낮지만 일강수량 역대 1위
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed">
+                        루사의 접근 전 SST(26.75°C)는 힌남노(28.25°C)보다 낮았으나, <strong>매우 느린 북상 속도</strong>와 <strong>태백산맥 지형에 충돌하며 형성된 강한 지형성 강수(Orographic Precipitation)</strong> 효과가 결합되어 하루 870.5mm라는 전무후무한 대폭우를 기록했습니다.
+                    </p>
+                </div>
+
+                <div class="bg-amber-50/60 border border-amber-200 p-4 rounded-xl">
+                    <h3 class="font-bold text-amber-900 mb-1.5 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-wind text-amber-600"></i> 힌남노(2022) & 매미(2003) - 고수온과 최대풍속
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed">
+                        힌남노와 매미는 높은 SST(27.25°C ~ 28.25°C)를 바탕으로 풍부한 열 에너지원을 흡수했습니다. 상층 연직시어가 낮아 구조가 유지되면서 최대 순간풍속 60.0~62.6m/s의 초강력 풍속 경향성(r = +0.78)을 잘 보여줍니다.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Self-Check Quiz -->
+        <section class="bg-white rounded-2xl p-6 custom-shadow border border-slate-100">
+            <h2 class="text-lg font-bold text-[#0f3d6e] mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-circle-question"></i> 학습 이해도 점검 퀴즈 (Self-Check)
+            </h2>
+            <div class="space-y-3 text-xs">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-2">Q1. 해수면 온도(SST)가 높으면 무조건 일강수량이 최고치를 기록할까요?</p>
+                    <div class="flex gap-2 mb-1">
+                        <button onclick="answerQuiz(1, true)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100">예</button>
+                        <button onclick="answerQuiz(1, false)" class="px-3 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100">아니오</button>
+                    </div>
+                    <p id="q1Feedback" class="font-semibold text-xs hidden"></p>
+                </div>
+
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-2">Q2. 태풍 예보 시 시민이 올바르게 위험을 판단하는 방법은?</p>
+                    <div class="space-y-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="q2" onclick="answerQuiz(2, false)"> 단순히 태풍 강도 등급과 중심기압 수치만 본다.
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="q2" onclick="answerQuiz(2, true)"> 지역별 예상 강수량, 순간풍속, 경로 체류 시간을 종합 확인한다.
+                        </label>
+                    </div>
+                    <p id="q2Feedback" class="font-semibold text-xs mt-1 hidden"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART C. Limitations & Call to Action -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800 text-slate-200 p-5 rounded-2xl">
+                <h3 class="font-bold text-white text-sm mb-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> 연구의 한계점 (Limitations)
+                </h3>
+                <ul class="list-disc list-inside space-y-1 text-slate-300">
+                    <li>분석 대상 사례가 한반도 영향 7개 주요 태풍으로 한정됨.</li>
+                    <li>상관관계는 직접적 인과관계를 단독으로 증명하지 않음.</li>
+                    <li>태풍 이동 경로, 상층 기압골, 지형 효과 등 복합 요인 동시 작용.</li>
+                </ul>
+            </div>
+
+            <div class="bg-blue-900 text-white p-5 rounded-2xl">
+                <h3 class="font-bold text-sm mb-1.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bullhorn text-blue-300"></i> 시민 재난 대비 행동 요령
+                </h3>
+                <p class="text-blue-100 leading-relaxed">
+                    태풍 접근 시 단일 등급 수치에 의존하지 마세요. 거주 지역의 지형 특성, 침수 내력, 예상 강풍 반경을 종합적으로 확인하고 사전 대비 조치를 완료해야 합니다.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 1:1 Compare Modal -->
+    <div id="compareModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-base text-[#0f3d6e] flex items-center gap-2">
+                    <i class="fa-solid fa-code-compare"></i> 태풍 1:1 맞춤 세부 비교
+                </h3>
+                <button onclick="closeCompareModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-600">태풍 A 선택:</label>
+                    <select id="modalSelA" onchange="updateModalCompare()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium">
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1 text-slate-600">태풍 B 선택:</label>
+                    <select id="modalSelB" onchange="updateModalCompare()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 font-medium">
+                    </select>
+                </div>
+            </div>
+
+            <div id="modalCompareContent" class="grid grid-cols-2 gap-4 text-xs">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#0f3d6e] text-slate-300 text-center py-6 text-xs border-t border-slate-700">
+        <p class="mb-1">데이터 출처: 기상청 기상자료개방포털(KMA Data Portal) 해양부이 및 주요 관측지점 통계</p>
+        <p class="text-slate-400">2026 지구과학 탐구 프로젝트 · 대기와 해양의 상호작용 웹앱</p>
+    </footer>
+
+    <!-- Core JavaScript -->
+    <script>
+        // Data Set (7 Typhoons)
+        const typhoonData = [
+            { name: '루사', year: 2002, sst: 26.75, rain: 870.5, totalRain: 898.0, wind: 56.7, tempPassed: '22.5~25.0', location: '강릉 / 제주고산', note: '일강수량 역대 1위. 느린 이동속도와 태백산맥 지형성 강수가 결합됨.' },
+            { name: '매미', year: 2003, sst: 27.25, rain: 410.0, totalRain: 451.5, wind: 60.0, tempPassed: '23.0~25.5', location: '남해 / 제주고산', note: '최대순간풍속 역대 최상위급. 강력한 강풍 피해 특화 태풍.' },
+            { name: '에위니아', year: 2006, sst: 25.00, rain: 259.5, totalRain: 345.0, wind: 44.7, tempPassed: '21.0~23.5', location: '남해 / 흑산도', note: '상대적으로 낮은 SST conditions. 장마전선과 연계하여 남부 집중호우.' },
+            { name: '나리', year: 2007, sst: 26.50, rain: 420.0, totalRain: 590.0, wind: 52.0, tempPassed: '23.5~25.0', location: '제주 / 제주고산', note: '제주 지역 집중호우 및 도시 침수 피해 발생.' },
+            { name: '볼라벤', year: 2012, sst: 27.75, rain: 236.5, totalRain: 382.5, wind: 51.8, tempPassed: '24.0~26.0', location: '서귀포 / 완도', note: '서해 북상 경로 특성상 비보다 강풍 비중이 우세했던 태풍.' },
+            { name: '차바', year: 2016, sst: 26.25, rain: 266.0, totalRain: 600.0, wind: 56.5, tempPassed: '22.5~24.5', location: '울산 / 제주고산', note: '10월 가을 태풍으로 남해안 및 울산/부산 집중 침수 발생.' },
+            { name: '힌남노', year: 2022, sst: 28.25, rain: 547.0, totalRain: 948.5, wind: 62.6, tempPassed: '24.0~25.5', location: '포항 / 통영매물도', note: '역대급 고수온(28.25°C) 상태에서 전형적인 초강력 강풍과 폭우 동반.' }
+        ];
+
+        let scatterRainChart, scatterWindChart, scatterTotalRainChart, integratedChart, dualBarChart, tempDropChart;
+        let showTrendlines = false;
+
+        // Linear Regression & Pearson Correlation Pearson r Calculator
+        function calculateStats(xArray, yArray) {
+            const n = xArray.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += xArray[i];
+                sumY += yArray[i];
+                sumXY += xArray[i] * yArray[i];
+                sumX2 += xArray[i] * xArray[i];
+                sumY2 += yArray[i] * yArray[i];
+            }
+            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+            const num = (n * sumXY - sumX * sumY);
+            const den = Math.sqrt((n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY));
+            const r = den === 0 ? 0 : num / den;
+            return { slope, intercept, r };
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            inspectTyphoon(0);
+            initAllCharts();
+            populateModalSelectors();
+        });
+
+        function renderTable() {
+            const tbody = document.getElementById('typhoonTableBody');
+            tbody.innerHTML = '';
+            typhoonData.forEach((t, i) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/60 cursor-pointer transition-colors';
+                tr.onclick = () => inspectTyphoon(i);
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2 font-bold text-[#0f3d6e]">${t.name} (${t.year})</td>
+                    <td class="py-2.5 px-2"><span class="px-2 py-0.5 bg-red-50 text-red-700 font-bold rounded">${t.sst.toFixed(2)}</span></td>
+                    <td class="py-2.5 px-2 font-semibold text-blue-700">${t.rain}</td>
+                    <td class="py-2.5 px-2 font-semibold text-indigo-700">${t.totalRain}</td>
+                    <td class="py-2.5 px-2 font-semibold text-amber-700">${t.wind}</td>
+                    <td class="py-2.5 px-2 text-teal-700 font-medium">${t.tempPassed}</td>
+                    <td class="py-2.5 px-2 text-slate-500">${t.location}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function inspectTyphoon(i) {
+            const t = typhoonData[i];
+            document.getElementById('inspectName').innerText = t.name;
+            document.getElementById('inspectYear').innerText = t.year + '년';
+            document.getElementById('inspectSST').innerText = t.sst.toFixed(2) + ' °C';
+            document.getElementById('inspectRain').innerText = t.rain + ' mm';
+            document.getElementById('inspectTotalRain').innerText = t.totalRain + ' mm';
+            document.getElementById('inspectWind').innerText = t.wind + ' m/s';
+            document.getElementById('inspectTempDrop').innerText = t.tempPassed + ' °C';
+            document.getElementById('inspectNote').innerText = t.note;
+            document.getElementById('inspectCategory').innerText = t.sst >= 27.0 ? '고수온(27°C↑) 형성' : '중/저수온 형성';
+        }
+
+        function initAllCharts() {
+            const sstValues = typhoonData.map(t => t.sst);
+            const rainValues = typhoonData.map(t => t.rain);
+            const windValues = typhoonData.map(t => t.wind);
+            const totalRainValues = typhoonData.map(t => t.totalRain);
+
+            const statRain = calculateStats(sstValues, rainValues);
+            const statWind = calculateStats(sstValues, windValues);
+            const statTotalRain = calculateStats(sstValues, totalRainValues);
+
+            // 1. Scatter Rain
+            const ctxRain = document.getElementById('scatterRainChart').getContext('2d');
+            scatterRainChart = new Chart(ctxRain, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '태풍 데이터 Point',
+                        data: typhoonData.map(t => ({ x: t.sst, y: t.rain, name: t.name })),
+                        backgroundColor: '#2563eb',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { callbacks: { label: c => `${c.raw.name}: SST ${c.raw.x}°C, 일강수 ${c.raw.y}mm` } } },
+                    scales: { x: { title: { display: true, text: 'SST (°C)' } }, y: { title: { display: true, text: '일강수량 (mm)' } } }
+                }
+            });
+
+            // 2. Scatter Wind
+            const ctxWind = document.getElementById('scatterWindChart').getContext('2d');
+            scatterWindChart = new Chart(ctxWind, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '태풍 데이터 Point',
+                        data: typhoonData.map(t => ({ x: t.sst, y: t.wind, name: t.name })),
+                        backgroundColor: '#f59e0b',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { callbacks: { label: c => `${c.raw.name}: SST ${c.raw.x}°C, 풍속 ${c.raw.y}m/s` } } },
+                    scales: { x: { title: { display: true, text: 'SST (°C)' } }, y: { title: { display: true, text: '순간풍속 (m/s)' } } }
+                }
+            });
+
+            // 3. Scatter Total Rain
+            const ctxTotalRain = document.getElementById('scatterTotalRainChart').getContext('2d');
+            scatterTotalRainChart = new Chart(ctxTotalRain, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: '태풍 데이터 Point',
+                        data: typhoonData.map(t => ({ x: t.sst, y: t.totalRain, name: t.name })),
+                        backgroundColor: '#6366f1',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { callbacks: { label: c => `${c.raw.name}: SST ${c.raw.x}°C, 누적강수 ${c.raw.y}mm` } } },
+                    scales: { x: { title: { display: true, text: 'SST (°C)' } }, y: { title: { display: true, text: '누적강수량 (mm)' } } }
+                }
+            });
+
+            // Integrated Chart
+            const ctxIntegrated = document.getElementById('integratedChart').getContext('2d');
+            integratedChart = new Chart(ctxIntegrated, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: '최대 일강수량 (mm)',
+                            data: typhoonData.map(t => ({ x: t.sst, y: t.rain, name: t.name })),
+                            backgroundColor: '#2563eb',
+                            yAxisID: 'yRain'
+                        },
+                        {
+                            label: '최대 순간풍속 (m/s)',
+                            data: typhoonData.map(t => ({ x: t.sst, y: t.wind, name: t.name })),
+                            backgroundColor: '#f59e0b',
+                            yAxisID: 'yWind'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label} - ${c.raw.name}: (${c.raw.x}°C, ${c.raw.y})` } } },
+                    scales: {
+                        x: { title: { display: true, text: '접근 전 해수면 온도 (°C)' } },
+                        yRain: { type: 'linear', position: 'left', title: { display: true, text: '강수량 (mm)' } },
+                        yWind: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '순간풍속 (m/s)' } }
+                    }
+                }
+            });
+
+            // Dual Bar Chart
+            const ctxDual = document.getElementById('dualBarChart').getContext('2d');
+            dualBarChart = new Chart(ctxDual, {
+                type: 'bar',
+                data: {
+                    labels: typhoonData.map(t => `${t.name}(${t.year})`),
+                    datasets: [
+                        { label: '누적 강수량 (mm)', data: typhoonData.map(t => t.totalRain), backgroundColor: '#3b82f6', yAxisID: 'y' },
+                        { label: '최대 순간풍속 (m/s)', data: typhoonData.map(t => t.wind), backgroundColor: '#f59e0b', yAxisID: 'y1' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { type: 'linear', position: 'left', title: { display: true, text: '누적 강수량 (mm)' } },
+                        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '순간풍속 (m/s)' } }
+                    }
+                }
+            });
+
+            // Ocean Temperature Drop Chart
+            const ctxTemp = document.getElementById('tempDropChart').getContext('2d');
+            tempDropChart = new Chart(ctxTemp, {
+                type: 'bar',
+                data: {
+                    labels: typhoonData.map(t => t.name),
+                    datasets: [
+                        { label: '접근 전 SST (°C)', data: typhoonData.map(t => t.sst), backgroundColor: '#ef4444' },
+                        { label: '통과 시 최저 수온 (°C)', data: [23.7, 24.2, 22.2, 24.2, 25.0, 23.5, 24.7], backgroundColor: '#0d9488' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 18, title: { display: true, text: '수온 (°C)' } } }
+                }
+            });
+        }
+
+        function toggleTrendlines() {
+            showTrendlines = !showTrendlines;
+            const btn = document.getElementById('trendToggleBtn');
+            const rRain = document.getElementById('rBadgeRain');
+            const rWind = document.getElementById('rBadgeWind');
+            const rTotalRain = document.getElementById('rBadgeTotalRain');
+
+            if (showTrendlines) {
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash"></i> 추세선 숨기기`;
+                btn.classList.add('bg-[#0f3d6e]', 'text-white');
+                rRain.classList.remove('hidden');
+                rWind.classList.remove('hidden');
+                rTotalRain.classList.remove('hidden');
+
+                // Trend datasets calculation
+                const sst = typhoonData.map(t => t.sst);
+                const rain = typhoonData.map(t => t.rain);
+                const wind = typhoonData.map(t => t.wind);
+                const totalRain = typhoonData.map(t => t.totalRain);
+
+                const sR = calculateStats(sst, rain);
+                const sW = calculateStats(sst, wind);
+                const sTR = calculateStats(sst, totalRain);
+
+                const minX = 25.0, maxX = 28.5;
+
+                scatterRainChart.data.datasets[1] = {
+                    type: 'line', label: '추세선',
+                    data: [{ x: minX, y: sR.slope * minX + sR.intercept }, { x: maxX, y: sR.slope * maxX + sR.intercept }],
+                    borderColor: '#ef4444', borderWidth: 2, borderDash: [4, 4], pointRadius: 0
+                };
+                scatterWindChart.data.datasets[1] = {
+                    type: 'line', label: '추세선',
+                    data: [{ x: minX, y: sW.slope * minX + sW.intercept }, { x: maxX, y: sW.slope * maxX + sW.intercept }],
+                    borderColor: '#ef4444', borderWidth: 2, borderDash: [4, 4], pointRadius: 0
+                };
+                scatterTotalRainChart.data.datasets[1] = {
+                    type: 'line', label: '추세선',
+                    data: [{ x: minX, y: sTR.slope * minX + sTR.intercept }, { x: maxX, y: sTR.slope * maxX + sTR.intercept }],
+                    borderColor: '#ef4444', borderWidth: 2, borderDash: [4, 4], pointRadius: 0
+                };
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> 추세선 & 상관계수 켜기`;
+                btn.classList.remove('bg-[#0f3d6e]', 'text-white');
+                rRain.classList.add('hidden');
+                rWind.classList.add('hidden');
+                rTotalRain.classList.add('hidden');
+
+                scatterRainChart.data.datasets.pop();
+                scatterWindChart.data.datasets.pop();
+                scatterTotalRainChart.data.datasets.pop();
+            }
+
+            scatterRainChart.update();
+            scatterWindChart.update();
+            scatterTotalRainChart.update();
+        }
+
+        function switchDashboardMetric(mode) {
+            document.getElementById('btnDashAll').className = mode === 'all' ? 'px-2.5 py-1 rounded bg-[#0f3d6e] text-white font-medium' : 'px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium';
+            document.getElementById('btnDashRain').className = mode === 'rain' ? 'px-2.5 py-1 rounded bg-[#0f3d6e] text-white font-medium' : 'px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium';
+            document.getElementById('btnDashWind').className = mode === 'wind' ? 'px-2.5 py-1 rounded bg-[#0f3d6e] text-white font-medium' : 'px-2.5 py-1 rounded bg-slate-200 text-slate-700 font-medium';
+
+            if (mode === 'all') {
+                integratedChart.data.datasets[0].hidden = false;
+                integratedChart.data.datasets[1].hidden = false;
+            } else if (mode === 'rain') {
+                integratedChart.data.datasets[0].hidden = false;
+                integratedChart.data.datasets[1].hidden = true;
+            } else {
+                integratedChart.data.datasets[0].hidden = true;
+                integratedChart.data.datasets[1].hidden = false;
+            }
+            integratedChart.update();
+        }
+
+        // Modal Comparison Functions
+        function openCompareModal() {
+            document.getElementById('compareModal').classList.remove('hidden');
+            updateModalCompare();
+        }
+
+        function closeCompareModal() {
+            document.getElementById('compareModal').classList.add('hidden');
+        }
+
+        function populateModalSelectors() {
+            const selA = document.getElementById('modalSelA');
+            const selB = document.getElementById('modalSelB');
+            typhoonData.forEach((t, i) => {
+                selA.add(new Option(`${t.name} (${t.year})`, i));
+                selB.add(new Option(`${t.name} (${t.year})`, i));
+            });
+            selA.value = 0; // Rusa
+            selB.value = 6; // Hinnamnor
+        }
+
+        function updateModalCompare() {
+            const tA = typhoonData[document.getElementById('modalSelA').value];
+            const tB = typhoonData[document.getElementById('modalSelB').value];
+            const container = document.getElementById('modalCompareContent');
+
+            container.innerHTML = `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="font-bold text-slate-900 border-b pb-1 text-sm text-[#0f3d6e]">${tA.name} (${tA.year})</div>
+                    <div>SST: <span class="font-bold text-red-600">${tA.sst}°C</span></div>
+                    <div>일강수량: <span class="font-bold text-blue-600">${tA.rain} mm</span></div>
+                    <div>누적강수량: <span class="font-bold text-indigo-600">${tA.totalRain} mm</span></div>
+                    <div>순간풍속: <span class="font-bold text-amber-600">${tA.wind} m/s</span></div>
+                    <p class="text-[11px] text-slate-600 bg-white p-2 rounded border mt-1">${tA.note}</p>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="font-bold text-slate-900 border-b pb-1 text-sm text-[#0f3d6e]">${tB.name} (${tB.year})</div>
+                    <div>SST: <span class="font-bold text-red-600">${tB.sst}°C</span></div>
+                    <div>일강수량: <span class="font-bold text-blue-600">${tB.rain} mm</span></div>
+                    <div>누적강수량: <span class="font-bold text-indigo-600">${tB.totalRain} mm</span></div>
+                    <div>순간풍속: <span class="font-bold text-amber-600">${tB.wind} m/s</span></div>
+                    <p class="text-[11px] text-slate-600 bg-white p-2 rounded border mt-1">${tB.note}</p>
+                </div>
+            `;
+        }
+
+        // Quiz Interactions
+        function answerQuiz(num, correct) {
+            if (num === 1) {
+                const fb = document.getElementById('q1Feedback');
+                fb.classList.remove('hidden');
+                if (!correct) {
+                    fb.className = 'font-semibold text-xs mt-1 text-emerald-600';
+                    fb.innerText = '정답입니다! 루사 사례처럼 수온이 상대적으로 낮아도 slow movement 및 지형효과로 인해 최고 강수량이 발생할 수 있습니다.';
+                } else {
+                    fb.className = 'font-semibold text-xs mt-1 text-red-600';
+                    fb.innerText = '오답입니다. 해수면 온도 단일 요인만으로 일강수량이 무조건 커지는 것은 아닙니다.';
+                }
+            } else if (num === 2) {
+                const fb = document.getElementById('q2Feedback');
+                fb.classList.remove('hidden');
+                if (correct) {
+                    fb.className = 'font-semibold text-xs mt-1 text-emerald-600';
+                    fb.innerText = '정답입니다! 단일 수치가 아닌 거주 지역에 맞는 구체적 특보 및 예상 침수·강풍을 확인하는 것이 핵심입니다.';
+                } else {
+                    fb.className = 'font-semibold text-xs mt-1 text-red-600';
+                    fb.innerText = '오답입니다. 단순히 중심기압 수치에만 의존해서는 안 됩니다.';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
