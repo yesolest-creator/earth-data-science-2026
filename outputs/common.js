@@ -9,7 +9,7 @@
      좋아요 서버(Apps Script 웹 앱)의 /exec 주소.
      비워 두면 좋아요 기능이 통째로 숨겨진다. 나머지는 그대로 동작한다.
      ------------------------------------------------------------ */
-  var LIKE_API = '';
+  var LIKE_API = 'https://script.google.com/macros/s/AKfycbxgxWBxwxKRAHbdgsjrQxSOtH941vxCLtfasMX2gVgM9WIKZVGWjeJ_3-Xv-FJ_zjzjZA/exec';
   /* ---------------------- [교사 수정 구역 끝] ---------------------- */
 
 
