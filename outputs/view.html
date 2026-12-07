@@ -91,7 +91,8 @@ body.hidebar .bar{display:none;}
 
 .pwpop{
   position:absolute;top:calc(var(--bar) + 8px);right:12px;z-index:60;
-  width:330px;padding:14px 16px;
+  width:330px;max-width:calc(100vw - 24px);padding:14px 16px;
+  max-height:calc(100vh - var(--bar) - 24px);overflow-y:auto;
   background:var(--white);border:1px solid var(--line);border-radius:10px;
   box-shadow:0 10px 30px rgba(44,54,63,.22);
 }
@@ -112,8 +113,19 @@ body.hidebar .bar{display:none;}
 .pwpop .pwmsg.err{color:var(--alert);}
 .pwpop .pwnote{
   margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);
-  font-size:12px;line-height:1.65;color:var(--mist);
+  font-size:12px;line-height:1.65;color:var(--mist);white-space:pre-line;
 }
+
+/* 비밀번호와 무관한 알림 — 잠깐 떴다 사라진다 */
+.toast{
+  position:absolute;top:calc(var(--bar) + 8px);right:12px;z-index:55;
+  max-width:calc(100vw - 24px);
+  padding:9px 14px;border-radius:8px;
+  background:var(--abyss);color:var(--white);
+  font-size:13px;line-height:1.5;
+  box-shadow:0 6px 18px rgba(44,54,63,.26);
+}
+.toast[hidden]{display:none;}
 
 /* 숨겼을 때 남는 손잡이 */
 .handle{
@@ -178,6 +190,8 @@ body.hidebar .handle{display:inline-flex;}
   </div>
 </header>
 
+<div class="toast" id="toast" hidden></div>
+
 <div class="pwpop" id="pwpop" hidden>
   <form id="pwform">
     <label class="sr-only" for="pw">좋아요 비밀번호</label>
@@ -209,7 +223,8 @@ body.hidebar .handle{display:inline-flex;}
     frame:document.getElementById('frame'), msg:document.getElementById('msg'),
     heart:document.getElementById('heart'), pwpop:document.getElementById('pwpop'),
     pwform:document.getElementById('pwform'), pw:document.getElementById('pw'),
-    pwmsg:document.getElementById('pwmsg'), pwnote:document.getElementById('pwnote')
+    pwmsg:document.getElementById('pwmsg'), pwnote:document.getElementById('pwnote'),
+    toast:document.getElementById('toast')
   };
   var C = window.GalleryCommon;
   var Likes = C.Likes;
@@ -223,6 +238,7 @@ body.hidebar .handle{display:inline-flex;}
   /* ---------- 바 숨기기 ---------- */
   function setHidden(on){
     document.body.classList.toggle('hidebar', on);
+    if(on){ el.pwpop.hidden = true; el.toast.hidden = true; }
     try{ sessionStorage.setItem('view_hidebar', on?'1':'0'); }catch(e){}
   }
   try{ if(sessionStorage.getItem('view_hidebar')==='1') document.body.classList.add('hidebar'); }catch(e){}
@@ -239,6 +255,14 @@ body.hidebar .handle{display:inline-flex;}
     el.heart.title = Likes.unlocked()
       ? (Likes.alreadyLiked(id) ? '한 번 더 누르면 취소됩니다' : '이 작품에 좋아요')
       : '좋아요를 누르려면 비밀번호가 필요합니다';
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.hidden = true; }, 3200);
   }
 
   function pwsay(msg, err){
@@ -260,10 +284,13 @@ body.hidebar .handle{display:inline-flex;}
       }
       Likes.toggle(id).then(function(r){
         paintHeart(id);
-        if(!r.ok){
-          el.pwpop.hidden = false;
+        if(r.ok) return;
+        if(r.reason === 'bad_token' || r.reason === 'locked'){
+          el.pwpop.hidden = false;                       // 비밀번호를 다시 받아야 하는 경우만
           pwsay(Likes.message(r.reason), true);
-          if(r.reason === 'bad_token') el.pw.focus();
+          el.pw.focus();
+        } else {
+          toast(Likes.message(r.reason));                // 그 밖의 알림은 잠깐만
         }
       });
     });
