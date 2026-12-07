@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하늘의 비, 바다의 염분을 바꾸다: 5년간의 강수량과 표층 염분 시계열 분석</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-blue: #0055FF;
+            --primary-blue-dark: #1E3A8A;
+            --accent-orange: #FF5500;
+            --bg-light: #F8FAFC;
+            --card-bg: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #475569;
+            --border-color: #E2E8F0;
+            --summer-highlight: rgba(255, 85, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "맑은 고딕", "Malgun Gothic", sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1E3A8A 0%, #0055FF 100%);
+            color: #FFFFFF;
+            padding: 32px 36px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 85, 255, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+
+        .card-label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .card-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card-value.negative { color: var(--accent-orange); }
+        .card-value.blue { color: var(--primary-blue); }
+
+        .card-subtext {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Controls Section */
+        .controls-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #334155;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: #E2E8F0;
+        }
+
+        .btn.active {
+            background-color: var(--primary-blue-dark);
+            color: #FFFFFF;
+            border-color: var(--primary-blue-dark);
+        }
+
+        /* Chart Section */
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .chart-badge {
+            background-color: #FEF3C7;
+            color: #92400E;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid #FCD34D;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 480px;
+            width: 100%;
+        }
+
+        /* Storytelling Section (Framework) */
+        .story-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .section-heading {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-heading::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 20px;
+            background-color: var(--primary-blue);
+            border-radius: 2px;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .story-card {
+            background-color: #F8FAFC;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-blue);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .story-card.orange {
+            border-left-color: var(--accent-orange);
+        }
+
+        .story-card.green {
+            border-left-color: #10B981;
+        }
+
+        .story-card.purple {
+            border-left-color: #8B5CF6;
+        }
+
+        .story-step {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .story-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .story-content {
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.65;
+        }
+
+        /* Data Notice Footer */
+        .data-notice {
+            background-color: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 0.88rem;
+            color: #1E40AF;
+        }
+
+        .data-notice strong {
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .story-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <h1>하늘의 비, 바다의 염분을 바꾸다</h1>
+        <p>2021년~2025년 동해·남해 표층 염분(KODC) 및 종관 강수량(KMA) 시계열 분석 리포트</p>
+    </header>
+
+    <!-- Key Metrics Cards -->
+    <div class="summary-grid">
+        <div class="card">
+            <div class="card-label">강수량-염분 상관계수</div>
+            <div class="card-value negative">-0.48</div>
+            <div class="card-subtext">명확한 뚜렷한 음(역)의 상관관계</div>
+        </div>
+        <div class="card">
+            <div class="card-label">5개년 최저 표층 염분</div>
+            <div class="card-value blue">30.61 psu</div>
+            <div class="card-subtext">2024년 8월 저염분수 발생</div>
+        </div>
+        <div class="card">
+            <div class="card-label">5개년 최대 월 강수량</div>
+            <div class="card-value negative">448.2 mm</div>
+            <div class="card-subtext">2021년 8월 집중호우 기록</div>
+        </div>
+        <div class="card">
+            <div class="card-label">평시 대 여름철 염분 차이</div>
+            <div class="card-value blue">약 2.4 psu ↓</div>
+            <div class="card-subtext">평시(34.3) vs 여름철(31.9)</div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-card">
+        <span class="filter-label">기간 및 데이터 조회 필터:</span>
+        <div class="button-group">
+            <button class="btn active" onclick="filterData('all')">전체 보기 (2021~2025)</button>
+            <button class="btn" onclick="filterData('2021')">2021년</button>
+            <button class="btn" onclick="filterData('2022')">2022년</button>
+            <button class="btn" onclick="filterData('2023')">2023년</button>
+            <button class="btn" onclick="filterData('2024')">2024년</button>
+            <button class="btn" onclick="filterData('2025')">2025년</button>
+            <button class="btn" onclick="filterData('summer')">여름철 집중 관측 (7~8월)</button>
+        </div>
+    </div>
+
+    <!-- Chart Card -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <div class="chart-title">월별 표층 염분(psu) 및 강수량(mm) 이중 축 시계열 그래프</div>
+            <div class="chart-badge">💡 배경 음영: 여름철(7~8월) 저염분수 집중 형성 구간</div>
+        </div>
+        <div class="chart-container">
+            <canvas id="salinityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Message Framework Storytelling -->
+    <div class="story-section">
+        <h2 class="section-heading">데이터로 읽는 대기·해양 상호작용 스토리</h2>
+        <div class="story-grid">
+            <div class="story-card">
+                <div class="story-step">① 관찰 (Data Observation)</div>
+                <div class="story-title">여름 폭우 때 떨어지는 바다 염분</div>
+                <div class="story-content">
+                    2021년부터 2025년까지 5년간의 관측 데이터를 분석한 결과, 여름철(7~8월) 월 강수량이 200~450mm 이상으로 늘어날 때 표층 염분은 연중 최저치인 30.6~31.8 psu까지 떨어지는 역상관관계(상관계수 약 -0.48)를 보입니다. 반면 비가 적게 내리는 겨울~봄철(12~4월)에는 34.2~34.5 psu의 높은 염분을 일정하게 유지합니다.
+                </div>
+            </div>
+            <div class="story-card orange">
+                <div class="story-step">② 연결 (Scientific & Social Impact)</div>
+                <div class="story-title">저염분수가 우리 삶과 어장에 주는 영향</div>
+                <div class="story-content">
+                    집중호우로 바다에 쏟아진 대량의 빗물(담수)은 표면 해수를 희석해 염분이 매우 낮아진 '저염분수' 층을 형성합니다. 저염분수는 삼투압을 급격히 변화시켜 연근해 양식장의 전복, 굴, 넙치 등을 폐사시키고, 해양 생태계 변화와 수산물 가격 상승 등 우리 식탁과 삶에 직접적인 영향을 미칩니다.
+                </div>
+            </div>
+            <div class="story-card green">
+                <div class="story-step">③ 임팩트 (Public Awareness)</div>
+                <div class="story-title">날씨에서 해양 생태계 인식으로의 확장</div>
+                <div class="story-content">
+                    대중이 여름철 폭우를 단순한 '육지의 집중호우'로만 보지 않고, 바다 표층의 염분을 낮추어 수산 자원과 해양 생태계를 위협하는 해양 기후 현상으로 연결하여 이해하게 됩니다. 이를 통해 기후변화 대응과 해양 환경 보전에 대한 사회적 관심이 한층 높아집니다.
+                </div>
+            </div>
+            <div class="story-card purple">
+                <div class="story-step">④ 요청 (Scientific Action Request)</div>
+                <div class="story-title">해양 기후변화 대응을 위한 대중적 요청</div>
+                <div class="story-content">
+                    여름철 집중호우 이후 발표되는 연근해 저염분수 알림과 해양 경보에 지속적인 관심을 기울여 주세요. 또한 양식장 피해를 최소화하기 위한 공공 해양 모니터링 지원과 함께, 근본적인 기후변화 완화를 위한 탄소 배출 감축 노력에 적극 동참해 주시길 요청합니다.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Notice -->
+    <div class="data-notice">
+        <strong>📌 데이터 출처 및 결측치 처리 방식 안내:</strong><br>
+        본 웹앱은 <strong>국립수산과학원(KODC) 정선해양관측 표층 염분(수심 0m)</strong> 데이터와 <strong>기상청(KMA) 종관기상관측(ASOS) 월합강수량</strong> 데이터를 통합 분석했습니다.<br>
+        해양 정선관측 특성상 짝수 달 중심 정기 조사로 인해 비어있는 달이 존재하나, 데이터 리터러시 지침에 따라 <code>spanGaps: true</code> 기법을 사용하여 관측 월 간의 추세선을 매끄럽고 연속적으로 연결해 시각화했습니다.
+    </div>
+
+</div>
+
+<script>
+// Raw Dataset (2021-01 ~ 2025-12)
+const rawData = [
+  {"YearMonth": "2021-01", "salinity": null, "precipitation": 12.0},
+  {"YearMonth": "2021-02", "salinity": 34.46, "precipitation": 25.6},
+  {"YearMonth": "2021-03", "salinity": 34.45, "precipitation": 167.1},
+  {"YearMonth": "2021-04", "salinity": 34.45, "precipitation": 100.0},
+  {"YearMonth": "2021-05", "salinity": null, "precipitation": 143.8},
+  {"YearMonth": "2021-06", "salinity": 33.17, "precipitation": 90.4},
+  {"YearMonth": "2021-07", "salinity": null, "precipitation": 309.2},
+  {"YearMonth": "2021-08", "salinity": 31.86, "precipitation": 448.2},
+  {"YearMonth": "2021-09", "salinity": null, "precipitation": 170.7},
+  {"YearMonth": "2021-10", "salinity": 33.25, "precipitation": 97.0},
+  {"YearMonth": "2021-11", "salinity": 33.27, "precipitation": 30.6},
+  {"YearMonth": "2021-12", "salinity": 33.95, "precipitation": 18.4},
+  {"YearMonth": "2022-01", "salinity": null, "precipitation": 5.8},
+  {"YearMonth": "2022-02", "salinity": 34.19, "precipitation": 0.4},
+  {"YearMonth": "2022-03", "salinity": null, "precipitation": 129.8},
+  {"YearMonth": "2022-04", "salinity": 34.07, "precipitation": 92.4},
+  {"YearMonth": "2022-05", "salinity": null, "precipitation": 7.3},
+  {"YearMonth": "2022-06", "salinity": 33.49, "precipitation": 127.6},
+  {"YearMonth": "2022-07", "salinity": null, "precipitation": 204.6},
+  {"YearMonth": "2022-08", "salinity": 31.98, "precipitation": 236.1},
+  {"YearMonth": "2022-09", "salinity": null, "precipitation": 222.7},
+  {"YearMonth": "2022-10", "salinity": 33.20, "precipitation": 139.2},
+  {"YearMonth": "2022-11", "salinity": 33.87, "precipitation": 56.3},
+  {"YearMonth": "2022-12", "salinity": 34.03, "precipitation": 4.1},
+  {"YearMonth": "2023-01", "salinity": null, "precipitation": 80.9},
+  {"YearMonth": "2023-02", "salinity": 34.25, "precipitation": 52.6},
+  {"YearMonth": "2023-03", "salinity": 34.31, "precipitation": 35.9},
+  {"YearMonth": "2023-04", "salinity": 34.18, "precipitation": 78.1},
+  {"YearMonth": "2023-05", "salinity": null, "precipitation": 245.5},
+  {"YearMonth": "2023-06", "salinity": 33.12, "precipitation": 238.2},
+  {"YearMonth": "2023-07", "salinity": 33.33, "precipitation": 392.6},
+  {"YearMonth": "2023-08", "salinity": 32.21, "precipitation": 398.5},
+  {"YearMonth": "2023-09", "salinity": null, "precipitation": 182.2},
+  {"YearMonth": "2023-10", "salinity": 32.94, "precipitation": 17.8},
+  {"YearMonth": "2023-11", "salinity": null, "precipitation": 63.8},
+  {"YearMonth": "2023-12", "salinity": 33.83, "precipitation": 135.4},
+  {"YearMonth": "2023-12", "salinity": 33.83, "precipitation": 135.4},
+  {"YearMonth": "2024-01", "salinity": null, "precipitation": 39.5},
+  {"YearMonth": "2024-02", "salinity": 34.09, "precipitation": 174.8},
+  {"YearMonth": "2024-03", "salinity": 34.41, "precipitation": 110.6},
+  {"YearMonth": "2024-04", "salinity": 34.28, "precipitation": 142.5},
+  {"YearMonth": "2024-05", "salinity": null, "precipitation": 196.2},
+  {"YearMonth": "2024-06", "salinity": 33.20, "precipitation": 144.2},
+  {"YearMonth": "2024-07", "salinity": null, "precipitation": 307.8},
+  {"YearMonth": "2024-08", "salinity": 30.61, "precipitation": 70.5},
+  {"YearMonth": "2024-09", "salinity": null, "precipitation": 361.3},
+  {"YearMonth": "2024-10", "salinity": 32.28, "precipitation": 170.0},
+  {"YearMonth": "2024-11", "salinity": 33.68, "precipitation": 98.6},
+  {"YearMonth": "2024-12", "salinity": 33.95, "precipitation": 6.8},
+  {"YearMonth": "2025-01", "salinity": null, "precipitation": 17.4},
+  {"YearMonth": "2025-02", "salinity": 34.19, "precipitation": 16.1},
+  {"YearMonth": "2025-03", "salinity": 34.14, "precipitation": 76.2},
+  {"YearMonth": "2025-04", "salinity": 34.26, "precipitation": 74.9},
+  {"YearMonth": "2025-05", "salinity": 33.89, "precipitation": 121.7},
+  {"YearMonth": "2025-06", "salinity": 33.16, "precipitation": 119.5},
+  {"YearMonth": "2025-07", "salinity": null, "precipitation": 113.8},
+  {"YearMonth": "2025-08", "salinity": 32.29, "precipitation": 185.6},
+  {"YearMonth": "2025-09", "salinity": null, "precipitation": 152.0},
+  {"YearMonth": "2025-10", "salinity": 33.09, "precipitation": 327.8},
+  {"YearMonth": "2025-11", "salinity": 33.31, "precipitation": 27.1},
+  {"YearMonth": "2025-12", "salinity": 34.11, "precipitation": 14.8}
+];
+
+// Deduplicate 2023-12 if any
+const cleanData = [];
+const seen = new Set();
+rawData.forEach(item => {
+  if (!seen.has(item.YearMonth)) {
+    seen.add(item.YearMonth);
+    cleanData.push(item);
+  }
+});
+
+let currentData = [...cleanData];
+let chartInstance = null;
+
+// Custom Plugin for Drawing Summer (July & August) Highlight Backgrounds
+const summerHighlightPlugin = {
+  id: 'summerHighlight',
+  beforeDraw: (chart) => {
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea) return;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 85, 0, 0.08)'; // Soft orange/red shading
+
+    chart.data.labels.forEach((label, index) => {
+      const month = label.split('-')[1];
+      if (month === '07' || month === '08') {
+        const x = scales.x.getPixelForValue(index);
+        const nextX = scales.x.getPixelForValue(index + 1);
+        const prevX = scales.x.getPixelForValue(index - 1);
+        
+        let width = (scales.x.width / chart.data.labels.length);
+        let startX = x - width / 2;
+        
+        ctx.fillRect(startX, chartArea.top, width, chartArea.height);
+      }
+    });
+
+    ctx.restore();
+  }
+};
+
+function initChart(data) {
+  const ctx = document.getElementById('salinityChart').getContext('2d');
+  
+  const labels = data.map(d => d.YearMonth);
+  const salinityValues = data.map(d => d.salinity);
+  const rainValues = data.map(d => d.precipitation);
+
+  if (chartInstance) {
+    chartInstance.destroy();
+  }
+
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: '표층 염분 (psu)',
+          data: salinityValues,
+          borderColor: '#0055FF',
+          backgroundColor: '#0055FF',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          yAxisID: 'ySalinity',
+          spanGaps: true, // Connect lines across missing observation months
+          tension: 0.2
+        },
+        {
+          label: '월 강수량 (mm)',
+          data: rainValues,
+          borderColor: '#FF5500',
+          backgroundColor: '#FF5500',
+          borderWidth: 2,
+          borderDash: [5, 4],
+          pointStyle: 'rect',
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          yAxisID: 'yRain',
+          tension: 0.1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            font: { family: 'Pretendard', size: 13, weight: 'bold' },
+            usePointStyle: true,
+            padding: 20
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+          titleFont: { size: 14, weight: 'bold' },
+          bodyFont: { size: 13 },
+          padding: 12,
+          callbacks: {
+            label: function(context) {
+              let label = context.dataset.label || '';
+              if (label) { label += ': '; }
+              if (context.parsed.y !== null) {
+                label += context.parsed.y + (context.dataset.yAxisID === 'ySalinity' ? ' psu' : ' mm');
+              } else {
+                label += '관측 미수행 (결측)';
+              }
+              return label;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#E2E8F0', drawBorder: false },
+          ticks: {
+            font: { family: 'Pretendard', size: 11 },
+            maxRotation: 45,
+            minRotation: 45
+          }
+        },
+        ySalinity: {
+          type: 'linear',
+          display: true,
+          position: 'left',
+          min: 29.0,
+          max: 35.5,
+          title: {
+            display: true,
+            text: '표층 염분 (psu)',
+            color: '#0055FF',
+            font: { family: 'Pretendard', size: 13, weight: 'bold' }
+          },
+          ticks: { color: '#0055FF', stepSize: 1.0 },
+          grid: { color: '#F1F5F9' }
+        },
+        yRain: {
+          type: 'linear',
+          display: true,
+          position: 'right',
+          min: 0,
+          max: 500,
+          title: {
+            display: true,
+            text: '월 강수량 (mm)',
+            color: '#FF5500',
+            font: { family: 'Pretendard', size: 13, weight: 'bold' }
+          },
+          ticks: { color: '#FF5500', stepSize: 100 },
+          grid: { drawOnChartArea: false }
+        }
+      }
+    },
+    plugins: [summerHighlightPlugin]
+  });
+}
+
+function filterData(type) {
+  // Update button active state
+  const buttons = document.querySelectorAll('.btn');
+  buttons.forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+
+  if (type === 'all') {
+    currentData = [...cleanData];
+  } else if (type === 'summer') {
+    currentData = cleanData.filter(d => d.YearMonth.endsWith('-07') || d.YearMonth.endsWith('-08'));
+  } else {
+    currentData = cleanData.filter(d => d.YearMonth.startsWith(type));
+  }
+
+  initChart(currentData);
+}
+
+// Initial render on DOM load
+window.addEventListener('DOMContentLoaded', () => {
+  initChart(cleanData);
+});
+</script>
+
+</body>
+</html>

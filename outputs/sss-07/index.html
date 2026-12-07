@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리 바다의 표층 염분은 어떻게 달라질까?</title>
+  <style>
+    :root {
+      --ink: #151719;
+      --muted: #5f6469;
+      --line: #d8dadd;
+      --soft: #f5f6f7;
+      --east: #111111;
+      --west: #777d83;
+      --accent: #e9f1f5;
+      --warning-bg: #fff8e8;
+      --warning-border: #a66b00;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.65;
+    }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    header {
+      padding: 66px 0 48px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+    }
+    .eyebrow { margin: 0 0 12px; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+    h1 { margin: 0; max-width: 880px; font-size: clamp(36px, 5vw, 58px); line-height: 1.18; letter-spacing: -0.045em; }
+    .lead { max-width: 820px; margin: 22px 0 0; font-size: 18px; color: #42464a; }
+    main { padding: 44px 0 72px; }
+    section { margin-top: 54px; }
+    section:first-child { margin-top: 0; }
+    h2 { margin: 0 0 18px; font-size: 27px; letter-spacing: -0.025em; }
+    h3 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .summary-card { min-height: 144px; padding: 22px; background: var(--soft); border: 1px solid #e4e6e8; border-radius: 12px; }
+    .summary-card strong { display: block; margin-bottom: 8px; font-size: 21px; }
+    .summary-card p { font-size: 15px; color: #50555a; }
+    .chart-card { padding: 28px; border: 1px solid #cfd2d5; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.045); }
+    .chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+    .chart-head p { color: var(--muted); font-size: 14px; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 4px; font-size: 14px; font-weight: 700; }
+    .legend-item { display: inline-flex; align-items: center; gap: 8px; }
+    .legend-line { width: 30px; height: 0; border-top: 3px solid var(--east); position: relative; }
+    .legend-line::after { content: ""; position: absolute; width: 8px; height: 8px; border: 2px solid currentColor; background: #fff; border-radius: 50%; left: 10px; top: -6px; }
+    .legend-line.west { color: var(--west); border-top-color: var(--west); border-top-style: dashed; }
+    .canvas-wrap { position: relative; width: 100%; height: 440px; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    canvas:focus-visible { box-shadow: 0 0 0 3px #9ec5db; border-radius: 4px; }
+    .chart-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .detail-panel { margin-top: 22px; padding: 22px; background: var(--soft); border-radius: 12px; }
+    .detail-panel h3 { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #eceeef; font-size: 14px; }
+    td:nth-child(2), th:nth-child(2), td:nth-child(3), th:nth-child(3) { text-align: right; }
+    .warning { display: none; margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--warning-border); background: var(--warning-bg); font-size: 14px; }
+    .warning.show { display: block; }
+    .explain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .explain-card { padding: 23px; border: 1px solid var(--line); border-radius: 12px; }
+    .explain-card p { color: #4d5257; font-size: 15px; }
+    .caution { margin-top: 20px; padding: 18px 20px; background: var(--accent); border-radius: 10px; }
+    .limits { padding: 24px 28px; background: #1b1d1f; color: #f7f7f7; border-radius: 12px; }
+    .limits h2 { color: #fff; }
+    .limits ul { margin: 0; padding-left: 21px; color: #d7d9db; }
+    .limits li + li { margin-top: 8px; }
+    footer { padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    @media (max-width: 820px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      header { padding: 44px 0 34px; }
+      .summary-grid, .explain-grid { grid-template-columns: 1fr; }
+      .chart-head { flex-direction: column; }
+      .chart-card { padding: 18px 12px; }
+      .canvas-wrap { height: 390px; }
+      th, td { padding: 10px 8px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">2021–2025 한국해양자료센터 관측자료 분석</p>
+      <h1>우리 바다의 표층 염분은 어떻게 달라질까?</h1>
+      <p class="lead">동해와 서해의 수심 0m 염분 관측값을 월별로 모아 평균했습니다. 그래프의 점을 클릭하면 해당 월의 두 해역 평균과 관측값 수를 확인할 수 있습니다.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="overview-title">
+      <h2 id="overview-title">그래프에서 먼저 볼 것</h2>
+      <div class="summary-grid">
+        <article class="summary-card"><strong>동해가 전반적으로 높음</strong><p>두 해역에 자료가 함께 있는 월마다 동해의 평균 표층염분이 서해보다 높았습니다.</p></article>
+        <article class="summary-card"><strong>여름철에 감소</strong><p>동해와 서해 모두 봄에서 여름으로 갈수록 평균 표층염분이 낮아지는 경향이 보입니다.</p></article>
+        <article class="summary-card"><strong>관측 수 차이에 주의</strong><p>월별 관측 수가 일정하지 않습니다. 특히 서해 1월 평균은 관측값 2개만으로 계산되었습니다.</p></article>
+      </div>
+    </section>
+
+    <section aria-labelledby="chart-title">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h2 id="chart-title">동해·서해 월별 평균 표층염분</h2>
+            <p>월별 평균 = 2021–2025년 같은 해역·같은 달의 모든 유효 관측값 산술평균</p>
+          </div>
+          <div class="legend" aria-label="그래프 범례">
+            <span class="legend-item"><span class="legend-line"></span>동해</span>
+            <span class="legend-item"><span class="legend-line west"></span>서해</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="salinityChart" tabindex="0" role="img" aria-label="1월부터 12월까지 동해와 서해의 월별 평균 표층염분 선 그래프. 점을 클릭하면 상세값이 표시됩니다."></canvas>
+        </div>
+        <p class="chart-note">● 점을 클릭해 값을 확인하세요. 관측값이 없는 월에는 점을 만들지 않았으며, 값을 추정하거나 보간하지 않았습니다. 선은 실제 자료가 있는 점끼리만 연결합니다.</p>
+
+        <div class="detail-panel" id="detailPanel" aria-live="polite">
+          <h3 id="detailTitle">월별 점을 선택해 주세요</h3>
+          <p id="detailGuide">그래프에서 동해 또는 서해의 점을 클릭하면 같은 달의 두 해역 결과가 함께 나타납니다.</p>
+          <table aria-label="선택한 월의 평균 표층염분">
+            <thead><tr><th>해역</th><th>평균 표층염분</th><th>관측값 수</th></tr></thead>
+            <tbody>
+              <tr><td>동해</td><td id="eastValue">-</td><td id="eastCount">-</td></tr>
+              <tr><td>서해</td><td id="westValue">-</td><td id="westCount">-</td></tr>
+            </tbody>
+          </table>
+          <div class="warning" id="janWarning"><strong>해석 주의:</strong> 서해 1월 평균은 2021년 1월 31일에 관측된 2개 값으로 계산되었습니다. 2021–2025년 서해 전체의 일반적인 1월 상태를 대표한다고 보기 어렵습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="why-title">
+      <h2 id="why-title">왜 이런 차이가 나타날까?</h2>
+      <div class="explain-grid">
+        <article class="explain-card"><h3>1. 담수 유입</h3><p>담수는 비나 하천에서 들어오는 염분이 낮은 물입니다. 여름철 장마와 집중호우로 담수가 늘면 바다 표면의 물이 희석되어 표층염분이 낮아질 수 있습니다.</p></article>
+        <article class="explain-card"><h3>2. 서해의 지형</h3><p>서해는 비교적 얕고 여러 하천과 가까워 육지에서 들어오는 담수의 영향을 받기 쉽습니다. 이는 동해보다 낮은 표층염분이 나타나는 데 영향을 줄 수 있습니다.</p></article>
+        <article class="explain-card"><h3>3. 난류와 해수 이동</h3><p>동해에는 남쪽에서 들어오는 난류 계열의 해수가 영향을 줍니다. 해류는 열뿐 아니라 염분이 다른 물도 이동시키므로, 동해와 서해의 차이에 영향을 주는 요인 중 하나입니다.</p></article>
+      </div>
+      <div class="caution"><strong>중요:</strong> 이번 분석은 염분 자료만 사용했습니다. 담수 유입과 난류는 관측된 경향을 설명할 수 있는 요인이지만, 이 자료만으로 원인을 확정할 수는 없습니다.</div>
+    </section>
+
+    <section class="limits" aria-labelledby="limit-title">
+      <h2 id="limit-title">분석할 때 꼭 기억할 한계</h2>
+      <ul>
+        <li>월과 해역에 따라 관측 정점 수와 관측 횟수가 다르며, 관측 날짜도 완전히 같지 않습니다.</li>
+        <li>모든 관측값을 직접 평균했기 때문에 관측 횟수가 많은 정점의 영향이 더 클 수 있습니다.</li>
+        <li>동해의 1·5·9월, 서해의 5·11월은 유효 관측값이 없어 평균을 표시하지 않았습니다.</li>
+        <li>이 그래프는 연도별 변화나 장기적인 기후변화 추세를 판단하기 위한 자료가 아닙니다.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">자료: 한국해양자료센터 정선해양 관측자료 · 분석 범위: 2021.01.01–2025.12.31 · 수심: 0m · 단위: psu</div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+      const monthly = {
+        east: [null, 34.2432, 34.3568, 34.3771, null, 33.8623, 33.3283, 32.4810, null, 32.8507, 33.5447, 34.0201],
+        west: [32.1400, 32.5033, 32.4604, 32.3284, null, 32.2614, 31.5300, 31.1102, 31.9737, 31.7303, null, 32.2717],
+        eastCount: [0, 278, 59, 315, 0, 268, 36, 345, 0, 283, 32, 315],
+        westCount: [2, 218, 91, 208, 0, 260, 2, 242, 16, 260, 0, 260]
+      };
+
+      const canvas = document.getElementById("salinityChart");
+      const ctx = canvas.getContext("2d");
+      const hitPoints = [];
+      let selectedMonth = null;
+      const yMin = 30.5;
+      const yMax = 35.0;
+      const yStep = 0.5;
+
+      function setupCanvas() {
+        const box = canvas.getBoundingClientRect();
+        const ratio = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.round(box.width * ratio);
+        canvas.height = Math.round(box.height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        draw(box.width, box.height);
+      }
+
+      function draw(width, height) {
+        ctx.clearRect(0, 0, width, height);
+        hitPoints.length = 0;
+        const pad = { left: 68, right: 28, top: 24, bottom: 58 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+        const x = month => pad.left + ((month - 1) / 11) * plotW;
+        const y = value => pad.top + ((yMax - value) / (yMax - yMin)) * plotH;
+
+        ctx.font = '12px "Malgun Gothic", sans-serif';
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 1;
+        for (let value = yMin; value <= yMax + 0.001; value += yStep) {
+          const py = y(value);
+          ctx.strokeStyle = value === yMin ? "#85898d" : "#e1e3e5";
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(width - pad.right, py); ctx.stroke();
+          ctx.fillStyle = "#555a5f";
+          ctx.textAlign = "right";
+          ctx.fillText(value.toFixed(1), pad.left - 10, py);
+        }
+
+        ctx.strokeStyle = "#85898d";
+        ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, height - pad.bottom); ctx.stroke();
+        ctx.fillStyle = "#34383c";
+        ctx.textAlign = "center";
+        for (let m = 1; m <= 12; m++) ctx.fillText(`${m}월`, x(m), height - pad.bottom + 23);
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+        ctx.fillText("평균 표층염분 (psu)", 0, 0);
+        ctx.restore();
+
+        drawSeries(monthly.east, "#111111", false, "east", x, y);
+        drawSeries(monthly.west, "#777d83", true, "west", x, y);
+      }
+
+      function drawSeries(values, color, dashed, area, x, y) {
+        const pts = values.map((v, i) => v === null ? null : { month: i + 1, value: v, px: x(i + 1), py: y(v) }).filter(Boolean);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash(dashed ? [8, 6] : []);
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        pts.forEach(p => {
+          const active = selectedMonth === p.month;
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, active ? 6.5 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = active ? color : "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+          hitPoints.push({ ...p, area });
+        });
+        ctx.restore();
+      }
+
+      function showMonth(month) {
+        selectedMonth = month;
+        const east = monthly.east[month - 1];
+        const west = monthly.west[month - 1];
+        document.getElementById("detailTitle").textContent = `${month}월 평균 표층염분`;
+        document.getElementById("detailGuide").textContent = "그래프에 사용된 값과 관측 개수입니다.";
+        document.getElementById("eastValue").textContent = east === null ? "자료 없음" : `${east.toFixed(2)} psu`;
+        document.getElementById("westValue").textContent = west === null ? "자료 없음" : `${west.toFixed(2)} psu`;
+        document.getElementById("eastCount").textContent = monthly.eastCount[month - 1] ? `${monthly.eastCount[month - 1]}개` : "0개";
+        document.getElementById("westCount").textContent = monthly.westCount[month - 1] ? `${monthly.westCount[month - 1]}개` : "0개";
+        document.getElementById("janWarning").classList.toggle("show", month === 1);
+        setupCanvas();
+      }
+
+      canvas.addEventListener("click", event => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = event.clientX - rect.left;
+        const my = event.clientY - rect.top;
+        let nearest = null;
+        let minDistance = 14;
+        for (const p of hitPoints) {
+          const distance = Math.hypot(mx - p.px, my - p.py);
+          if (distance < minDistance) { minDistance = distance; nearest = p; }
+        }
+        if (nearest) showMonth(nearest.month);
+      });
+
+      canvas.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        let month = selectedMonth || 1;
+        if (event.key === "ArrowLeft") month = Math.max(1, month - 1);
+        if (event.key === "ArrowRight") month = Math.min(12, month + 1);
+        if (event.key === "Home") month = 1;
+        if (event.key === "End") month = 12;
+        showMonth(month);
+      });
+
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupCanvas, 100);
+      });
+      setupCanvas();
+    })();
+  </script>
+</body>
+</html>
