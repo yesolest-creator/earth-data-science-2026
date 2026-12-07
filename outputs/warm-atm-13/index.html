@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>낮 더위와 밤 더위, 무엇이 더 늘었는가: 서울 폭염일수와 열대야일수 1977~2025</title>
+<style>
+:root{--bg:#130d18;--panel:#211624;--panel2:#2b1925;--text:#fff7e8;--muted:#ccb9b0;--heat:#ff7a3d;--heat2:#ffb15b;--night:#8b7cff;--night2:#62d9ff;--accent:#ffd166;--line:#59404d;--good:#7ee0b2;--danger:#ff6f91}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0,#3d1b27 0,transparent 32%),linear-gradient(135deg,#100b15,#1a1019 60%,#24131c);color:var(--text);font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;min-height:100vh}.app{max-width:1440px;margin:auto;min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{position:sticky;top:0;height:100vh;padding:28px 20px;background:rgba(18,11,20,.9);border-right:1px solid var(--line);backdrop-filter:blur(12px)}.brand{font-size:20px;font-weight:900;line-height:1.35;margin-bottom:8px}.brand span{color:var(--accent)}.period{color:var(--muted);font-size:13px;margin-bottom:28px}.nav{display:grid;gap:10px}.nav button{width:100%;border:1px solid transparent;background:transparent;color:var(--muted);padding:13px 14px;border-radius:12px;text-align:left;font-size:14px;cursor:pointer;transition:.2s}.nav button:hover,.nav button.active{background:#331c29;color:white;border-color:#664052;transform:translateX(3px)}.source{position:absolute;bottom:24px;left:20px;right:20px;font-size:11px;line-height:1.55;color:#9f8f96}.main{padding:34px 42px 48px;min-width:0}.page{display:none;animation:fade .35s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.08em;font-size:12px}.page h1{font-size:36px;line-height:1.2;margin:8px 0 10px;max-width:900px}.lead{margin:0 0 25px;color:var(--muted);font-size:16px;line-height:1.7;max-width:950px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}.card,.panel{background:linear-gradient(145deg,rgba(51,29,40,.98),rgba(29,20,31,.98));border:1px solid #513746;border-radius:18px;box-shadow:0 14px 32px #09060b55}.card{padding:19px}.card .label{font-size:12px;color:var(--muted);margin-bottom:8px}.card .num{font-size:31px;font-weight:900}.card .sub{font-size:12px;color:var(--muted);margin-top:7px}.orange{color:var(--heat2)}.blue{color:var(--night2)}.purple{color:#b6aaff}.panel{padding:22px;margin-top:16px}.panel h2{font-size:20px;margin:0 0 5px}.panel .desc{color:var(--muted);font-size:13px;margin-bottom:16px}.insight{margin-top:16px;padding:14px 16px;border-radius:12px;background:#291b25;border-left:4px solid var(--accent);line-height:1.6;font-size:14px}.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}.chart-wrap{width:100%;overflow-x:auto;background:#171019;border-radius:13px;padding:8px}.chart-wrap svg{display:block;min-width:900px;width:100%;height:auto}.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.table-wrap{overflow:auto;max-height:490px;border-radius:12px;border:1px solid #4c3441}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:13px 14px;text-align:center;border-bottom:1px solid #49313f}th{position:sticky;top:0;background:#37202c;color:#ffe6ca}tr:hover td{background:#2d1c27}td:first-child{font-weight:700}.winner{color:var(--night2);font-weight:800}.selector-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}label{font-weight:700}select{background:#211620;color:white;border:1px solid #6d4b60;border-radius:10px;padding:11px 42px 11px 14px;font:inherit}.ratio-layout{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:center}.donut{width:280px;height:280px;border-radius:50%;display:grid;place-items:center;margin:auto;position:relative}.donut:after{content:"";position:absolute;width:170px;height:170px;background:#20151f;border-radius:50%}.donut-center{position:relative;z-index:1;text-align:center}.donut-center strong{display:block;font-size:35px}.bar-compare{display:grid;gap:18px}.meter-label{display:flex;justify-content:space-between;margin-bottom:7px}.meter{height:28px;border-radius:8px;background:#130e15;overflow:hidden}.fill{height:100%;border-radius:8px;transition:width .45s ease}.definitions,.tips{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.info{padding:18px;background:#251923;border:1px solid #503544;border-radius:15px}.info h3{margin:0 0 8px;font-size:17px}.info p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}.cause-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.cause{padding:18px;border-radius:15px;background:linear-gradient(155deg,#37202b,#211620);border:1px solid #5b3b4b}.cause .icon{font-size:29px}.cause h3{margin:8px 0}.cause p{color:var(--muted);line-height:1.65;font-size:14px}.warning{background:#3c202a;border:1px solid #7b4356;border-radius:14px;padding:16px;margin-top:18px;line-height:1.65}.footer-note{text-align:right;color:#98858f;font-size:11px;margin-top:24px}.menu-toggle{display:none}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}.source{position:static;margin-top:18px}.nav{grid-template-columns:repeat(5,1fr)}.nav button{text-align:center;padding:10px 5px}.main{padding:26px 20px}.cards{grid-template-columns:repeat(2,1fr)}.two-col,.ratio-layout{grid-template-columns:1fr}.cause-grid{grid-template-columns:1fr}.page h1{font-size:30px}}@media(max-width:650px){.nav{grid-template-columns:1fr 1fr}.cards,.definitions,.tips{grid-template-columns:1fr}.main{padding:20px 14px}.page h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">서울의 <span>낮 더위</span>와<br><span style="color:var(--night2)">밤 더위</span></div>
+  <div class="period">1977–2025 · 49년 기록</div>
+  <nav class="nav" aria-label="페이지 이동">
+    <button class="active" data-page="summary">📌 한눈에 보기</button>
+    <button data-page="yearly">📊 연도별 추이</button>
+    <button data-page="decade">🗓️ 10년 비교</button>
+    <button data-page="explore">🔍 연도 탐색</button>
+    <button data-page="action">🌙 원인과 대비</button>
+  </nav>
+  <div class="source">자료: 기상자료개방포털<br>서울 폭염일수·열대야일수<br>기준: 폭염 최고기온 33℃ 이상, 열대야 밤 최저기온 25℃ 이상</div>
+</aside>
+<main class="main">
+<section class="page active" id="summary">
+  <div class="eyebrow">PAGE 1 · SUMMARY</div>
+  <h1>낮 더위와 밤 더위,<br>무엇이 더 늘었을까?</h1>
+  <p class="lead">서울의 49년 기록을 보면 해마다 차이는 크지만, 최근에는 열대야가 폭염보다 많은 해가 이어지고 있습니다. 낮의 최고기온과 밤의 최저기온은 서로 다른 기준이므로, 두 지표를 함께 살펴야 여름 더위를 더 온전히 이해할 수 있습니다.</p>
+  <div class="cards">
+    <div class="card"><div class="label">전체 기간</div><div class="num">49<span style="font-size:16px">년</span></div><div class="sub">1977년부터 2025년까지</div></div>
+    <div class="card"><div class="label">열대야가 더 많았던 해</div><div class="num blue" id="nightWinCount">-</div><div class="sub">폭염일수보다 열대야일수가 많음</div></div>
+    <div class="card"><div class="label">최다 폭염</div><div class="num orange" id="maxHeat">-</div><div class="sub" id="maxHeatYear">-</div></div>
+    <div class="card"><div class="label">최다 열대야</div><div class="num blue" id="maxNight">-</div><div class="sub" id="maxNightYear">-</div></div>
+  </div>
+  <div class="two-col">
+    <div class="panel"><h2>초기 10년과 최근 9년</h2><div class="desc">1977–1986과 2017–2025의 연평균 비교</div><div id="summaryCompare"></div></div>
+    <div class="panel"><h2>핵심 읽기</h2><div class="definitions"><div class="info"><h3 class="orange">☀️ 폭염일</h3><p>하루 최고기온이 33℃ 이상인 날입니다. 주로 낮 시간의 강한 더위를 나타냅니다.</p></div><div class="info"><h3 class="blue">🌙 열대야</h3><p>밤 최저기온이 25℃ 이상인 날입니다. 수면과 야간 회복을 방해할 수 있습니다.</p></div></div><div class="insight" id="summaryInsight"></div></div>
+  </div>
+  <div class="footer-note">※ 일수는 기상자료개방포털의 연도별 연합계 사용</div>
+</section>
+
+<section class="page" id="yearly">
+  <div class="eyebrow">PAGE 2 · YEARLY TREND</div><h1>49년의 두 더위를 나란히 보다</h1>
+  <p class="lead">주황색은 폭염, 보라색은 열대야입니다. 열대야가 폭염보다 많은 해에는 배경에 푸른 표시를 더했습니다.</p>
+  <div class="panel"><div class="legend"><span><i class="dot" style="background:var(--heat)"></i>폭염일수</span><span><i class="dot" style="background:var(--night)"></i>열대야일수</span><span><i class="dot" style="background:#62d9ff55;border:1px solid #62d9ff"></i>열대야 우세 해</span></div><div class="chart-wrap"><svg id="yearChart" viewBox="0 0 1200 500" role="img" aria-label="1977년부터 2025년까지 폭염일수와 열대야일수 막대그래프"></svg></div><div class="insight" id="yearInsight"></div></div>
+</section>
+
+<section class="page" id="decade">
+ <div class="eyebrow">PAGE 3 · PERIOD COMPARISON</div><h1>10년 단위 평균으로 두 더위의 증가를 비교하다</h1><p class="lead">연도별 변동을 줄이기 위해 1977년부터 10년 단위 평균을 계산했습니다. 폭염과 열대야는 서로 다른 그래프에 표시하되, 비교가 공정하도록 두 그래프의 세로축을 모두 0~30일로 통일했습니다. 마지막 구간은 2017–2025년의 9년 평균입니다.</p>
+ <div class="panel"><h2>시기별 평균 일수</h2><div class="desc">단위: 일/년, 소수 첫째 자리 반올림 · 비율은 연도 탐색 페이지에서만 확인할 수 있습니다.</div><div class="table-wrap"><table><thead><tr><th>기간</th><th>연수</th><th>평균 폭염일수</th><th>평균 열대야일수</th></tr></thead><tbody id="decadeTable"></tbody></table></div></div>
+ <div class="two-col">
+  <div class="panel"><h2 class="orange">☀️ 폭염일수 변화</h2><div class="desc">10년 단위 연평균 폭염일수</div><div class="chart-wrap"><svg id="heatTrendChart" viewBox="0 0 620 400" role="img" aria-label="시기별 평균 폭염일수 증가 그래프" style="min-width:560px"></svg></div><div class="insight" id="heatTrendInsight"></div></div>
+  <div class="panel"><h2 class="blue">🌙 열대야일수 변화</h2><div class="desc">10년 단위 연평균 열대야일수</div><div class="chart-wrap"><svg id="nightTrendChart" viewBox="0 0 620 400" role="img" aria-label="시기별 평균 열대야일수 증가 그래프" style="min-width:560px"></svg></div><div class="insight" id="nightTrendInsight"></div></div>
+ </div>
+ <div class="insight"><b>두 그래프를 함께 읽으면:</b> 초기 10년에서 최근 9년까지 폭염 평균은 <b>약 13.3일</b>, 열대야 평균은 <b>약 20.6일</b> 증가했습니다. 이 구간 비교에서는 열대야의 절대 증가량이 더 크지만, 모든 중간 시기에 일정한 속도로 증가한 것은 아닙니다.</div>
+</section>
+
+<section class="page" id="explore">
+ <div class="eyebrow">PAGE 4 · YEAR EXPLORER</div><h1>한 해를 골라 두 더위의 비율을 확인하세요</h1><p class="lead">같은 해에도 낮과 밤의 더위는 다르게 나타납니다. 연도를 선택하면 실제 일수와 구성 비율을 즉시 확인할 수 있습니다.</p>
+ <div class="panel"><div class="selector-row"><label for="yearSelect">연도 선택</label><select id="yearSelect" aria-label="분석할 연도 선택"></select></div><div class="ratio-layout"><div><div class="donut" id="donut"><div class="donut-center"><strong id="selectedRatio">-</strong><span>열대야 ÷ 폭염</span></div></div></div><div class="bar-compare"><div><div class="meter-label"><strong class="orange">폭염일수</strong><span id="selectedHeat">-</span></div><div class="meter"><div class="fill" id="heatFill" style="background:linear-gradient(90deg,#ff5e3a,#ffb15b)"></div></div></div><div><div class="meter-label"><strong class="blue">열대야일수</strong><span id="selectedNight">-</span></div><div class="meter"><div class="fill" id="nightFill" style="background:linear-gradient(90deg,#7668ff,#62d9ff)"></div></div></div><div class="insight" id="selectedInsight" aria-live="polite"></div></div></div></div>
+</section>
+
+<section class="page" id="action">
+ <div class="eyebrow">PAGE 5 · CAUSES & ACTION</div><h1>밤이 식지 않는 이유는 하나가 아니다</h1><p class="lead">자료는 현상의 변화를 보여 주지만 원인을 하나로 확정하지는 않습니다. 장기적인 기온 상승, 도시의 구조, 해마다 달라지는 기상 조건이 함께 영향을 줄 수 있습니다.</p>
+ <div class="cause-grid"><div class="cause"><div class="icon">🌍</div><h3>장기적인 기온 상승</h3><p>지구 평균기온 상승은 더운 날과 밤이 나타날 수 있는 배경 조건을 높입니다. 다만 서울의 연도별 일수 변화 전체를 이 요인 하나만으로 설명할 수는 없습니다.</p></div><div class="cause"><div class="icon">🏙️</div><h3>도시열섬</h3><p>아스팔트와 건물은 낮에 받은 에너지를 저장했다가 밤에 천천히 방출합니다. 녹지 부족과 인공열도 도심이 밤에 식는 것을 방해할 수 있습니다.</p></div><div class="cause"><div class="icon">☁️</div><h3>해마다 다른 날씨</h3><p>구름, 습도, 바람, 강수, 기압 배치에 따라 같은 여름에도 폭염과 열대야 일수는 크게 달라질 수 있습니다.</p></div></div>
+ <div class="panel"><h2>오늘 밤 실천할 수 있는 대비</h2><div class="tips"><div class="info"><h3>🪟 안전하게 환기하기</h3><p>바깥 기온이 실내보다 낮을 때 맞통풍을 활용하고, 한낮에는 햇빛을 차단합니다.</p></div><div class="info"><h3>❄️ 침실 온도 관리</h3><p>에어컨이나 선풍기를 무리하지 않는 범위에서 사용하고, 냉방기기는 정기적으로 점검합니다.</p></div><div class="info"><h3>💧 수분 보충</h3><p>갈증을 느끼기 전에도 물을 나누어 마시고, 술과 과도한 카페인은 피합니다.</p></div><div class="info"><h3>🤝 취약계층 살피기</h3><p>노인, 영유아, 만성질환자, 야외 노동자 등 더위에 취약한 이웃의 상태를 확인합니다.</p></div></div><div class="warning"><strong>이상 증상이 나타나면</strong><br>심한 어지럼증, 두통, 메스꺼움, 의식 저하가 있으면 시원한 곳으로 이동하고 몸을 식히며, 위급할 때는 119에 도움을 요청하세요.</div></div>
+ <div class="footer-note">이 페이지는 교육 목적의 데이터 시각화이며 개인 의료 진단을 제공하지 않습니다.</div>
+</section>
+</main></div>
+<script>
+const data=[
+[1977,11,8],[1978,13,14],[1979,0,2],[1980,0,0],[1981,5,8],[1982,6,3],[1983,5,7],[1984,8,11],[1985,11,10],[1986,0,1],[1987,0,0],[1988,13,7],[1989,4,4],[1990,11,4],[1991,4,2],[1992,0,3],[1993,0,0],[1994,29,36],[1995,3,16],[1996,7,14],[1997,16,17],[1998,0,3],[1999,14,8],[2000,18,10],[2001,4,9],[2002,3,4],[2003,0,1],[2004,10,13],[2005,6,11],[2006,7,10],[2007,4,14],[2008,3,9],[2009,4,4],[2010,2,15],[2011,3,4],[2012,14,20],[2013,2,23],[2014,10,6],[2015,8,12],[2016,24,32],[2017,13,19],[2018,35,29],[2019,15,17],[2020,4,13],[2021,18,21],[2022,10,24],[2023,19,25],[2024,33,48],[2025,28,47]
+].map(([year,heat,night])=>({year,heat,night}));
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+$$('.nav button').forEach(btn=>btn.addEventListener('click',()=>{$$('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');$$('.page').forEach(p=>p.classList.remove('active'));$('#'+btn.dataset.page).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}));
+const avg=arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
+const fmt=n=>n.toFixed(1);
+const nightWins=data.filter(d=>d.night>d.heat).length;
+const maxH=data.reduce((a,b)=>b.heat>a.heat?b:a), maxN=data.reduce((a,b)=>b.night>a.night?b:a);
+$('#nightWinCount').innerHTML=nightWins+'<span style="font-size:16px">개년</span>';$('#maxHeat').innerHTML=maxH.heat+'<span style="font-size:16px">일</span>';$('#maxHeatYear').textContent=maxH.year+'년';$('#maxNight').innerHTML=maxN.night+'<span style="font-size:16px">일</span>';$('#maxNightYear').textContent=maxN.year+'년';
+const early=data.slice(0,10), recent=data.slice(-9); const eh=avg(early.map(d=>d.heat)),en=avg(early.map(d=>d.night)),rh=avg(recent.map(d=>d.heat)),rn=avg(recent.map(d=>d.night));
+$('#summaryCompare').innerHTML=`<div class="bar-compare"><div><div class="meter-label"><span>초기 폭염 평균</span><b class="orange">${fmt(eh)}일</b></div><div class="meter"><div class="fill" style="width:${eh/50*100}%;background:var(--heat)"></div></div></div><div><div class="meter-label"><span>최근 폭염 평균</span><b class="orange">${fmt(rh)}일</b></div><div class="meter"><div class="fill" style="width:${rh/50*100}%;background:var(--heat2)"></div></div></div><div><div class="meter-label"><span>초기 열대야 평균</span><b class="blue">${fmt(en)}일</b></div><div class="meter"><div class="fill" style="width:${en/50*100}%;background:var(--night)"></div></div></div><div><div class="meter-label"><span>최근 열대야 평균</span><b class="blue">${fmt(rn)}일</b></div><div class="meter"><div class="fill" style="width:${rn/50*100}%;background:var(--night2)"></div></div></div></div>`;
+$('#summaryInsight').innerHTML=`최근 9년 평균은 폭염 <b>${fmt(rh)}일</b>, 열대야 <b>${fmt(rn)}일</b>입니다. 초기 10년보다 둘 다 많지만, 최근 구간에서는 열대야 평균이 폭염 평균보다 <b>${fmt(rn-rh)}일</b> 많습니다.`;
+function yearlyChart(){const svg=$('#yearChart'),W=1200,H=500,m={l:50,r:20,t:20,b:60},cw=W-m.l-m.r,ch=H-m.t-m.b,max=50,g=cw/data.length;let out='';for(let v=0;v<=50;v+=10){let y=m.t+ch-v/max*ch;out+=`<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="#493541"/><text x="${m.l-10}" y="${y+4}" fill="#bdaab2" font-size="11" text-anchor="end">${v}</text>`}data.forEach((d,i)=>{let x=m.l+i*g;if(d.night>d.heat)out+=`<rect x="${x}" y="${m.t}" width="${g}" height="${ch}" fill="#62d9ff0d"/>`;let hw=Math.max(0,d.heat/max*ch),nw=Math.max(0,d.night/max*ch);out+=`<rect x="${x+g*.12}" y="${m.t+ch-hw}" width="${g*.34}" height="${hw}" rx="2" fill="#ff7a3d"><title>${d.year} 폭염 ${d.heat}일</title></rect><rect x="${x+g*.5}" y="${m.t+ch-nw}" width="${g*.34}" height="${nw}" rx="2" fill="#8b7cff"><title>${d.year} 열대야 ${d.night}일</title></rect>`;if(i%5===0||i===data.length-1)out+=`<text x="${x+g/2}" y="${H-30}" transform="rotate(-45 ${x+g/2} ${H-30})" fill="#bdaab2" font-size="10" text-anchor="end">${d.year}</text>`});svg.innerHTML=out}
+yearlyChart();$('#yearInsight').innerHTML=`49년 중 열대야가 폭염보다 많은 해는 <b>${nightWins}개년</b>입니다. 특히 2024년은 폭염 33일·열대야 48일, 2025년은 폭염 28일·열대야 47일로 밤 더위가 더 많았습니다.`;
+const groups=[[1977,1986],[1987,1996],[1997,2006],[2007,2016],[2017,2025]].map(([s,e])=>{let a=data.filter(d=>d.year>=s&&d.year<=e),h=avg(a.map(d=>d.heat)),n=avg(a.map(d=>d.night));return{label:`${s}–${e}`,count:a.length,h,n,ratio:h===0?null:n/h}});
+$('#decadeTable').innerHTML=groups.map(g=>`<tr><td>${g.label}</td><td>${g.count}년</td><td>${fmt(g.h)}</td><td class="${g.n>g.h?'winner':''}">${fmt(g.n)}</td></tr>`).join('');
+function drawTrendChart(id,key,color,label){
+ const svg=$(id),W=620,H=400,m={l:52,r:20,t:24,b:72},cw=W-m.l-m.r,ch=H-m.t-m.b,max=30;
+ let o='';
+ for(let v=0;v<=30;v+=5){const y=m.t+ch-v/max*ch;o+=`<line x1="${m.l}" y1="${y}" x2="${W-m.r}" y2="${y}" stroke="#493541"/><text x="${m.l-9}" y="${y+4}" fill="#bdaab2" font-size="11" text-anchor="end">${v}</text>`}
+ const pts=groups.map((g,i)=>[m.l+i*cw/(groups.length-1),m.t+ch-g[key]/max*ch]);
+ o+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="4"/>`;
+ pts.forEach((p,i)=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${color}" stroke="#fff" stroke-width="2"><title>${groups[i].label} ${label} ${groups[i][key].toFixed(1)}일</title></circle><text x="${p[0]}" y="${p[1]-14}" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">${groups[i][key].toFixed(1)}</text><text x="${p[0]}" y="${H-36}" fill="#c9b6be" font-size="11" text-anchor="middle">${groups[i].label}</text>`});
+ svg.innerHTML=o;
+}
+drawTrendChart('#heatTrendChart','h','#ff7a3d','폭염');
+drawTrendChart('#nightTrendChart','n','#62d9ff','열대야');
+const heatIncrease=groups.at(-1).h-groups[0].h, nightIncrease=groups.at(-1).n-groups[0].n;
+$('#heatTrendInsight').innerHTML=`초기 10년 평균 <b>${fmt(groups[0].h)}일</b>에서 최근 9년 평균 <b>${fmt(groups.at(-1).h)}일</b>로, 약 <b>${fmt(heatIncrease)}일 증가</b>했습니다.`;
+$('#nightTrendInsight').innerHTML=`초기 10년 평균 <b>${fmt(groups[0].n)}일</b>에서 최근 9년 평균 <b>${fmt(groups.at(-1).n)}일</b>로, 약 <b>${fmt(nightIncrease)}일 증가</b>했습니다.`;
+const sel=$('#yearSelect');sel.innerHTML=data.map(d=>`<option value="${d.year}" ${d.year===2025?'selected':''}>${d.year}년</option>`).join('');
+function updateYear(){const d=data.find(x=>x.year===+sel.value),total=d.heat+d.night,heatPct=total?d.heat/total*100:50,nightPct=total?d.night/total*100:50,ratio=d.heat===0?null:d.night/d.heat,max=Math.max(d.heat,d.night,1);$('#donut').style.background=total?`conic-gradient(var(--heat) 0 ${heatPct}%,var(--night) ${heatPct}% 100%)`:'#493541';$('#selectedRatio').textContent=ratio===null?(d.night>0?'계산 불가':'0.00'):ratio.toFixed(2);$('#selectedHeat').textContent=d.heat+'일';$('#selectedNight').textContent=d.night+'일';$('#heatFill').style.width=(d.heat/max*100)+'%';$('#nightFill').style.width=(d.night/max*100)+'%';let msg=d.heat===0&&d.night>0?`<b>${d.year}년</b>은 폭염이 0일이라 열대야/폭염 비율을 나눗셈으로 계산할 수 없습니다. 열대야는 ${d.night}일이었습니다.`:d.night>d.heat?`<b>${d.year}년</b>은 열대야가 폭염보다 <b>${d.night-d.heat}일</b> 많았습니다.`:d.night<d.heat?`<b>${d.year}년</b>은 폭염이 열대야보다 <b>${d.heat-d.night}일</b> 많았습니다.`:`<b>${d.year}년</b>은 폭염과 열대야가 각각 <b>${d.heat}일</b>로 같았습니다.`;$('#selectedInsight').innerHTML=msg}sel.addEventListener('change',updateYear);updateYear();
+</script>
+</body></html>

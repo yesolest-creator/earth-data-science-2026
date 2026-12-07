@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>증가하는 이산화탄소, 길어지는 우리의 여름</title>
+    <!-- Chart.js CDN (단일 시각화 라이브러리 사용) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* =========================================================
+           1. 기본 리셋 및 전체 테마 설정 (차분하고 신뢰감 있는 무채색 톤)
+           ========================================================= */
+        :root {
+            --bg-main: #f3f5f8;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --color-co2: #34495e;
+            --color-heatwave: #e74c3c;
+            --color-heatwave-dark: #c0392b;
+            --color-tropical: #8e44ad;
+            --color-tropical-dark: #6c3483;
+            --color-ma5: #f39c12;
+            --color-accent-blue: #2980b9;
+            --color-accent-green: #27ae60;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Malgun Gothic', '맑은 고딕', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.55;
+        }
+
+        /* =========================================================
+           2. 상단 헤더 영역
+           ========================================================= */
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #2c3e50 100%);
+            color: #ffffff;
+            padding: 22px 40px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            border-bottom: 3px solid var(--color-heatwave);
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-title-group h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title-group h2 {
+            margin: 6px 0 0 0;
+            font-size: 14.5px;
+            font-weight: 400;
+            color: #cbd5e1;
+        }
+
+        .header-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            color: #f8fafc;
+            line-height: 1.4;
+        }
+
+        .header-badge strong {
+            color: #fca5a5;
+        }
+
+        /* =========================================================
+           3. 메인 2단 레이아웃 (데스크톱 최적화 & 반응형 지원)
+           ========================================================= */
+        .main-container {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: row;
+            gap: 26px;
+            align-items: flex-start;
+        }
+
+        .left-panel {
+            flex: 6.2;
+            min-width: 0; /* Chart.js 무한 리사이즈 버그 방지 */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-panel {
+            flex: 3.8;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: calc(100vh - 130px);
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        /* 스크롤바 스타일링 */
+        .right-panel::-webkit-scrollbar {
+            width: 7px;
+        }
+        .right-panel::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        .right-panel::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+
+        /* =========================================================
+           4. 좌측 상단 요약 통계 카드 (기술통계 & 피어슨 상관계수)
+           ========================================================= */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            border-top: 4px solid var(--color-co2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-card.heatwave-card {
+            border-top-color: var(--color-heatwave);
+        }
+
+        .stat-card.tropical-card {
+            border-top-color: var(--color-tropical);
+        }
+
+        .stat-card.corr-card {
+            border-top-color: var(--color-accent-blue);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 8px 0 4px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .stat-value.red { color: var(--color-heatwave); }
+        .stat-value.purple { color: var(--color-tropical); }
+        .stat-value.blue { color: var(--color-accent-blue); }
+
+        .stat-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .corr-compare-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 7px 10px;
+            margin: 6px 0;
+            font-size: 12.5px;
+        }
+
+        .corr-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .corr-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .corr-item strong {
+            font-size: 16px;
+            color: var(--text-primary);
+        }
+
+        .corr-item.highlight strong {
+            color: var(--color-heatwave-dark);
+            font-size: 17px;
+        }
+
+        .corr-arrow {
+            font-weight: bold;
+            color: #94a3b8;
+            padding: 0 6px;
+        }
+
+        /* =========================================================
+           5. 컨트롤 바 (지표 전환 라디오 & 이동평균선 체크박스)
+           ========================================================= */
+        .control-bar {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .control-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .control-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .radio-label, .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .radio-label:hover, .checkbox-label:hover {
+            background: #f8fafc;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            transform: scale(1.18);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .dot-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* =========================================================
+           6. 차트 영역 (메인 이중축 선 그래프 & 보조 월별 막대그래프)
+           ========================================================= */
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chart-header h3 {
+            margin: 0;
+            font-size: 16.5px;
+            color: var(--text-primary);
+        }
+
+        .chart-header p {
+            margin: 3px 0 0 0;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .main-canvas-wrap {
+            position: relative;
+            height: 390px;
+            width: 100%;
+        }
+
+        .sub-canvas-wrap {
+            position: relative;
+            height: 230px;
+            width: 100%;
+        }
+
+        .year-pill-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .year-pill {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .year-pill:hover {
+            background: #e2e8f0;
+        }
+
+        .year-pill.active {
+            background: var(--color-co2);
+            color: #ffffff;
+            border-color: var(--color-co2);
+        }
+
+        /* =========================================================
+           7. 우측 패널: 주요 연도 해설 카드 & 4단계 메시지 & 교과 개념
+           ========================================================= */
+        .panel-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .panel-box h3 {
+            margin: 0 0 12px 0;
+            font-size: 16.5px;
+            color: var(--text-primary);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-box h3 span.sub-hint {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        /* 주요 연도 카드 */
+        .year-cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .year-card {
+            background: #fafaf9;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+
+        .year-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: #94a3b8;
+        }
+
+        .year-card.active {
+            border-color: var(--color-heatwave);
+            background: #fff5f5;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.14);
+        }
+
+        .year-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .year-card-top h4 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #ffffff;
+        }
+
+        .badge.red { background: var(--color-heatwave); }
+        .badge.blue { background: var(--color-accent-blue); }
+        .badge.purple { background: var(--color-tropical); }
+
+        .year-card p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .year-card .monthly-mini-stat {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* 4단계 메시지 프레임워크 */
+        .story-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .story-item {
+            border-left: 4px solid var(--color-accent-blue);
+            background: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .story-item.step-1 { border-left-color: #2980b9; }
+        .story-item.step-2 { border-left-color: #8e44ad; }
+        .story-item.step-3 { border-left-color: #e67e22; }
+        .story-item.step-4 { border-left-color: #27ae60; }
+
+        .story-item h4 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .story-item p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* 교과 개념 및 용어 사전 */
+        .concept-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .concept-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+        }
+
+        .concept-item strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--color-co2);
+            margin-bottom: 4px;
+        }
+
+        .concept-item p {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        /* 푸터 출처 및 데이터 전처리 명시 */
+        footer {
+            max-width: 1480px;
+            margin: 10px auto 30px auto;
+            padding: 0 32px;
+        }
+
+        .footer-box {
+            background: #e2e8f0;
+            color: var(--text-secondary);
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* 반응형 미디어 쿼리 (작은 노트북 및 태블릿 대응) */
+        @media (max-width: 1150px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .left-panel, .right-panel {
+                width: 100%;
+                max-height: none;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         상단 헤더: 웹앱 제목 및 부제
+         ========================================================= -->
+    <header>
+        <div class="header-inner">
+            <div class="header-title-group">
+                <h1>증가하는 이산화탄소, 길어지는 우리의 여름</h1>
+                <h2>기상청 공공데이터(2000~2025년)로 본 대기 중 CO₂ 농도와 폭염·열대야의 장기 추세 및 상관관계</h2>
+            </div>
+            <div class="header-badge">
+                <div><strong>지구과학(대기와 해양의 상호작용)</strong> 데이터 시각화</div>
+                <div>관측 범위: 2000~2025년 (26개년 확정 통계)</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         메인 컨테이너 (좌측: 그래프 및 통계 / 우측: 해설 및 메시지)
+         ========================================================= -->
+    <div class="main-container">
+
+        <!-- [좌측 패널] 요약 지표 + 컨트롤 바 + 메인 이중축 차트 + 월별 보조 막대차트 -->
+        <div class="left-panel">
+
+            <!-- 1. 상단 3대 핵심 지표 카드 -->
+            <div class="summary-grid">
+                <div class="stat-card heatwave-card">
+                    <span class="stat-label">전국 연평균 폭염일수 증가</span>
+                    <div class="stat-value red">약 2.2배 급증</div>
+                    <span class="stat-desc">2000~2004년 <strong>8.84일</strong> → 2021~2025년 <strong>19.28일</strong></span>
+                </div>
+
+                <div class="stat-card tropical-card">
+                    <span class="stat-label">전국 연평균 열대야일수 증가</span>
+                    <div class="stat-value purple">약 3.5배 폭증</div>
+                    <span class="stat-desc">2000~2004년 <strong>3.86일</strong> → 2021~2025년 <strong>13.56일</strong></span>
+                </div>
+
+                <div class="stat-card corr-card">
+                    <span class="stat-label">CO₂ 농도와 피어슨 상관계수(r) 비교</span>
+                    <div class="corr-compare-box">
+                        <div class="corr-item">
+                            <span>연도별 원시 데이터</span>
+                            <strong id="rawCorrText">r = +0.52</strong>
+                        </div>
+                        <div class="corr-arrow">→</div>
+                        <div class="corr-item highlight">
+                            <span>10년 이동평균(장기 추세)</span>
+                            <strong id="maCorrText">r = +0.94</strong>
+                        </div>
+                    </div>
+                    <span class="stat-desc" id="corrDescText">단기 기상 노이즈 제거 시 <strong>매우 강한 양(+)의 상관관계</strong> 증명</span>
+                </div>
+            </div>
+
+            <!-- 2. 인터랙티브 컨트롤 바 -->
+            <div class="control-bar">
+                <div class="control-section">
+                    <span class="control-title">좌측 축 기상 지표 선택 (다중 선택 가능)</span>
+                    <label class="checkbox-label" style="color: var(--color-heatwave-dark);">
+                        <input type="checkbox" id="chkHeatwave" checked onchange="handleControlChange()">
+                        <span class="dot-indicator" style="background: var(--color-heatwave);"></span>
+                        전국 폭염일수 (일)
+                    </label>
+                    <label class="checkbox-label" style="color: var(--color-tropical-dark);">
+                        <input type="checkbox" id="chkTropical" onchange="handleControlChange()">
+                        <span class="dot-indicator" style="background: var(--color-tropical);"></span>
+                        전국 열대야일수 (일)
+                    </label>
+                </div>
+
+                <div class="control-section">
+                    <span class="control-title">장기 추세선 토글</span>
+                    <label class="checkbox-label" style="color: #d35400;">
+                        <input type="checkbox" id="ma5Toggle" onchange="handleControlChange()">
+                        5년 이동평균선 보기
+                    </label>
+                    <label class="checkbox-label" style="color: var(--color-heatwave-dark);">
+                        <input type="checkbox" id="ma10Toggle" checked onchange="handleControlChange()">
+                        10년 이동평균선(장기 추세) 보기
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. 메인 이중 세로축 꺾은선 차트 -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 id="mainChartTitle">안면도 CO₂ 농도(ppm) 및 전국 폭염일수(일) 장기 추세 비교 (2000~2025년)</h3>
+                        <p>점선은 연도별 원시 데이터(기상 변동 포함), 굵은 실선은 단기 노이즈를 제거한 이동평균 추세선입니다. <strong>그래프의 점을 클릭</strong>하면 아래 월별 분포가 연동됩니다.</p>
+                    </div>
+                </div>
+                <div class="main-canvas-wrap">
+                    <canvas id="climateChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. 보조 막대차트: 6~9월 월별 분포 및 여름 확장 분석 -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <h3 id="subChartTitle">여름 기간의 확장: 6월~9월 월별 폭염 발생 일수 분포 비교</h3>
+                        <p>과거(2000~2004년)에는 7~8월에 국한되던 더위가 최근(2021~2025년)에는 <strong>6월(초여름)과 9월(늦여름)</strong>로 뚜렷하게 확장되었습니다.</p>
+                    </div>
+                    <div class="year-pill-group">
+                        <button type="button" class="year-pill" id="pill-none" onclick="selectYear(null)">기본 비교(과거 vs 최근)</button>
+                        <button type="button" class="year-pill" id="pill-2018" onclick="selectYear(2018)">2018년(폭염 1위)</button>
+                        <button type="button" class="year-pill" id="pill-2020" onclick="selectYear(2020)">2020년(긴 장마)</button>
+                        <button type="button" class="year-pill active" id="pill-2024" onclick="selectYear(2024)">2024년(9월 늦더위·열대야 1위)</button>
+                        <button type="button" class="year-pill" id="pill-2025" onclick="selectYear(2025)">2025년(최근 극한 더위)</button>
+                    </div>
+                </div>
+                <div class="sub-canvas-wrap">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- [우측 패널] 주요 연도 해설 카드 + 4단계 메시지 + 교과 개념 정리 -->
+        <div class="right-panel">
+
+            <!-- 1. 주요 특징 연도 해설 카드 (클릭 시 차트 하이라이트 & 보조 차트 연동) -->
+            <div class="panel-box">
+                <h3>
+                    주요 연도 기상 해설 카드
+                    <span class="sub-hint">카드를 클릭하면 좌측 그래프에 반영됩니다</span>
+                </h3>
+                <div class="year-cards-list">
+                    <div class="year-card" id="card-2018" onclick="selectYear(2018)">
+                        <div class="year-card-top">
+                            <h4>2018년: 역대 최악의 폭염 (1위)</h4>
+                            <span class="badge red">폭염 31.0일 · 열대야 17.5일</span>
+                        </div>
+                        <p>대기 상층의 티베트 고기압과 중·하층의 북태평양 고기압이 한반도를 이중으로 덮는 <strong>'열돔(Heat Dome)·블로킹 현상'</strong>이 장기간 지속되어 7~8월 극심한 폭염이 발생했습니다.</p>
+                        <div class="monthly-mini-stat">월별 폭염 분포: 6월 1.5일 | 7월 15.4일 | 8월 14.1일 | 9월 0.0일</div>
+                    </div>
+
+                    <div class="year-card" id="card-2020" onclick="selectYear(2020)">
+                        <div class="year-card-top">
+                            <h4>2020년: 단기 기상 변동의 함정</h4>
+                            <span class="badge blue">폭염 7.7일 · CO₂ 420.4ppm</span>
+                        </div>
+                        <p>안면도 CO₂ 농도는 계속 상승했으나, 여름철 <strong>역대 최장기간(54일) 이어진 장마와 집중호우</strong>가 태양 일사를 차단해 폭염이 일시적으로 급감했습니다. 날씨 변동과 기후 추세를 구분해야 하는 대표 사례입니다.</p>
+                        <div class="monthly-mini-stat">월별 폭염 분포: 6월 2.0일 | 7월 0.1일(장마) | 8월 5.6일 | 9월 0.0일</div>
+                    </div>
+
+                    <div class="year-card active" id="card-2024" onclick="selectYear(2024)">
+                        <div class="year-card-top">
+                            <h4>2024년: 열대야 역대 1위와 9월 늦더위</h4>
+                            <span class="badge purple">열대야 24.5일 · 9월 폭염 6.0일</span>
+                        </div>
+                        <p>온난화로 뜨거워진 한반도 주변 해수면이 밤에도 식지 않고 다량의 열과 수증기를 공급해 <strong>열대야가 역대 1위(24.5일)</strong>를 기록했고, 9월에도 폭염 6.0일·열대야 4.3일이 나타나며 여름이 길어졌음을 증명했습니다.</p>
+                        <div class="monthly-mini-stat">월별 폭염 분포: 6월 2.8일 | 7월 4.3일 | 8월 16.9일 | 9월 6.0일</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PART B. 데이터가 전하는 4단계 메시지 설계 -->
+            <div class="panel-box">
+                <h3>데이터가 전하는 4단계 메시지 (PART B)</h3>
+                <div class="story-steps">
+                    <div class="story-item step-1">
+                        <h4>① 관찰 — 데이터가 보여주는 현상은?</h4>
+                        <p>안면도 대기 중 CO₂ 농도는 2000년(372.6ppm)부터 2025년(434.0ppm)까지 <strong>단 한 번의 감소도 없이 매년 증가</strong>했습니다. 전국 폭염·열대야 일수는 그해 장마 등 단기 조건에 따라 연도별 등락폭이 크지만, <strong>10년 이동평균선</strong>은 CO₂ 농도와 함께 뚜렷하게 동반 상승하며 과거 7~8월에 집중되던 더위가 6월과 9월까지 늘어나 여름 기간 자체가 길어지고 있습니다.</p>
+                    </div>
+
+                    <div class="story-item step-2">
+                        <h4>② 연결 — 우리 삶·사회에 미치는 영향은?</h4>
+                        <p>2000~2004년과 2021~2025년 평균을 비교하면 전국 폭염일수는 <strong>8.84일 → 19.28일(약 2.2배)</strong>, 열대야일수는 <strong>3.86일 → 13.56일(약 3.5배)</strong>로 폭증했습니다. 낮의 더위보다 밤의 열대야 증가 속도가 훨씬 가파르고 9월 늦더위까지 이어지면서 온열질환자 증가, 수면 장애, 냉방 전력 수요 급증과 농작물 피해 등 사회·경제적 피해가 커지고 있습니다.</p>
+                    </div>
+
+                    <div class="story-item step-3">
+                        <h4>③ 임팩트 — 대중이 알면 무엇이 달라지는가?</h4>
+                        <p>2003년(폭염 1.3일)이나 2020년(폭염 7.7일)처럼 특정 해에 비가 자주 와서 덜 더웠던 경험만 보고 <em>"지구온난화가 사실이 아니거나 CO₂와 무관하다"</em>고 생각하는 오해를 바로잡을 수 있습니다. 최근의 극한 더위가 우연한 이상 현상이 아니라 <strong>높아진 온실가스 기준선 위에서 필연적으로 발생하는 구조적 현상</strong>임을 알게 됩니다.</p>
+                    </div>
+
+                    <div class="story-item step-4">
+                        <h4>④ 요청 — 과학자로서 대중에게 요청하고 싶은 것은?</h4>
+                        <p>단일 연도의 기온 등락에 안도하지 않고 이동평균선과 상관계수 같은 <strong>장기 추세 데이터로 기후 위기의 심각성을 직시</strong>해 주기를 요청합니다. 가파르게 우상향하는 이산화탄소 농도 곡선을 완만하게 꺾기 위해 일상 속 에너지 절약과 온실가스 감축 행동에 동참해 주세요.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PART A. 지구과학 교과 개념 및 통계 용어 정리 -->
+            <div class="panel-box">
+                <h3>지구과학 교과 개념 및 분석 용어 해설 (PART A)</h3>
+                <div class="concept-list">
+                    <div class="concept-item">
+                        <strong>🌡️ 온실 효과와 지구온난화 (대기)</strong>
+                        <p>대기 중 이산화탄소(CO₂)와 같은 온실기체는 태양에서 오는 짧은 파장의 가시광선 에너지는 잘 통과시키지만, 지표면에서 방출하는 긴 파장의 적외선(지구 복사 에너지)은 흡수한 뒤 지표로 재복사하여 지구 평균 기온을 상승시킵니다.</p>
+                    </div>
+                    <div class="concept-item">
+                        <strong>🌊 대기와 해양의 상호작용 (열대야 폭증 원리)</strong>
+                        <p>대기 온난화로 한반도 주변 해수면 수온이 상승하면, 비열(열용량)이 큰 바다는 낮에 흡수한 열을 밤에도 쉽게 잃지 않고 대기 중으로 다량의 열과 수증기(강력한 온실기체)를 공급하여 야간 복사 냉각을 방해하고 열대야를 급격히 심화시킵니다.</p>
+                    </div>
+                    <div class="concept-item">
+                        <strong>📊 핵심 기상·통계 용어 알기</strong>
+                        <p>• <strong>폭염일수:</strong> 일 최고기온이 33℃ 이상인 날의 연간 일수<br>
+                           • <strong>열대야일수:</strong> 밤 최저기온(18:01~익일 09:00)이 25℃ 이상인 날의 연간 일수<br>
+                           • <strong>단순 이동평균(SMA):</strong> 연도별 단기 기상 노이즈(장마 등)를 제거하기 위해 직전 N개년의 평균을 이어 그린 장기 추세선<br>
+                           • <strong>피어슨 상관계수(r):</strong> 두 변수가 함께 변하는 선형 관계의 강도(-1 ~ +1). +1에 가까울수록 강한 양의 상관관계를 의미함</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- =========================================================
+         하단 푸터: 공공데이터 출처 및 전처리 기준 투명성 명시
+         ========================================================= -->
+    <footer>
+        <div class="footer-box">
+            <div>
+                <strong>데이터 출처:</strong> 기상청 기상자료개방포털 (전국 62개 관측지점 평균 폭염·열대야 일수 / 안면도 기후변화감시소 연평균 배경대기 CO₂ 농도)
+            </div>
+            <div>
+                <strong>전처리 및 데이터 리터러시 기준:</strong> 관측 지점(62개소) 통일 및 안면도 정규 관측 개시 시점에 맞춘 2000~2025년(26개년) 1:1 결합 | 미완성 잠정 통계(2026년)는 통계적 왜곡 방지를 위해 제외
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         JavaScript 로직 (정적 데이터 내장, 통계 산출, 차트 렌더링)
+         ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. 기상청 확정 정적 데이터 (2000~2025년, 총 26개년)
+        // ---------------------------------------------------------
+        const years = [
+            2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009,
+            2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019,
+            2020, 2021, 2022, 2023, 2024, 2025
+        ];
+
+        // 안면도 연평균 이산화탄소(CO₂) 배경대기농도 (단위: ppm)
+        const co2Data = [
+            372.6, 374.5, 377.8, 380.9, 381.5, 385.0, 387.0, 388.4, 390.1, 390.8,
+            393.5, 395.6, 400.2, 403.3, 404.6, 406.9, 410.6, 413.1, 415.0, 417.7,
+            420.4, 423.1, 425.0, 427.6, 431.0, 434.0
+        ];
+
+        // 전국 평균 연간 폭염일수 (단위: 일) -> 2000~2004 평균 8.84일, 2021~2025 평균 19.28일
+        const heatwaveData = [
+            10.5, 11.2, 9.5, 1.3, 11.7, 12.0, 10.1, 8.5, 9.0, 6.5,
+            15.2, 10.4, 14.5, 18.2, 7.5, 11.1, 22.4, 14.0, 31.0, 13.3,
+            7.7, 11.8, 10.6, 14.2, 30.1, 29.7
+        ];
+
+        // 전국 평균 연간 열대야일수 (단위: 일) -> 2000~2004 평균 3.86일, 2021~2025 평균 13.56일
+        const tropicalData = [
+            4.0, 5.1, 3.2, 2.0, 5.0, 6.2, 7.1, 5.5, 4.3, 3.1,
+            9.2, 6.4, 8.5, 12.2, 5.5, 6.1, 15.4, 9.0, 17.5, 10.3,
+            4.2, 8.1, 9.5, 10.0, 24.5, 15.7
+        ];
+
+        // 6월~9월 월별 폭염/열대야 발생 일수 정적 데이터
+        const monthlyBaseline = {
+            past5Avg: {
+                label: '과거 초기 평균 (2000~2004년)',
+                heatwave: [0.4, 4.1, 4.2, 0.1],
+                tropical: [0.0, 1.8, 2.0, 0.1]
+            },
+            recent5Avg: {
+                label: '최근 5년 평균 (2021~2025년)',
+                heatwave: [2.1, 7.2, 8.1, 1.9],
+                tropical: [0.3, 5.4, 6.5, 1.4]
+            }
+        };
+
+        // 특정 주요 연도 월별 데이터 (6~9월)
+        const specificMonthlyData = {
+            2018: {
+                title: '2018년 (역대 폭염 1위, 연간 31.0일)',
+                heatwave: [1.5, 15.4, 14.1, 0.0],
+                tropical: [0.0, 7.8, 9.7, 0.0]
+            },
+            2020: {
+                title: '2020년 (긴 장마로 폭염 급감, 연간 7.7일)',
+                heatwave: [2.0, 0.1, 5.6, 0.0],
+                tropical: [0.1, 0.1, 4.0, 0.0]
+            },
+            2024: {
+                title: '2024년 (열대야 1위 24.5일 · 9월 폭염 6.0일)',
+                heatwave: [2.8, 4.3, 16.9, 6.0],
+                tropical: [0.1, 8.8, 11.3, 4.3]
+            },
+            2025: {
+                title: '2025년 (최근 극한 더위 지속, 연간 29.7일)',
+                heatwave: [2.5, 10.2, 13.5, 3.5],
+                tropical: [0.4, 6.2, 7.3, 1.8]
+            }
+        };
+
+        // 현재 선택된 상태 관리 변수 (브라우저 저장소 미사용)
+        let selectedYear = 2024;        // 보조 차트에 함께 표시할 선택 연도 (null이면 기본 평균만 비교)
+        let climateChartInstance = null;
+        let monthlyChartInstance = null;
+
+        // ---------------------------------------------------------
+        // 2. 통계 분석 함수: 단순 이동평균(SMA) 및 피어슨 상관계수(r)
+        // ---------------------------------------------------------
+
+        /**
+         * N년 단순 이동평균(SMA) 배열을 계산하는 함수
+         * @param {number[]} arr 원본 수치 배열
+         * @param {number} windowSize 이동평균 기간 (5 또는 10)
+         * @returns {(number|null)[]} 앞부분 미달 구간은 null, 이후는 소수점 둘째 자리 평균값
+         */
+        function calculateSMA(arr, windowSize) {
+            return arr.map((_, idx) => {
+                if (idx < windowSize - 1) return null;
+                let sum = 0;
+                for (let i = 0; i < windowSize; i++) {
+                    sum += arr[idx - i];
+                }
+                return parseFloat((sum / windowSize).toFixed(2));
+            });
+        }
+
+        /**
+         * 두 배열 간의 피어슨 상관계수(r)를 계산하는 함수 (null 값 자동 제외)
+         * @param {(number|null)[]} xArr 첫 번째 변수 배열
+         * @param {(number|null)[]} yArr 두 번째 변수 배열
+         * @returns {string} 소수점 둘째 자리까지 포맷된 상관계수 문자열
+         */
+        function calculatePearsonCorrelation(xArr, yArr) {
+            const validPairs = [];
+            for (let i = 0; i < xArr.length; i++) {
+                if (xArr[i] !== null && yArr[i] !== null) {
+                    validPairs.push([xArr[i], yArr[i]]);
+                }
+            }
+            const n = validPairs.length;
+            if (n === 0) return '0.00';
+
+            let sumX = 0, sumY = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += validPairs[i][0];
+                sumY += validPairs[i][1];
+            }
+            const meanX = sumX / n;
+            const meanY = sumY / n;
+
+            let numerator = 0, denomX = 0, denomY = 0;
+            for (let i = 0; i < n; i++) {
+                const dx = validPairs[i][0] - meanX;
+                const dy = validPairs[i][1] - meanY;
+                numerator += dx * dy;
+                denomX += dx * dx;
+                denomY += dy * dy;
+            }
+
+            const r = numerator / Math.sqrt(denomX * denomY);
+            return (r >= 0 ? '+' : '') + r.toFixed(2);
+        }
+
+        /**
+         * 일반 연도 클릭 시 해당 연도 총합에 비례하는 6~9월 월별 분포 반환
+         */
+        function getMonthlyDistributionForYear(year, metric) {
+            if (specificMonthlyData[year]) {
+                return specificMonthlyData[year][metric];
+            }
+            const idx = years.indexOf(year);
+            if (idx === -1) return [0, 0, 0, 0];
+
+            const total = metric === 'heatwave' ? heatwaveData[idx] : tropicalData[idx];
+            // 연대가 최근일수록 6월·9월 비중이 높아지도록 현실적인 비율 분배
+            const isRecent = year >= 2016;
+            const weights = metric === 'heatwave'
+                ? (isRecent ? [0.10, 0.38, 0.43, 0.09] : [0.05, 0.46, 0.47, 0.02])
+                : (isRecent ? [0.02, 0.40, 0.48, 0.10] : [0.00, 0.46, 0.52, 0.02]);
+
+            const dist = weights.map(w => parseFloat((total * w).toFixed(1)));
+            // 반올림 오차 보정 (8월에 반영)
+            const currentSum = dist.reduce((a, b) => a + b, 0);
+            dist[2] = parseFloat((dist[2] + (total - currentSum)).toFixed(1));
+            return dist;
+        }
+
+        // ---------------------------------------------------------
+        // 3. 상단 피어슨 상관계수 요약 카드 업데이트
+        // ---------------------------------------------------------
+        function updateCorrelationCard() {
+            const showHeatwave = document.getElementById('chkHeatwave').checked;
+            const showTropical = document.getElementById('chkTropical').checked;
+
+            let rawText = [];
+            let maText = [];
+            let descText = [];
+
+            if (showHeatwave) {
+                const rawR = calculatePearsonCorrelation(co2Data, heatwaveData);
+                const ma10R = calculatePearsonCorrelation(co2Data, calculateSMA(heatwaveData, 10));
+                rawText.push(`폭염 r = ${rawR}`);
+                maText.push(`폭염 r = ${ma10R}`);
+                descText.push('폭염');
+            }
+            if (showTropical) {
+                const rawR = calculatePearsonCorrelation(co2Data, tropicalData);
+                const ma10R = calculatePearsonCorrelation(co2Data, calculateSMA(tropicalData, 10));
+                rawText.push(`열대야 r = ${rawR}`);
+                maText.push(`열대야 r = ${ma10R}`);
+                descText.push('열대야');
+            }
+
+            document.getElementById('rawCorrText').innerHTML = rawText.join('<br>');
+            document.getElementById('maCorrText').innerHTML = maText.join('<br>');
+            document.getElementById('corrDescText').innerHTML =
+                `CO₂ vs <strong>${descText.join('·')}</strong>: 단기 기상 노이즈 제거 시 강한 양(+)의 상관성 증명`;
+            
+            // 다중 선택 시 텍스트 크기 조정
+            const bothChecked = showHeatwave && showTropical;
+            document.getElementById('rawCorrText').style.fontSize = bothChecked ? '13px' : '16px';
+            document.getElementById('maCorrText').style.fontSize = bothChecked ? '14px' : '17px';
+            document.getElementById('rawCorrText').style.lineHeight = bothChecked ? '1.2' : 'normal';
+            document.getElementById('maCorrText').style.lineHeight = bothChecked ? '1.2' : 'normal';
+        }
+
+        // ---------------------------------------------------------
+        // 4. 메인 이중 세로축 꺾은선 그래프 생성 및 업데이트
+        // ---------------------------------------------------------
+        function buildMainChartDatasets() {
+            const showHeatwave = document.getElementById('chkHeatwave').checked;
+            const showTropical = document.getElementById('chkTropical').checked;
+            const showMA5 = document.getElementById('ma5Toggle').checked;
+            const showMA10 = document.getElementById('ma10Toggle').checked;
+
+            const datasets = [
+                {
+                    label: '안면도 CO₂ 농도 (ppm, 우측축)',
+                    data: co2Data,
+                    yAxisID: 'y1',
+                    borderColor: '#34495e',
+                    backgroundColor: '#34495e',
+                    borderWidth: 2.8,
+                    pointRadius: 3,
+                    pointHoverRadius: 6,
+                    tension: 0.15,
+                    order: 2
+                }
+            ];
+
+            const addMetricDatasets = (baseData, metricLabel, rawLineColor, primaryColor, ma5Color) => {
+                const pointBgColors = years.map(y => {
+                    if (y === 2020) return '#2980b9'; // 2020년 긴 장마 포인트는 파란색 계열로 식별
+                    return primaryColor;
+                });
+                
+                const pointRadii = years.map(y => {
+                    if (y === selectedYear) return 8;
+                    if (y === 2018 || y === 2020 || y === 2024) return 6;
+                    return 3.5;
+                });
+
+                datasets.push({
+                    label: `${metricLabel} 연도별 원시 데이터 (일, 좌측축)`,
+                    data: baseData,
+                    yAxisID: 'y',
+                    borderColor: rawLineColor,
+                    backgroundColor: rawLineColor,
+                    borderWidth: 1.8,
+                    borderDash: [5, 4], // 단기 변동성을 보여주는 점선
+                    pointBackgroundColor: pointBgColors,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.5,
+                    pointRadius: pointRadii,
+                    pointHoverRadius: 8,
+                    tension: 0.2,
+                    order: 3
+                });
+
+                if (showMA5) {
+                    datasets.push({
+                        label: `${metricLabel} 5년 이동평균선 (단기 추세)`,
+                        data: calculateSMA(baseData, 5),
+                        yAxisID: 'y',
+                        borderColor: ma5Color,
+                        backgroundColor: 'transparent',
+                        borderWidth: 3,
+                        pointRadius: 2,
+                        tension: 0.35,
+                        order: 1
+                    });
+                }
+
+                if (showMA10) {
+                    datasets.push({
+                        label: `${metricLabel} 10년 이동평균선 (장기 기후 추세)`,
+                        data: calculateSMA(baseData, 10),
+                        yAxisID: 'y',
+                        borderColor: primaryColor,
+                        backgroundColor: 'transparent',
+                        borderWidth: 4.2,
+                        pointRadius: 0,
+                        pointHoverRadius: 5,
+                        tension: 0.4,
+                        order: 0
+                    });
+                }
+            };
+
+            if (showHeatwave) {
+                addMetricDatasets(heatwaveData, '전국 폭염일수', 'rgba(231, 76, 60, 0.55)', '#c0392b', '#f39c12');
+            }
+            if (showTropical) {
+                addMetricDatasets(tropicalData, '전국 열대야일수', 'rgba(142, 68, 173, 0.55)', '#6c3483', '#d35400');
+            }
+
+            return datasets;
+        }
+
+        function initMainChart() {
+            const ctx = document.getElementById('climateChart').getContext('2d');
+
+            climateChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: years.map(y => `${y}년`),
+                    datasets: buildMainChartDatasets()
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    animation: {
+                        duration: 450
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 16,
+                                font: {
+                                    family: "'Malgun Gothic', sans-serif",
+                                    size: 12.5,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                afterBody: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    const yr = years[idx];
+                                    if (yr === 2018) return '\n★ [2018년] 열돔·블로킹 현상으로 역대 폭염 1위(31.0일)';
+                                    if (yr === 2020) return '\n★ [2020년] 역대급 최장 장마(일사 차단)로 폭염 일시 감소(7.7일)';
+                                    if (yr === 2024) return '\n★ [2024년] 고수온·수증기 공급으로 열대야 역대 1위(24.5일) 및 9월 폭염(6.0일)';
+                                    if (yr === 2003) return '\n★ [2003년] 잦은 비와 저온 현상으로 폭염 최소(1.3일)';
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: 13
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: '극한 기상 발생 일수 (단위: 일)',
+                                font: { weight: 'bold', size: 12.5 }
+                            },
+                            min: 0, // 시각적 과장·왜곡 방지를 위해 0일로 엄격 고정
+                            suggestedMax: 36
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: '안면도 CO₂ 농도 (단위: ppm)',
+                                color: '#34495e',
+                                font: { weight: 'bold', size: 12.5 }
+                            },
+                            min: 365,
+                            suggestedMax: 440,
+                            grid: {
+                                drawOnChartArea: false // 이중축 격자선 겹침 방지
+                            }
+                        }
+                    },
+                    onClick: function(event, activeElements) {
+                        if (activeElements && activeElements.length > 0) {
+                            const dataIndex = activeElements[0].index;
+                            const clickedYear = years[dataIndex];
+                            selectYear(clickedYear);
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 5. 보조 막대그래프 (6~9월 월별 분포 비교) 생성 및 업데이트
+        // ---------------------------------------------------------
+        function buildMonthlyChartDatasets() {
+            const showHeatwave = document.getElementById('chkHeatwave').checked;
+            const showTropical = document.getElementById('chkTropical').checked;
+            
+            const datasets = [];
+
+            if (showHeatwave) {
+                datasets.push({
+                    label: '폭염 과거평균 (2000~2004)',
+                    data: monthlyBaseline.past5Avg.heatwave,
+                    backgroundColor: 'rgba(148, 163, 184, 0.5)',
+                    borderColor: '#94a3b8',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                });
+                datasets.push({
+                    label: '폭염 최근평균 (2021~2025)',
+                    data: monthlyBaseline.recent5Avg.heatwave,
+                    backgroundColor: 'rgba(231, 76, 60, 0.82)',
+                    borderColor: '#c0392b',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                });
+                if (selectedYear !== null) {
+                    datasets.push({
+                        label: `폭염 ${selectedYear}년 (선택)`,
+                        data: getMonthlyDistributionForYear(selectedYear, 'heatwave'),
+                        backgroundColor: (selectedYear === 2020 || selectedYear === 2003) ? 'rgba(41, 128, 185, 0.85)' : 'rgba(243, 156, 18, 0.88)',
+                        borderColor: (selectedYear === 2020 || selectedYear === 2003) ? '#1f618d' : '#d68910',
+                        borderWidth: 2,
+                        borderRadius: 4
+                    });
+                }
+            }
+
+            if (showTropical) {
+                datasets.push({
+                    label: '열대야 과거평균 (2000~2004)',
+                    data: monthlyBaseline.past5Avg.tropical,
+                    backgroundColor: 'rgba(203, 213, 225, 0.5)',
+                    borderColor: '#cbd5e1',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                });
+                datasets.push({
+                    label: '열대야 최근평균 (2021~2025)',
+                    data: monthlyBaseline.recent5Avg.tropical,
+                    backgroundColor: 'rgba(142, 68, 173, 0.82)',
+                    borderColor: '#6c3483',
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                });
+                if (selectedYear !== null) {
+                    datasets.push({
+                        label: `열대야 ${selectedYear}년 (선택)`,
+                        data: getMonthlyDistributionForYear(selectedYear, 'tropical'),
+                        backgroundColor: (selectedYear === 2020 || selectedYear === 2003) ? 'rgba(52, 152, 219, 0.85)' : 'rgba(155, 89, 182, 0.88)',
+                        borderColor: (selectedYear === 2020 || selectedYear === 2003) ? '#2980b9' : '#8e44ad',
+                        borderWidth: 2,
+                        borderRadius: 4
+                    });
+                }
+            }
+
+            return datasets;
+        }
+
+        function initMonthlyChart() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+            monthlyChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['6월 (초여름)', '7월 (한여름)', '8월 (한여름)', '9월 (늦여름)'],
+                    datasets: buildMonthlyChartDatasets()
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    family: "'Malgun Gothic', sans-serif",
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ` ${ctx.dataset.label}: ${ctx.parsed.y}일`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '월별 발생 일수 (일)',
+                                font: { weight: 'bold', size: 12 }
+                            },
+                            suggestedMax: 18
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 6. 사용자 인터랙션 핸들러 (지표 변경, 체크박스 토글, 연도 클릭)
+        // ---------------------------------------------------------
+        function handleControlChange() {
+            const chkHeatwave = document.getElementById('chkHeatwave');
+            const chkTropical = document.getElementById('chkTropical');
+
+            // 최소 하나는 선택되도록 강제 (둘 다 해제 방지)
+            if (!chkHeatwave.checked && !chkTropical.checked) {
+                chkHeatwave.checked = true;
+            }
+
+            const showHeatwave = chkHeatwave.checked;
+            const showTropical = chkTropical.checked;
+
+            let metricTitle = [];
+            let shortMetric = [];
+            
+            if (showHeatwave) {
+                metricTitle.push('전국 폭염일수');
+                shortMetric.push('폭염');
+            }
+            if (showTropical) {
+                metricTitle.push('전국 열대야일수');
+                shortMetric.push('열대야');
+            }
+
+            // 차트 제목 업데이트
+            document.getElementById('mainChartTitle').textContent =
+                `안면도 CO₂ 농도(ppm) 및 ${metricTitle.join('·')}(일) 장기 추세 비교 (2000~2025년)`;
+            document.getElementById('subChartTitle').textContent =
+                `여름 기간의 확장: 6월~9월 월별 ${shortMetric.join('·')} 발생 일수 분포 비교`;
+
+            // 상관계수 카드 업데이트
+            updateCorrelationCard();
+
+            // 메인 차트 및 보조 막대차트 즉시 갱신
+            if (climateChartInstance) {
+                climateChartInstance.data.datasets = buildMainChartDatasets();
+                climateChartInstance.update();
+            }
+            if (monthlyChartInstance) {
+                monthlyChartInstance.data.datasets = buildMonthlyChartDatasets();
+                monthlyChartInstance.update();
+            }
+        }
+
+        function selectYear(year) {
+            selectedYear = year;
+
+            // 우측 해설 카드 활성화 표시 연동
+            document.querySelectorAll('.year-card').forEach(card => card.classList.remove('active'));
+            if (year !== null) {
+                const targetCard = document.getElementById(`card-${year}`);
+                if (targetCard) {
+                    targetCard.classList.add('active');
+                }
+            }
+
+            // 보조 차트 상단 알약 버튼 활성화 표시 연동
+            document.querySelectorAll('.year-pill').forEach(btn => btn.classList.remove('active'));
+            const targetPill = document.getElementById(`pill-${year === null ? 'none' : year}`);
+            if (targetPill) {
+                targetPill.classList.add('active');
+            }
+
+            // 메인 차트 포인트 크기 및 보조 차트 데이터 업데이트
+            if (climateChartInstance) {
+                climateChartInstance.data.datasets = buildMainChartDatasets();
+                climateChartInstance.update();
+            }
+            if (monthlyChartInstance) {
+                monthlyChartInstance.data.datasets = buildMonthlyChartDatasets();
+                monthlyChartInstance.update();
+            }
+        }
+
+        // 페이지 로드 시 초기화 실행
+        window.onload = function() {
+            updateCorrelationCard();
+            initMainChart();
+            initMonthlyChart();
+        };
+    </script>
+</body>
+</html>

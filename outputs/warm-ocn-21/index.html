@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>35년 남해 수온과 비브리오패혈증 주의 시기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --void:#020A10; --abyss:#04121C; --panel:#0A2233; --panel2:#0D2A3E;
+  --ink:#E3F2F1; --ink-dim:#8FB0B6; --ink-faint:#4A6A73;
+  --past:#3F6FD8; --recent:#2EF2B0; --line18:#B8FF5C; --teal:#14B8C4;
+  --hair:rgba(143,176,182,.18);
+  --sans:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#04121C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;font-weight:400;transition:background-color .2s linear}
+/* 옅은 스캔라인과 노이즈 */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.5;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .7  0 0 0 0 .72  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+a{color:var(--teal)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px 0 32px}
+section{padding:88px 0 24px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim)}
+h1,h2,h3{font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:30px;line-height:1.3;margin:10px 0 14px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;font-weight:300;color:var(--ink)}
+.dim{color:var(--ink-dim)}
+.est{font-family:var(--mono);font-size:11px;color:var(--ink-dim);border:1px solid var(--hair);padding:1px 6px;border-radius:2px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.term{border-bottom:1px dotted var(--ink-dim)}
+.panel{background:var(--panel);border:1px solid var(--hair);position:relative}
+.corner::before,.corner::after{content:"";position:absolute;width:12px;height:12px;border:1px solid var(--ink-faint);pointer-events:none}
+.corner::before{top:6px;left:6px;border-right:0;border-bottom:0}
+.corner::after{bottom:6px;right:6px;border-left:0;border-top:0}
+
+/* 오른쪽 수심 게이지(섹션 이동) */
+.gauge{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:0;font-family:var(--mono);font-size:11px}
+.gauge a{display:grid;grid-template-columns:auto 10px;align-items:center;gap:8px;justify-content:end;text-decoration:none;color:var(--ink-faint);padding:7px 0}
+.gauge a i{width:10px;height:1px;background:currentColor;display:block}
+.gauge a.on{color:var(--recent)}
+.gauge a.on i{width:10px;height:2px;box-shadow:0 0 8px rgba(46,242,176,.7)}
+.gauge .depth{color:var(--ink-dim);text-align:right;margin-bottom:8px;font-variant-numeric:tabular-nums}
+@media (max-width:1240px){.gauge a span{display:none}}
+@media (max-width:760px){.gauge{display:none}}
+
+/* 첫 화면 */
+.hero{position:relative;min-height:640px;padding:0;overflow:hidden;border-bottom:1px solid var(--hair);background:radial-gradient(ellipse at 68% 45%,#0A2638 0%,#04121C 55%,#020A10 100%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .inner{position:relative;max-width:1080px;margin:0 auto;padding:56px 32px 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;min-height:640px}
+.hero h1{font-size:46px;line-height:1.22;margin:14px 0 18px}
+.hero h1 em{font-style:normal;color:var(--recent);text-shadow:0 0 18px rgba(46,242,176,.35)}
+.readout{font-family:var(--mono);font-size:12px;color:var(--ink-dim);line-height:1.9;font-variant-numeric:tabular-nums}
+.readout b{color:var(--teal);font-weight:400}
+.mapbox{position:relative}
+.mapbox svg{width:100%;height:auto;display:block}
+.sweep{transform-origin:330px 300px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gloss{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.gloss div{border:1px solid var(--hair);padding:8px 12px;font-size:13px;line-height:1.5;max-width:260px;background:rgba(10,34,51,.6)}
+.gloss b{color:var(--ink);font-weight:600;margin-right:6px}
+.scrollcue{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-top:26px}
+
+/* 그래프 공통 */
+.chart{padding:20px 18px 14px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--ink-dim);margin:0 0 6px 4px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.tip{position:absolute;pointer-events:none;background:#061826;border:1px solid var(--teal);padding:6px 10px;font-size:13px;line-height:1.45;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5;font-variant-numeric:tabular-nums}
+.tip b{color:var(--recent);font-family:var(--mono);font-weight:500}
+.years{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.years button{font-family:var(--mono);font-size:12px;background:transparent;color:var(--ink-dim);border:1px solid var(--hair);padding:5px 8px;cursor:pointer;border-radius:2px;min-width:52px}
+.years button:hover{color:var(--ink);border-color:var(--ink-dim)}
+.years button.p1{color:#9DB6F0}.years button.p2{color:#8FF5D2}
+.years button[aria-pressed="true"]{background:#FFFFFF;color:#021018;border-color:#FFFFFF;font-weight:600}
+.years .clear{min-width:auto}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--line18);outline-offset:2px}
+.yearnote{font-size:14px;color:var(--ink-dim);min-height:1.7em}
+
+/* 요약 카드 */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{padding:22px 20px 20px;display:grid;gap:6px;align-content:start}
+.card .k{font-size:13px;color:var(--ink-dim)}
+.card .v{font-family:var(--mono);font-size:38px;line-height:1.15;color:var(--recent);text-shadow:0 0 14px rgba(46,242,176,.28);font-variant-numeric:tabular-nums}
+.card .v small{font-size:15px;color:var(--ink-dim);text-shadow:none;margin-left:4px}
+.card .s{font-size:14px;color:var(--ink);line-height:1.55}
+.card .s .from{color:#9DB6F0}.card .s .to{color:#8FF5D2}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 원리 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.box{padding:24px 24px 18px}
+.box svg{width:100%;height:auto;display:block;margin-top:6px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:22px 0 22px}
+.flow div{position:relative;padding:14px 14px 10px;border:1px solid var(--hair);background:rgba(10,34,51,.55)}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--recent);font-size:16px}
+.flow .n{font-family:var(--mono);font-size:12px;color:var(--recent);display:block;margin-bottom:4px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.flow p{font-size:13.5px;color:var(--ink-dim);margin:0;line-height:1.6}
+.about{padding:20px 22px}
+.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin-top:10px}
+.about-grid b{display:block;color:var(--recent);font-size:14px;margin-bottom:2px}
+.about-grid p{margin:0;font-size:14.5px}
+.about-wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:stretch}
+.about-wrap .about-grid{grid-template-columns:1fr;gap:12px}
+.holo{margin:0;position:relative;border:1px solid rgba(46,242,176,.35);background:linear-gradient(180deg,rgba(46,242,176,.07),rgba(4,18,28,.6));padding:12px 14px 14px;box-shadow:0 0 24px rgba(46,242,176,.08) inset}
+.holo-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--recent);opacity:.8;margin-bottom:6px}
+.holo-view{position:relative;overflow:hidden;border:1px solid rgba(46,242,176,.15)}
+.holo-svg{display:block;width:100%;height:auto;animation:holoGlitch 6s steps(1) infinite}
+.holo-svg .cell{animation:holoFloat 5s ease-in-out infinite;transform-origin:130px 100px}
+.holo-scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(46,242,176,.07) 0 1px,transparent 1px 3px)}
+.holo-scan::after{content:"";position:absolute;left:0;right:0;height:26px;background:linear-gradient(180deg,transparent,rgba(46,242,176,.16),transparent);animation:holoBand 3.6s linear infinite}
+@keyframes holoBand{0%{top:-30px}100%{top:100%}}
+@keyframes holoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes holoGlitch{0%,100%{transform:none;filter:none;opacity:1}
+ 82%{transform:translateX(-3px) skewX(-4deg);filter:drop-shadow(3px 0 rgba(255,80,120,.45)) drop-shadow(-3px 0 rgba(80,200,255,.5));opacity:.85}
+ 83%{transform:translateX(4px);filter:drop-shadow(-2px 0 rgba(255,80,120,.4)) drop-shadow(2px 0 rgba(80,200,255,.45));opacity:.7}
+ 84%{transform:none;filter:none;opacity:1}
+ 91%{transform:translateX(2px) skewX(3deg);opacity:.8}
+ 92%{transform:none;opacity:1}}
+.holo figcaption{margin-top:10px}
+.holo figcaption b{color:var(--recent);font-size:15px}
+.holo dl{display:grid;grid-template-columns:76px 1fr;gap:4px 8px;margin:8px 0 6px;font-size:13.5px}
+.holo dt{color:var(--ink-dim)}.holo dd{margin:0}
+.holo-note{font-size:11.5px;color:var(--ink-dim)}
+@media (prefers-reduced-motion:reduce){.holo-svg,.holo-svg .cell,.holo-scan::after{animation:none}}
+@media (max-width:900px){.about-wrap{grid-template-columns:1fr}}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.rules div{padding:16px 16px 12px;border-left:2px solid var(--recent);background:var(--panel)}
+.rules b{display:block;margin-bottom:4px}
+.rules p{font-size:14px;color:var(--ink-dim);margin:0}
+@media (max-width:900px){.two,.rules{grid-template-columns:1fr}}
+
+/* 한계 경고 패널 */
+.warn{border:1px solid rgba(184,255,92,.45);background:linear-gradient(180deg,rgba(184,255,92,.06),rgba(184,255,92,0) 40%),var(--panel);padding:22px 24px 14px}
+.warn .bar{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--line18);margin-bottom:12px}
+.warn .bar i{width:8px;height:8px;background:var(--line18);display:block;box-shadow:0 0 10px rgba(184,255,92,.7)}
+.warn ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.warn li{max-width:80ch}
+
+/* 분석 방법 */
+details{border:1px solid var(--hair);background:var(--panel);margin-top:12px}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"펼치기 +";font-family:var(--mono);font-size:12px;color:var(--ink-dim);font-weight:400}
+details[open] summary::after{content:"접기 −"}
+details .body{padding:0 18px 18px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
+th{color:var(--ink-dim);font-weight:400;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+.raw{max-height:360px;overflow:auto}
+
+footer{padding:48px 0 64px;color:var(--ink-dim);font-size:13px;border-top:1px solid var(--hair);margin-top:72px}
+footer p{max-width:none}
+
+@media (max-width:900px){
+  .hero .inner{grid-template-columns:1fr;min-height:0;padding-top:40px}
+  .hero{min-height:0}
+  .hero h1{font-size:34px}
+  h2{font-size:24px}
+  .wrap{padding:0 18px}
+  .hero .inner{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="gauge" aria-label="섹션 이동">
+  <div class="depth" id="depth">수심 0 m</div>
+  <a href="#top" data-sec="top"><span>질문</span><i></i></a>
+  <a href="#season" data-sec="season"><span>계절 변화</span><i></i></a>
+  <a href="#trend" data-sec="trend"><span>35년 추세</span><i></i></a>
+  <a href="#numbers" data-sec="numbers"><span>핵심 숫자</span><i></i></a>
+  <a href="#why" data-sec="why"><span>원리</span><i></i></a>
+  <a href="#bridge" data-sec="bridge"><span>연결 고리</span><i></i></a>
+  <a href="#vibrio" data-sec="vibrio"><span>주의 기간</span><i></i></a>
+  <a href="#limits" data-sec="limits"><span>한계</span><i></i></a>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="heroFx" aria-hidden="true"></canvas>
+  <div class="inner">
+    <div>
+      <div class="eyebrow">남해 정선 205 · 정점 01 · 표층 수온 1990~2024</div>
+      <h1>남해 바다는 35년 전보다<br><em>얼마나 따뜻해졌을까?</em></h1>
+      <p class="lead">여수 남쪽 바다의 한 관측 지점에서 두 달마다 잰 바닷물 온도 <span id="nObs">208</span>개로 확인합니다.</p>
+      <div class="gloss">
+        <div><b>정선·정점</b>바다 위에 정해 둔 관측 길(정선)과 그 위의 관측 지점(정점)</div>
+        <div><b>표층 수온</b>바다 맨 위(수심 0m)의 물 온도</div>
+      </div>
+      <div class="scrollcue">↓ 아래로 내려가며 읽어 주세요</div>
+    </div>
+    <div class="mapbox" aria-label="남해안을 단순하게 그린 그림 위의 관측 위치">
+      <svg viewBox="0 0 560 480" id="map" role="img" aria-label="여수 남쪽 바다의 관측 정점 205-01 위치">
+        <defs>
+          <radialGradient id="sweepG" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(330 300) scale(190)">
+            <stop offset="0" stop-color="#2EF2B0" stop-opacity=".18"/><stop offset="1" stop-color="#2EF2B0" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- 소나 원 -->
+        <g stroke="rgba(20,184,196,.18)" fill="none">
+          <circle cx="330" cy="300" r="60"/><circle cx="330" cy="300" r="120"/><circle cx="330" cy="300" r="180"/>
+          <line x1="140" y1="300" x2="520" y2="300" stroke-dasharray="3 6"/><line x1="330" y1="110" x2="330" y2="470" stroke-dasharray="3 6"/>
+        </g>
+        <g class="sweep"><path d="M330 300 L520 300 A190 190 0 0 0 494.5 205 Z" fill="url(#sweepG)"/><line x1="330" y1="300" x2="520" y2="300" stroke="rgba(46,242,176,.35)"/></g>
+        <!-- 단순화한 남해안 -->
+        <path d="M0 156 L10 164 L20 165 L31 160 L44 157 L56 155 L65 157 L80 152 L91 159 L106 163 L118 172 L127 174 L138 169 L148 172 L163 169 L176 169 L188 161 L197 149 L208 150 L220 139 L233 136 L244 139 L258 134 L271 140 L286 146 L297 149 L307 142 L321 135 L333 129 L347 132 L360 130 L371 127 L384 129 L397 138 L412 143 L426 147 L440 161 L456 167 L467 162 L480 155 L493 154 L502 151 L517 152 L528 156 L543 158 L560 168 L560 0 L0 0 Z" fill="#0A2233"/><path d="M0 156 L10 164 L20 165 L31 160 L44 157 L56 155 L65 157 L80 152 L91 159 L106 163 L118 172 L127 174 L138 169 L148 172 L163 169 L176 169 L188 161 L197 149 L208 150 L220 139 L233 136 L244 139 L258 134 L271 140 L286 146 L297 149 L307 142 L321 135 L333 129 L347 132 L360 130 L371 127 L384 129 L397 138 L412 143 L426 147 L440 161 L456 167 L467 162 L480 155 L493 154 L502 151 L517 152 L528 156 L543 158 L560 168" fill="none" stroke="#8FB0B6" stroke-opacity=".55" stroke-width="1.2" stroke-linejoin="round"/>
+        <g fill="#0A2233" stroke="#8FB0B6" stroke-opacity=".45">
+          <path d="M150 214 c12 -10 34 -6 38 6 c4 14 -18 22 -32 18 c-10 -3 -14 -16 -6 -24z"/>
+          <path d="M248 226 c10 -8 26 -4 28 6 c2 10 -14 16 -24 12 c-8 -3 -10 -12 -4 -18z"/>
+          <path d="M352 222 c8 -6 20 -3 21 4 c1 8 -11 12 -18 9 c-6 -2 -8 -9 -3 -13z"/>
+          <path d="M430 240 c14 -10 36 -4 36 8 c0 12 -22 18 -34 12 c-9 -4 -9 -14 -2 -20z"/>
+        </g>
+        <g font-family="IBM Plex Sans KR, Malgun Gothic, sans-serif" font-size="14" fill="#8FB0B6">
+          <text x="300" y="126">여수</text>
+          <text x="40" y="440" font-size="13" fill="#4A6A73">남해 (단순화한 그림)</text>
+        </g>
+        <circle cx="312" cy="136" r="3" fill="#8FB0B6"/>
+        <!-- 정점 -->
+        <g filter="url(#glow)">
+          <rect x="324" y="294" width="12" height="12" fill="none" stroke="#2EF2B0" stroke-width="1.6"/>
+          <circle cx="330" cy="300" r="2.4" fill="#2EF2B0"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="12">
+          <text x="346" y="292" fill="#2EF2B0">정점 205-01</text>
+          <text x="346" y="310" fill="#8FB0B6">북위 34.37° · 동경 127.81°</text>
+        </g>
+      </svg>
+      <div class="readout" style="text-align:right">관측 <b>1990~2024</b> · 연 6회 · 수심 <b>0 m</b><br>자료 한국해양자료센터(KODC)</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="season">
+  <div class="eyebrow">계절 변화 · 30년 차이 비교</div>
+  <h2>같은 바다, 같은 계절인데 최근이 더 따뜻합니다</h2>
+  <p>점은 실제로 잰 수온이고, 선은 그 점들에 1년 주기 곡선을 맞춘 것입니다. 파란색은 <b style="color:#9DB6F0">1990~1994년</b>, 초록색은 <b style="color:#8FF5D2">2020~2024년</b>입니다. 점선은 <b style="color:var(--line18)">18°C</b>입니다.</p>
+  <div class="panel corner chart" style="position:relative">
+    <div class="legend">
+      <span><i class="dot" style="background:var(--past)"></i>1990~1994년 관측값</span>
+      <span><i class="sw" style="background:var(--past)"></i>1990~1994년 곡선</span>
+      <span><i class="dot" style="background:var(--recent)"></i>2020~2024년 관측값</span>
+      <span><i class="sw" style="background:var(--recent)"></i>2020~2024년 곡선</span>
+      <span><i class="sw" style="background:var(--line18)"></i>18°C</span>
+    </div>
+    <svg id="seasonChart" viewBox="0 0 960 470" role="img" aria-label="1월부터 12월까지 수온 변화. 1990~1994년과 2020~2024년 비교"></svg>
+    <div class="tip" id="tip1"></div>
+  </div>
+  <p class="dim" style="margin-top:12px;font-size:14px">그래프 아래 두 막대는 곡선이 18°C 이상인 기간입니다<span class="est">추정</span>. 관측이 두 달에 한 번이라 날짜는 곡선으로 추정한 값입니다.</p>
+  <h3 style="margin-top:22px">한 해만 골라 보기</h3>
+  <p class="dim" style="font-size:14px">연도를 누르면 그해에 실제로 잰 점만 강조됩니다. 다시 누르면 해제됩니다.</p>
+  <div class="years" id="years"></div>
+  <div class="yearnote" id="yearNote" aria-live="polite"></div>
+</section>
+
+<section id="trend">
+  <div class="eyebrow">35년 추세</div>
+  <h2>해마다 오르내리지만, 길게 보면 올라가고 있습니다</h2>
+  <p>계절에 따른 변화를 빼고 해마다의 평균 수온을 추정해 35개 점으로 나타냈습니다<span class="est">추정</span>. 선은 35년 전체의 추세입니다.</p>
+  <div class="panel corner chart" style="position:relative">
+    <div class="legend">
+      <span><i class="dot" style="background:var(--ink-dim)"></i>그해 추정 연평균 수온</span>
+      <span><i class="sw" style="background:var(--recent)"></i>35년 추세선</span>
+      <span><i class="dot" style="background:transparent;border:1.5px solid var(--line18)"></i>특히 높았던 해</span>
+    </div>
+    <svg id="trendChart" viewBox="0 0 960 400" role="img" aria-label="1990년부터 2024년까지 연도별 추정 평균 수온과 추세선"></svg>
+    <div class="tip" id="tip2"></div>
+  </div>
+  <p class="dim" style="margin-top:12px;font-size:14px" id="trendNote"></p>
+</section>
+
+<section id="numbers">
+  <div class="eyebrow">핵심 숫자</div>
+  <h2>숫자로 보면</h2>
+  <div class="cards">
+    <div class="panel corner card"><div class="k">35년 동안 표층 수온</div><div class="v" id="cTrend">+1.0<small>°C</small></div><div class="s" id="cTrendS"></div></div>
+    <div class="panel corner card"><div class="k">18°C 이상인 기간 <span class="est">추정</span></div><div class="v" id="c18">+15<small>일</small></div><div class="s" id="c18S"></div></div>
+    <div class="panel corner card"><div class="k">18°C에 처음 도달하는 날 <span class="est">추정</span></div><div class="v" id="cStart">−14<small>일</small></div><div class="s" id="cStartS"></div></div>
+    <div class="panel corner card"><div class="k">여름과 겨울의 상승 속도 (10년마다)</div><div class="v" id="cSeason">8월 +0.6<small>°C</small></div><div class="s" id="cSeasonS"></div></div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="eyebrow">원리</div>
+  <h2>바다의 온도는 왜 이렇게 변할까</h2>
+  <div class="two">
+    <div class="panel corner box">
+      <h3>여름 바다는 8월에 가장 따뜻합니다</h3>
+      <p>표층 수온은 주로 <span class="term">태양 복사 에너지</span>로 정해집니다. 그런데 햇빛이 가장 강한 때는 6월 말(하지)인데, 바다는 <b>8월 중순</b>에 가장 따뜻합니다. 물은 <span class="term">비열</span>(온도를 1°C 올리는 데 드는 열)이 커서 천천히 데워지고 천천히 식기 때문입니다.</p>
+      <p>남해에는 따뜻한 <span class="term">대마 난류</span>가 흘러 들어와 같은 위도의 다른 바다보다 수온이 높은 편입니다.</p>
+      <p class="dim" style="font-size:14px" id="peakNote"></p>
+    </div>
+    <div class="panel corner box">
+      <h3>바다는 세 층으로 나뉩니다</h3>
+      <p style="font-size:15px">이 앱의 자료는 맨 위 <b>혼합층</b>의 온도입니다. 혼합층은 바람이 강한 겨울에 두껍고, 여름에 얇아집니다.</p>
+      <svg id="layers" viewBox="0 0 460 300" role="img" aria-label="혼합층, 수온 약층, 심해층 단면과 여름·겨울 수온 분포"></svg>
+    </div>
+  </div>
+</section>
+
+<section id="bridge">
+  <div class="eyebrow">연결 고리</div>
+  <h2>따뜻한 바다는 비브리오균이 늘기 쉬운 환경입니다</h2>
+  <p>지금까지 남해 바닷물이 35년 전보다 <b>더 일찍 따뜻해지고, 더 오래 따뜻하게</b> 유지된다는 것을 보았습니다. 바닷물 온도는 바다에 사는 생물에게 영향을 주고, 그중에는 눈에 보이지 않는 세균도 있습니다.</p>
+  <div class="flow" aria-label="수온 상승에서 감염 경로까지의 흐름">
+    <div><span class="n">1</span><b>수온 상승</b><p>35년 동안 약 1.0°C, 여름에 더 크게 올랐습니다.</p></div>
+    <div><span class="n">2</span><b>18°C 이상 기간 증가</b><p>약 167일에서 약 182일로 길어졌습니다.</p></div>
+    <div><span class="n">3</span><b>균이 늘기 쉬운 시기 증가</b><p>비브리오패혈증균은 18°C 이상에서 잘 증식합니다.</p></div>
+    <div><span class="n">4</span><b>사람과 만나는 경로</b><p>덜 익힌 어패류, 상처 난 피부에 닿는 바닷물</p></div>
+  </div>
+<div class="about-wrap">
+  <figure class="holo" aria-label="비브리오 불니피쿠스 모식도">
+    <div class="holo-head"><span>표본 확대</span><span>모식도</span></div>
+    <div class="holo-view">
+      <svg viewBox="0 0 260 200" class="holo-svg">
+        <defs>
+          <filter id="hglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <linearGradient id="hbody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2EF2B0" stop-opacity=".35"/><stop offset="1" stop-color="#14B8C4" stop-opacity=".12"/></linearGradient>
+        </defs>
+        <g stroke="rgba(46,242,176,.12)"><line x1="0" y1="50" x2="260" y2="50"/><line x1="0" y1="100" x2="260" y2="100"/><line x1="0" y1="150" x2="260" y2="150"/><line x1="65" y1="0" x2="65" y2="200"/><line x1="130" y1="0" x2="130" y2="200"/><line x1="195" y1="0" x2="195" y2="200"/></g>
+        <g class="cell" filter="url(#hglow)">
+          <!-- 편모 -->
+          <path class="flag" d="M196 72 C214 60 222 44 238 46 C252 48 250 30 258 22" fill="none" stroke="#2EF2B0" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- 쉼표처럼 휜 몸 -->
+          <path d="M60 128 C70 96 120 74 168 70 C186 68 200 70 202 80 C204 90 190 94 172 96 C130 100 92 118 78 140 C72 150 56 146 60 128 Z" fill="url(#hbody)" stroke="#2EF2B0" stroke-width="1.6"/>
+          <path d="M86 122 C104 104 136 90 170 84" fill="none" stroke="#8FF5D2" stroke-opacity=".5" stroke-dasharray="2 5"/>
+          <circle cx="120" cy="100" r="3" fill="#8FF5D2" fill-opacity=".6"/><circle cx="150" cy="88" r="2.2" fill="#8FF5D2" fill-opacity=".5"/>
+        </g>
+        <g font-family="IBM Plex Sans KR, Malgun Gothic, sans-serif" font-size="11" fill="#8FB0B6">
+          <line x1="228" y1="40" x2="214" y2="58" stroke="#8FB0B6" stroke-opacity=".6"/><text x="200" y="20">편모 1개</text>
+          <line x1="96" y1="150" x2="88" y2="168" stroke="#8FB0B6" stroke-opacity=".6"/><text x="40" y="182">휘어진 막대 모양 몸</text>
+          <line x1="60" y1="190" x2="110" y2="190" stroke="#2EF2B0"/><text x="116" y="194" font-size="10">약 1μm</text>
+        </g>
+      </svg>
+      <div class="holo-scan" aria-hidden="true"></div>
+    </div>
+    <figcaption>
+      <b>비브리오 불니피쿠스</b>
+      <dl>
+        <dt>크기</dt><dd>길이 약 1~3μm (머리카락 굵기의 수십 분의 1)</dd>
+        <dt>모양</dt><dd>쉼표처럼 휜 막대 모양, 꼬리 같은 편모로 헤엄침</dd>
+        <dt>사는 곳</dt><dd>바닷물, 갯벌, 어패류</dd>
+        <dt>잘 자라는 때</dt><dd>바닷물 온도 18°C 이상</dd>
+      </dl>
+      <span class="holo-note">실제 사진이 아니라 특징을 단순하게 그린 그림입니다.</span>
+    </figcaption>
+  </figure>
+  <div class="panel corner card about">
+    <div class="k">비브리오패혈증이란</div>
+    <div class="about-grid">
+      <div><b>원인</b><p>비브리오 불니피쿠스라는 세균에 감염되어 생기는 병입니다. 이 세균은 바닷물, 갯벌, 어패류에 삽니다.</p></div>
+      <div><b>감염 경로</b><p>균이 있는 어패류를 날로 또는 덜 익혀 먹거나, 상처 난 피부가 바닷물에 닿을 때 감염됩니다. 사람에서 사람으로는 옮지 않습니다.</p></div>
+      <div><b>증상</b><p>갑작스러운 열과 오한이 나고, 다리 등의 피부가 붓거나 물집이 생길 수 있습니다. 간 질환이 있는 사람 등에게는 특히 위험합니다.</p></div>
+      <div><b>시기</b><p>국내에서는 해마다 환자가 신고되며, 주로 바닷물이 따뜻한 여름부터 가을 사이에 생깁니다.</p></div>
+    </div>
+  </div>
+  </div>
+  <p class="dim" style="font-size:14px;margin-top:14px">그렇다면 이 관측 지점에서 바닷물이 18°C 이상인 기간은 언제일까요? 다음에서 확인합니다.</p>
+</section>
+
+<section id="vibrio">
+  <div class="eyebrow">주의 기간</div>
+  <h2>18°C 이상인 기간, 이렇게 대비합니다</h2>
+  <p>비브리오패혈증균이 잘 증식하는 기준인 <b>18°C</b>를 이 관측 지점의 수온 곡선에 적용해 보았습니다.</p>
+  <p>국내 2003~2016년 환자 383명을 분석한 연구에서도, 남해와 동해에서는 최고 해수 온도가 환자 발생을 가장 잘 설명하는 변수였습니다(Kim &amp; Chun, 2021).</p>
+  <p id="vibrioNote">이 관측 지점에서 바닷물이 18°C 이상인 기간은 최근 약 5월 중순부터 11월 중순까지로 추정됩니다. 한여름이 아니어도 주의가 필요한 시기가 있다는 뜻입니다.</p>
+  <div class="rules">
+    <div><b>어패류는 익혀 먹기</b><p>5월 중순부터 11월 중순까지는 어패류를 충분히 익혀 먹어 주세요.</p></div>
+    <div><b>상처가 있으면 바닷물 피하기</b><p>피부에 상처가 있을 때는 바닷물에 들어가지 않는 것이 좋습니다.</p></div>
+    <div><b>만성 질환이 있다면 더 주의</b><p>간 질환, 당뇨병 같은 만성 질환이 있는 사람은 더 주의해 주세요.</p></div>
+  </div>
+  <p class="dim" style="font-size:14px;margin-top:14px">이 앱은 감염 가능성을 계산하지 않습니다. 수온은 균이 자라기 쉬운 조건을 보여 줄 뿐입니다.</p>
+</section>
+
+<section id="limits">
+  <div class="warn corner">
+    <div class="bar"><i></i>읽기 전에 알아 둘 점</div>
+    <ol id="limitList">
+      <li>관측은 두 달에 한 번입니다. 18°C에 도달하는 날과 18°C 이상인 일수는 곡선으로 만든 <b>추정값</b>입니다.</li>
+      <li>여수 남쪽 바다 <b>한 지점</b>, <b>표층</b>의 결과입니다. 남해 전체를 대표하지는 않습니다.</li>
+      <li>균을 직접 잰 자료가 아닙니다. 수온이 높다고 환자가 반드시 늘어나는 것은 아닙니다.</li>
+      <li id="limitYears">해마다 오르내림이 큽니다.</li>
+      <li>1991년과 1992년은 12월 관측이 없습니다.</li>
+    </ol>
+  </div>
+
+  <details>
+    <summary>분석 방법 자세히 보기</summary>
+    <div class="body">
+      <p><b>자료 처리.</b> 한국해양자료센터(KODC) 정선해양관측자료에서 정선 205, 정점 01, 수심 0m의 수온만 골랐습니다. 5년씩 7번 내려받아 1990~2024년을 이었고, 원자료에서 위도와 경도 칸이 서로 바뀌어 있던 행은 바로잡았습니다. 수온이 빈 행은 없었습니다.</p>
+      <p><b>1년 주기 곡선(사인 곡선 회귀).</b> 수온은 1년을 주기로 오르내리므로, 관측값에 물결 모양 곡선을 가장 잘 맞도록(최소제곱법) 그렸습니다. 곡선의 가운데 높이가 <b>연평균 수온</b>, 가운데에서 꼭대기까지의 높이가 <b>진폭</b>(연교차의 절반)입니다. 관측 날짜가 해마다 달라도 같은 기준으로 비교할 수 있습니다.</p>
+      <p><b>35년 추세.</b> 1년 주기 곡선에 "해마다 조금씩 오르는 직선"을 함께 넣어 맞추고, 그 기울기를 10년당 상승으로 나타냈습니다. <b>결정계수(R²)</b>는 곡선이 관측값을 얼마나 잘 설명하는지(1에 가까울수록 잘 맞음), <b>RMSE</b>는 곡선과 관측값의 평균적인 차이입니다.</p>
+      <div class="tbl"><table id="blockTable"></table></div>
+      <p class="dim" style="font-size:13px;margin-top:10px">모든 값은 이 페이지가 위 관측값으로 직접 계산한 것입니다.</p>
+    </div>
+  </details>
+  <details>
+    <summary>원자료 보기 (관측일과 수온)</summary>
+    <div class="body"><div class="tbl raw"><table id="rawTable"></table></div></div>
+  </details>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    <p><b>자료 출처</b> 국립수산과학원 한국해양자료센터(KODC) 정선해양관측자료, 정선 205 정점 01, 1990~2024년. https://www.nifs.go.kr/kodc/</p>
+    <p><b>참고</b> Kim, S. &amp; Chun, B. C. (2021). International Journal of Environmental Research and Public Health, 18(9), 4439. · 비브리오패혈증 18°C 안내: 경상남도보건환경연구원(2026년 7월, 언론 보도).</p>
+    <p>이 페이지는 개인정보를 수집하지 않으며, 브라우저에 아무것도 저장하지 않습니다.</p>
+  </div>
+</footer>
+</main>
+
+<script>
+/* ===== 관측 자료: 정선 205 정점 01, 수심 0m (관측일, 수온 °C) ===== */
+const DATA = [["1990-02-08",13.42],["1990-04-11",11.77],["1990-06-07",17.75],["1990-08-15",25.72],["1990-10-14",21.18],["1990-12-06",14.0],["1991-02-05",10.01],["1991-04-14",13.7],["1991-06-08",18.8],["1991-08-06",22.6],["1991-10-08",22.0],["1992-02-11",10.83],["1992-04-20",12.89],["1992-06-16",18.84],["1992-08-22",26.0],["1992-10-12",21.08],["1993-02-06",11.21],["1993-04-10",11.17],["1993-06-06",17.2],["1993-08-12",23.6],["1993-10-10",20.84],["1993-12-05",14.98],["1994-02-06",9.68],["1994-04-14",12.15],["1994-06-11",16.65],["1994-08-07",28.93],["1994-10-15",21.2],["1994-12-06",14.04],["1995-02-08",10.09],["1995-04-11",12.59],["1995-06-04",17.92],["1995-08-10",23.53],["1995-10-16",19.52],["1995-12-12",15.32],["1996-02-04",10.67],["1996-04-04",10.63],["1996-06-07",18.22],["1996-08-03",27.45],["1996-10-09",21.66],["1996-12-04",13.43],["1997-02-15",10.21],["1997-04-26",14.65],["1997-07-03",21.81],["1997-08-13",22.92],["1997-10-22",18.28],["1997-12-15",12.91],["1998-02-06",10.47],["1998-04-15",13.9],["1998-06-09",19.29],["1998-08-07",27.03],["1998-10-10",23.49],["1998-12-11",13.29],["1999-02-08",10.12],["1999-04-09",10.97],["1999-06-08",18.61],["1999-08-11",23.97],["1999-10-20",21.13],["1999-12-09",14.77],["2000-02-10",8.96],["2000-04-04",9.98],["2000-06-14",17.68],["2000-08-02",24.11],["2000-10-20",19.73],["2000-12-07",16.66],["2001-02-18",9.15],["2001-04-05",10.62],["2001-06-15",19.39],["2001-08-01",25.29],["2001-10-13",21.45],["2001-12-08",13.89],["2002-02-01",11.64],["2002-04-18",12.87],["2002-06-19",20.54],["2002-08-02",24.42],["2002-10-10",21.51],["2002-12-05",16.1],["2003-02-07",9.94],["2003-04-06",11.01],["2003-06-14",19.45],["2003-08-06",26.08],["2003-10-10",21.31],["2003-12-14",13.6],["2004-01-30",12.47],["2004-04-09",11.38],["2004-06-16",19.25],["2004-08-05",22.74],["2004-10-08",21.58],["2004-12-04",14.94],["2005-02-22",12.02],["2005-04-01",10.09],["2005-06-09",19.34],["2005-08-09",25.05],["2005-10-14",21.87],["2005-12-09",12.63],["2006-02-10",10.43],["2006-04-08",11.66],["2006-06-09",16.91],["2006-08-09",26.59],["2006-10-11",22.31],["2006-12-07",13.77],["2007-02-06",14.31],["2007-04-12",12.33],["2007-06-20",20.83],["2007-08-09",24.3],["2007-10-12",22.76],["2007-12-05",13.89],["2008-02-19",11.52],["2008-04-03",11.93],["2008-06-13",19.76],["2008-08-09",24.14],["2008-10-10",22.84],["2008-12-08",14.4],["2009-02-06",13.34],["2009-04-09",12.46],["2009-06-17",19.64],["2009-08-22",27.46],["2009-10-16",20.81],["2009-12-08",13.77],["2010-02-06",9.98],["2010-04-05",11.24],["2010-07-01",21.14],["2010-09-03",24.74],["2010-10-13",20.71],["2010-12-12",12.92],["2011-03-06",10.89],["2011-04-28",12.82],["2011-06-11",17.97],["2011-08-12",26.57],["2011-10-24",20.01],["2011-12-20",12.99],["2012-02-20",10.34],["2012-04-17",14.05],["2012-06-18",20.7],["2012-08-22",27.41],["2012-10-20",19.71],["2012-12-27",11.45],["2013-02-17",9.4],["2013-04-22",12.77],["2013-06-20",20.47],["2013-08-27",23.88],["2013-10-21",21.43],["2013-12-23",13.22],["2014-02-21",12.46],["2014-04-12",13.86],["2014-06-14",19.62],["2014-08-23",23.83],["2014-10-24",20.99],["2014-12-24",13.45],["2015-02-26",11.74],["2015-04-18",12.17],["2015-06-21",20.56],["2015-08-18",24.13],["2015-10-23",19.91],["2015-12-20",13.86],["2016-03-04",12.16],["2016-04-19",13.51],["2016-06-18",19.7],["2016-08-14",27.21],["2016-10-19",21.48],["2016-12-13",14.57],["2017-02-21",8.77],["2017-04-16",13.86],["2017-06-15",18.27],["2017-08-27",27.54],["2017-10-26",20.2],["2017-12-18",12.77],["2018-02-24",9.83],["2018-04-20",13.59],["2018-06-18",20.97],["2018-08-20",27.12],["2018-10-22",19.71],["2018-12-20",13.69],["2019-02-18",10.67],["2019-04-25",12.97],["2019-06-19",19.17],["2019-08-07",24.67],["2019-10-28",20.33],["2019-12-11",14.56],["2020-02-24",10.89],["2020-04-28",13.36],["2020-06-12",21.6],["2020-08-19",25.11],["2020-10-21",20.6],["2020-12-12",12.93],["2021-02-25",9.12],["2021-04-22",14.16],["2021-06-18",20.03],["2021-08-10",27.82],["2021-10-27",21.24],["2021-12-22",12.85],["2022-02-09",11.66],["2022-04-21",14.39],["2022-06-17",19.71],["2022-08-30",24.8],["2022-10-28",18.78],["2022-12-27",11.72],["2023-02-22",12.04],["2023-04-19",14.13],["2023-06-16",21.65],["2023-08-21",29.04],["2023-10-24",20.02],["2023-12-10",15.49],["2024-02-15",12.47],["2024-04-12",14.18],["2024-06-18",21.88],["2024-08-17",28.82],["2024-10-27",21.81],["2024-12-21",11.96]];
+
+/* ===== 계산 도구 ===== */
+const W = 2 * Math.PI / 365.25;
+const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+function dayOfYear(s){ const [y,m,d]=s.split('-').map(Number); const t=Date.UTC(y,m-1,d)-Date.UTC(y,0,1); return Math.round(t/86400000)+1; }
+function dayToText(n){ let m=0; while(n>MONTH_DAYS[m]){ n-=MONTH_DAYS[m]; m++; } return (m+1)+'월 '+n+'일'; }
+function yearFrac(s){ const y=+s.slice(0,4); return y + (dayOfYear(s)-0.5)/365.25; }
+// 최소제곱법: 정규방정식을 가우스 소거로 푼다
+function lstsq(X, y){
+  const k=X[0].length, A=Array.from({length:k},()=>Array(k+1).fill(0));
+  for(let r=0;r<X.length;r++) for(let i=0;i<k;i++){ for(let j=0;j<k;j++) A[i][j]+=X[r][i]*X[r][j]; A[i][k]+=X[r][i]*y[r]; }
+  for(let c=0;c<k;c++){ let p=c; for(let r=c+1;r<k;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<k;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let j=c;j<=k;j++) A[r][j]-=f*A[c][j]; } }
+  return A.map((row,i)=>row[k]/row[i]);
+}
+const obs = DATA.map(([date,t])=>({date, t, year:+date.slice(0,4), doy:dayOfYear(date), yf:yearFrac(date)}));
+
+// 1년 주기 곡선 맞추기: T = A + B·cos(ωt) + C·sin(ωt)
+function fitSeason(rows){
+  const X=rows.map(o=>[1,Math.cos(W*o.doy),Math.sin(W*o.doy)]), y=rows.map(o=>o.t);
+  const [A,B,C]=lstsq(X,y);
+  const f=d=>A+B*Math.cos(W*d)+C*Math.sin(W*d);
+  const mean=y.reduce((a,b)=>a+b,0)/y.length;
+  let ssr=0, sst=0; rows.forEach(o=>{ ssr+=(o.t-f(o.doy))**2; sst+=(o.t-mean)**2; });
+  let peak=Math.atan2(C,B)/W; if(peak<0) peak+=365.25;
+  const above=[]; for(let d=1;d<=365;d++) if(f(d)>=18) above.push(d);
+  return {A, amp:Math.hypot(B,C), peak:Math.round(peak), f, r2:1-ssr/sst, rmse:Math.sqrt(ssr/rows.length), n:rows.length,
+          d18:above.length, start:above[0], end:above[above.length-1]};
+}
+const inYears=(a,b)=>obs.filter(o=>o.year>=a&&o.year<=b);
+const P1=fitSeason(inYears(1990,1994)), P2=fitSeason(inYears(2020,2024));
+const BLOCKS=[[1990,1994],[1995,1999],[2000,2004],[2005,2009],[2010,2014],[2015,2019],[2020,2024]].map(([a,b])=>({a,b,...fitSeason(inYears(a,b))}));
+
+// 35년 추세: T = a + b·(연도−2007) + B·cos + C·sin
+function fitTrend(rows){
+  const X=rows.map(o=>[1,o.yf-2007,Math.cos(W*o.doy),Math.sin(W*o.doy)]);
+  const c=lstsq(X,rows.map(o=>o.t));
+  return {a:c[0], b:c[1], B:c[2], C:c[3]};
+}
+const TR=fitTrend(obs);
+const seasonPart=o=>TR.B*Math.cos(W*o.doy)+TR.C*Math.sin(W*o.doy);
+// 그해 추정 연평균 = (관측값 − 계절 변화분)의 평균
+const yearly=[...new Set(obs.map(o=>o.year))].map(y=>{ const r=obs.filter(o=>o.year===y); return {year:y, n:r.length, mean:r.reduce((s,o)=>s+o.t-seasonPart(o),0)/r.length}; });
+const TR_NO_RECENT=fitTrend(obs.filter(o=>o.year<2023));
+// 관측 달별 상승 속도
+function monthRate(months){ const r=obs.filter(o=>months.includes(+o.date.slice(5,7))); const c=lstsq(r.map(o=>[1,o.yf-2007]), r.map(o=>o.t-seasonPart(o))); return c[1]*10; }
+const RATE_AUG=monthRate([8,9]), RATE_FEB=monthRate([1,2,3]);
+const per10=TR.b*10, total=TR.b*(2024.5-1990.5);
+const fmt=(v,d=1)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
+
+/* ===== SVG 도우미 ===== */
+const NS='http://www.w3.org/2000/svg';
+function el(parent,name,attrs={},text){ const e=document.createElementNS(NS,name); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; parent.appendChild(e); return e; }
+const C={ink:'#E3F2F1',dim:'#8FB0B6',faint:'#4A6A73',hair:'rgba(143,176,182,.16)',past:'#3F6FD8',recent:'#2EF2B0',l18:'#B8FF5C',teal:'#14B8C4'};
+function showTip(tip, svg, x, y, html){ const box=svg.getBoundingClientRect(), vb=svg.viewBox.baseVal, sx=box.width/vb.width; tip.innerHTML=html; tip.style.opacity=1;
+  let left=x*sx+18, top=y*sx-10; const w=tip.offsetWidth; if(left+w>box.width) left=x*sx-w-14; tip.style.left=(left+ (svg.offsetLeft))+'px'; tip.style.top=(top+svg.offsetTop)+'px'; }
+const hideTip=tip=>{ tip.style.opacity=0; };
+
+/* ===== 계절 그래프 ===== */
+const S={L:58,R:940,T:16,B:372,tmin:6,tmax:30};
+const sx=d=>S.L+(S.R-S.L)*(d-1)/364, sy=v=>S.B-(S.B-S.T)*(v-S.tmin)/(S.tmax-S.tmin);
+const svg1=document.getElementById('seasonChart'), tip1=document.getElementById('tip1');
+let yearLayer;
+(function drawSeason(){
+  for(let v=S.tmin; v<=S.tmax; v+=2){ el(svg1,'line',{x1:S.L,x2:S.R,y1:sy(v),y2:sy(v),stroke:v%6===0?'rgba(143,176,182,.18)':'rgba(143,176,182,.06)'});
+    if(v%6===0) el(svg1,'text',{x:S.L-12,y:sy(v)+5,'text-anchor':'end','font-size':14,fill:C.dim,'font-family':'IBM Plex Mono, monospace'},v+'°C'); }
+  let acc=1; for(let m=0;m<12;m++){ el(svg1,'line',{x1:sx(acc),x2:sx(acc),y1:S.B,y2:S.B+6,stroke:C.faint}); el(svg1,'text',{x:sx(acc+MONTH_DAYS[m]/2),y:S.B+24,'text-anchor':'middle','font-size':14,fill:C.dim},(m+1)+'월'); acc+=MONTH_DAYS[m]; }
+  el(svg1,'line',{x1:S.L,x2:S.R,y1:sy(18),y2:sy(18),stroke:C.l18,'stroke-width':1.4,'stroke-dasharray':'5 6'});
+  el(svg1,'text',{x:S.R,y:sy(18)-8,'text-anchor':'end','font-size':14,fill:C.l18,'font-family':'IBM Plex Mono, monospace'},'18°C');
+  // 곡선
+  [[P1,C.past,2.2,.9],[P2,C.recent,2.6,1]].forEach(([p,col,w,op])=>{ let d=''; for(let x=1;x<=365;x+=2) d+=(x===1?'M':'L')+sx(x).toFixed(1)+' '+sy(p.f(x)).toFixed(1);
+    el(svg1,'path',{d,fill:'none',stroke:col,'stroke-width':w,opacity:op}); });
+  // 관측점
+  const pts=el(svg1,'g',{id:'basePts'});
+  obs.forEach(o=>{ const g1=o.year<=1994, g2=o.year>=2020; if(!g1&&!g2) return;
+    const c=el(pts,'circle',{cx:sx(o.doy),cy:sy(o.t),r:4.2,fill:g1?C.past:C.recent,'fill-opacity':.85,stroke:'#04121C','stroke-width':1,tabindex:0,'aria-label':o.date+' '+o.t+'도'});
+    const on=()=>showTip(tip1,svg1,sx(o.doy),sy(o.t),o.date.replace(/-/g,'.')+'<br>수온 <b>'+o.t.toFixed(2)+'°C</b>');
+    c.addEventListener('mouseenter',on); c.addEventListener('focus',on); c.addEventListener('mouseleave',()=>hideTip(tip1)); c.addEventListener('blur',()=>hideTip(tip1)); });
+  yearLayer=el(svg1,'g',{});
+  // 곡선 위에 마우스: 그 날짜의 두 곡선 값
+  const hover=el(svg1,'rect',{x:S.L,y:S.T,width:S.R-S.L,height:S.B-S.T,fill:'transparent'});
+  svg1.insertBefore(hover, pts);
+  const guide=el(svg1,'line',{y1:S.T,y2:S.B,stroke:C.faint,'stroke-dasharray':'2 4',opacity:0});
+  svg1.insertBefore(guide, pts);
+  hover.addEventListener('mousemove',e=>{ const b=svg1.getBoundingClientRect(), vx=(e.clientX-b.left)*960/b.width; const d=Math.max(1,Math.min(365,Math.round(1+(vx-S.L)/(S.R-S.L)*364)));
+    guide.setAttribute('x1',sx(d)); guide.setAttribute('x2',sx(d)); guide.setAttribute('opacity',1);
+    showTip(tip1,svg1,sx(d),sy(P2.f(d)),dayToText(d)+' 무렵 <span class="dim">(곡선 추정)</span><br><span style="color:#9DB6F0">1990~94</span> '+P1.f(d).toFixed(1)+'°C · <span style="color:#8FF5D2">2020~24</span> <b>'+P2.f(d).toFixed(1)+'°C</b>'); });
+  hover.addEventListener('mouseleave',()=>{ guide.setAttribute('opacity',0); hideTip(tip1); });
+  // 18°C 이상 기간 막대
+  [[P1,C.past,'1990~1994년',S.B+44],[P2,C.recent,'2020~2024년',S.B+70]].forEach(([p,col,lab,y])=>{
+    el(svg1,'rect',{x:sx(p.start),y:y-7,width:sx(p.end)-sx(p.start),height:10,fill:col,opacity:.85,rx:2});
+    el(svg1,'text',{x:sx(p.start)-10,y:y+3,'text-anchor':'end','font-size':13,fill:C.dim},lab);
+    el(svg1,'text',{x:sx(p.end)+10,y:y+3,'font-size':13,fill:C.ink,'font-family':'IBM Plex Mono, monospace'},'약 '+p.d18+'일');
+  });
+})();
+
+// 연도 버튼
+(function(){
+  const box=document.getElementById('years'), note=document.getElementById('yearNote');
+  let current=null;
+  function select(y){
+    yearLayer.innerHTML=''; current=(current===y)?null:y;
+    document.getElementById('basePts').style.opacity=current==null?1:.18;
+    box.querySelectorAll('button[data-y]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.y===current)));
+    if(current==null){ note.textContent=''; return; }
+    const r=obs.filter(o=>o.year===current).sort((a,b)=>a.doy-b.doy);
+    let d=''; r.forEach((o,i)=>d+=(i?'L':'M')+sx(o.doy)+' '+sy(o.t));
+    el(yearLayer,'path',{d,fill:'none',stroke:'#FFFFFF','stroke-width':1.6,'stroke-dasharray':'4 4',opacity:.8});
+    r.forEach(o=>{ el(yearLayer,'circle',{cx:sx(o.doy),cy:sy(o.t),r:9,fill:'#04121C','fill-opacity':.6,stroke:'#FFFFFF','stroke-width':2});
+      el(yearLayer,'circle',{cx:sx(o.doy),cy:sy(o.t),r:4.5,fill:'#FFFFFF'});
+      const tx=el(yearLayer,'text',{x:sx(o.doy),y:sy(o.t)-16,'text-anchor':'middle','font-size':13,'font-weight':600,fill:'#FFFFFF',stroke:'#04121C','stroke-width':4,'paint-order':'stroke','font-family':'IBM Plex Mono, monospace'},o.t.toFixed(1)); });
+    const ym=yearly.find(v=>v.year===current);
+    note.textContent='흰 점이 '+current+'년 관측값입니다. 관측 '+r.length+'번, 가장 낮은 값 '+Math.min(...r.map(o=>o.t)).toFixed(1)+'°C, 가장 높은 값 '+Math.max(...r.map(o=>o.t)).toFixed(1)+'°C, 추정 연평균 '+ym.mean.toFixed(1)+'°C'+(r.length<6?' (12월 관측 없음)':'');
+  }
+  yearly.forEach(({year})=>{ const b=document.createElement('button'); b.type='button'; b.textContent=year; b.dataset.y=year; b.setAttribute('aria-pressed','false');
+    if(year<=1994) b.className='p1'; else if(year>=2020) b.className='p2'; b.addEventListener('click',()=>select(year)); box.appendChild(b); });
+})();
+
+/* ===== 35년 추세 그래프 ===== */
+(function(){
+  const svg=document.getElementById('trendChart'), tip=document.getElementById('tip2');
+  const L=58,R=930,T=20,B=340, y0=1989.5,y1=2024.5, vmin=16,vmax=19.5;
+  const X=y=>L+(R-L)*(y-y0)/(y1-y0), Y=v=>B-(B-T)*(v-vmin)/(vmax-vmin);
+  for(let v=16; v<=19.5; v+=0.5){ el(svg,'line',{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:Number.isInteger(v)?'rgba(143,176,182,.18)':'rgba(143,176,182,.06)'});
+    if(Number.isInteger(v)) el(svg,'text',{x:L-12,y:Y(v)+5,'text-anchor':'end','font-size':14,fill:C.dim,'font-family':'IBM Plex Mono, monospace'},v+'°C'); }
+  for(let y=1990;y<=2024;y+=5){ el(svg,'line',{x1:X(y),x2:X(y),y1:B,y2:B+6,stroke:C.faint}); el(svg,'text',{x:X(y),y:B+24,'text-anchor':'middle','font-size':14,fill:C.dim},y+'년'); }
+  // 추세선
+  const ta=TR.a+TR.b*(1990.5-2007), tb=TR.a+TR.b*(2024.5-2007);
+  el(svg,'line',{x1:X(1990),y1:Y(ta),x2:X(2024),y2:Y(tb),stroke:C.recent,'stroke-width':2.4,opacity:.95});
+  el(svg,'text',{x:X(1990),y:Y(19.2),'font-size':13,fill:'#8FF5D2'},'추세선: 10년마다 약 '+per10.toFixed(1)+'°C 상승');
+  // 점
+  yearly.forEach(v=>{ const hot=v.year>=2023;
+    const c=el(svg,'circle',{cx:X(v.year),cy:Y(v.mean),r:hot?6:4.5,fill:hot?'none':C.dim,stroke:hot?C.l18:'#04121C','stroke-width':hot?2:1,tabindex:0,'aria-label':v.year+'년 추정 연평균 '+v.mean.toFixed(1)+'도'});
+    const on=()=>showTip(tip,svg,X(v.year),Y(v.mean),v.year+'년<br>추정 연평균 <b>'+v.mean.toFixed(1)+'°C</b>'+(v.n<6?'<br><span class="dim">12월 관측 없음</span>':''));
+    c.addEventListener('mouseenter',on); c.addEventListener('focus',on); c.addEventListener('mouseleave',()=>hideTip(tip)); c.addEventListener('blur',()=>hideTip(tip)); });
+  const v23=yearly.find(v=>v.year===2023);
+  el(svg,'text',{x:X(2023)-12,y:Y(v23.mean)-14,'text-anchor':'end','font-size':13,fill:C.l18},'2023·2024년: 특히 높음');
+  document.getElementById('trendNote').textContent='2023년('+v23.mean.toFixed(1)+'°C)과 2024년('+yearly.find(v=>v.year===2024).mean.toFixed(1)+'°C)이 특히 높았습니다. 이 두 해를 빼고 계산하면 상승 속도는 10년마다 약 '+(TR_NO_RECENT.b*10).toFixed(1)+'°C로 줄어듭니다. 최근 두 해가 결과에 영향을 크게 준다는 뜻입니다.';
+})();
+
+/* ===== 층상 구조 그림 ===== */
+(function(){
+  const svg=document.getElementById('layers');
+  const top=22,bot=280;
+  // 왼쪽 이름 칸, 오른쪽 겨울/여름 두 단면
+  [['겨울',170,296,100,150],['여름',314,440,50,110]].forEach(([lab,x0,x1,mix,thermo])=>{
+    el(svg,'rect',{x:x0,y:top,width:x1-x0,height:mix-top,fill:'rgba(46,242,176,.10)'});
+    el(svg,'rect',{x:x0,y:mix,width:x1-x0,height:thermo-mix+40,fill:'rgba(20,184,196,.07)'});
+    el(svg,'rect',{x:x0,y:thermo+40,width:x1-x0,height:bot-thermo-40,fill:'rgba(63,111,216,.08)'});
+    el(svg,'text',{x:(x0+x1)/2,y:top-8,'text-anchor':'middle','font-size':13,fill:C.ink},lab);
+    const warm=lab==='여름'?x1-14:x0+(x1-x0)*0.5, cold=x0+14;
+    el(svg,'path',{d:`M${warm} ${top} L${warm} ${mix} C${warm} ${mix+20} ${cold+8} ${thermo+10} ${cold} ${thermo+40} L${cold} ${bot}`,fill:'none',stroke:lab==='여름'?C.recent:C.teal,'stroke-width':2});
+    el(svg,'line',{x1:x0,x2:x1,y1:top,y2:top,stroke:C.l18,'stroke-width':2});
+  });
+  el(svg,'text',{x:440,y:bot+16,'text-anchor':'end','font-size':10.5,fill:C.dim},'선: 깊이에 따른 수온 (오른쪽일수록 따뜻함)');
+  const labels=[['혼합층',58,['바람에 섞여','온도가 거의 일정']],['수온 약층',140,['깊을수록 온도가','빠르게 낮아짐']],['심해층',235,['차갑고','거의 변하지 않음']]];
+  labels.forEach(([n,y,d])=>{ el(svg,'text',{x:20,y:y,'font-size':13,fill:C.ink,'font-weight':600},n); d.forEach((s,i)=>el(svg,'text',{x:20,y:y+17+i*15,'font-size':11.5,fill:C.dim},s)); });
+  el(svg,'text',{x:20,y:top+4,'font-size':11,fill:C.l18},'수심 0m ━');
+})();
+
+/* ===== 숫자 채우기 ===== */
+(function(){
+  const $=id=>document.getElementById(id);
+  $('nObs').textContent=obs.length;
+  $('cTrend').innerHTML=fmt(total)+'<small>°C</small>';
+  $('cTrendS').textContent='추세선 기준, 10년마다 약 '+per10.toFixed(1)+'°C씩 올랐습니다.';
+  $('c18').innerHTML=fmt(P2.d18-P1.d18,0)+'<small>일</small>';
+  $('c18S').innerHTML='<span class="from">1990~94년 약 '+P1.d18+'일</span> → <span class="to">2020~24년 약 '+P2.d18+'일</span>';
+  $('cStart').innerHTML=fmt(P2.start-P1.start,0)+'<small>일</small>';
+  $('cStartS').innerHTML='<span class="from">'+dayToText(P1.start)+' 무렵</span> → <span class="to">'+dayToText(P2.start)+' 무렵</span>. 18°C 아래로 내려가는 날은 '+dayToText(P1.end)+' → '+dayToText(P2.end)+' 무렵입니다.';
+  $('cSeason').innerHTML='8월 '+fmt(RATE_AUG)+'<small>°C</small>';
+  $('cSeasonS').textContent='2월은 '+fmt(RATE_FEB)+'°C. 여름이 겨울보다 빨리 따뜻해졌습니다. 그래서 계절 차이(진폭)도 '+P1.amp.toFixed(1)+'°C에서 '+P2.amp.toFixed(1)+'°C로 커졌습니다.';
+  $('peakNote').textContent='이 자료의 곡선에서도 가장 따뜻한 때는 '+dayToText(P1.peak)+'(1990~94년), '+dayToText(P2.peak)+'(2020~24년) 무렵입니다.';
+  $('vibrioNote').textContent='이 관측 지점에서 바닷물이 18°C 이상인 기간은 2020~2024년 기준 약 '+dayToText(P2.start)+'부터 '+dayToText(P2.end)+'까지로 추정됩니다. 1990~1994년보다 약 '+(P2.d18-P1.d18)+'일 길어졌습니다. 한여름이 아니어도 주의가 필요한 시기가 있다는 뜻입니다.';
+  $('limitYears').innerHTML='해마다 오르내림이 큽니다. 특히 2023·2024년이 높아서, 이 두 해를 빼면 상승 속도는 10년마다 약 '+per10.toFixed(1)+'°C에서 약 <b>'+(TR_NO_RECENT.b*10).toFixed(1)+'°C</b>로 줄어듭니다.';
+  // 표
+  let h='<tr><th>기간</th><th>관측 수</th><th>연평균</th><th>진폭</th><th>가장 따뜻한 때</th><th>18°C 이상 (추정)</th><th>18°C 도달 (추정)</th><th>R²</th><th>RMSE</th></tr>';
+  BLOCKS.forEach(b=>{ h+='<tr><td>'+b.a+'~'+b.b+'년</td><td>'+b.n+'</td><td>'+b.A.toFixed(1)+'°C</td><td>'+b.amp.toFixed(1)+'°C</td><td>'+dayToText(b.peak)+'</td><td>'+b.d18+'일</td><td>'+dayToText(b.start)+'</td><td>'+b.r2.toFixed(2)+'</td><td>'+b.rmse.toFixed(2)+'°C</td></tr>'; });
+  h+='<tr><td colspan="9" style="text-align:left;color:#8FB0B6">35년 전체 추세: 10년마다 '+fmt(per10,2)+'°C (2023·2024년 제외 시 '+fmt(TR_NO_RECENT.b*10,2)+'°C)</td></tr>';
+  $('blockTable').innerHTML=h;
+  let raw='<tr><th>관측일</th><th>수온 (°C)</th></tr>'; obs.forEach(o=>raw+='<tr><td>'+o.date+'</td><td>'+o.t.toFixed(2)+'</td></tr>'); $('rawTable').innerHTML=raw;
+})();
+
+/* ===== 첫 화면 효과: 흐린 빛줄기 하나 + 입자 몇 개 ===== */
+(function(){
+  const cv=document.getElementById('heroFx'), x=cv.getContext('2d');
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let P=[], w=0, h=0, dpr=1;
+  function size(){ const r=cv.getBoundingClientRect(); dpr=Math.min(window.devicePixelRatio||1,2); w=cv.width=Math.max(1,r.width*dpr); h=cv.height=Math.max(1,r.height*dpr);
+    let s=11; const rnd=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+    P=Array.from({length:22},()=>{ const big=rnd()<.25; return {x:rnd()*w, y:rnd()*h, r:(big?3+rnd()*5:.7+rnd()*1.2)*dpr, a:big?.05+rnd()*.06:.16+rnd()*.22, v:(.04+rnd()*.12)*dpr, big}; }); }
+  function draw(t){
+    x.clearRect(0,0,w,h);
+    const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'rgba(63,111,216,.13)'); g.addColorStop(.7,'rgba(63,111,216,.03)'); g.addColorStop(1,'rgba(63,111,216,0)');
+    x.save(); x.filter='blur('+(20*dpr)+'px)'; x.fillStyle=g; x.beginPath(); x.moveTo(w*.46,0); x.lineTo(w*.56,0); x.lineTo(w*.72,h); x.lineTo(w*.50,h); x.closePath(); x.fill(); x.restore();
+    P.forEach(p=>{ const y=reduce?p.y:((p.y - t*p.v*.02)%h+h)%h; const rr=p.r*(p.big?1:3); const gr=x.createRadialGradient(p.x,y,0,p.x,y,rr);
+      gr.addColorStop(0,'rgba(170,220,215,'+p.a+')'); gr.addColorStop(1,'rgba(170,220,215,0)'); x.fillStyle=gr; x.beginPath(); x.arc(p.x,y,rr,0,6.283); x.fill(); });
+    if(!reduce && heroVisible) requestAnimationFrame(draw);
+  }
+  let heroVisible=true;
+  new IntersectionObserver(es=>{ heroVisible=es[0].isIntersecting; if(heroVisible && !reduce) requestAnimationFrame(draw); }).observe(cv);
+  size(); draw(0); window.addEventListener('resize',()=>{ size(); draw(0); });
+})();
+
+/* ===== 스크롤: 배경이 점점 어두워지고, 수심 게이지가 내려감 ===== */
+(function(){
+  const from=[4,18,28], to=[1,6,10];
+  const links=[...document.querySelectorAll('.gauge a')], depth=document.getElementById('depth');
+  const secs=links.map(a=>document.getElementById(a.dataset.sec));
+  function onScroll(){
+    const max=document.documentElement.scrollHeight-innerHeight, f=max>0?Math.min(1,scrollY/max):0;
+    const c=from.map((v,i)=>Math.round(v+(to[i]-v)*f));
+    document.body.style.backgroundColor='rgb('+c.join(',')+')';
+    depth.textContent='수심 '+Math.round(f*200)+' m';
+    let cur=0; secs.forEach((s,i)=>{ if(s && s.getBoundingClientRect().top < innerHeight*.4) cur=i; });
+    links.forEach((a,i)=>a.classList.toggle('on',i===cur));
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뜨거워지는 우리 바다: 동해, 서해, 남해 30년 수온 변화</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-2: #13315c;
+    --sky: #d9eaf8;
+    --surface: #eaf3fb;
+    --card: #ffffff;
+    --line: #d9e2ec;
+    --text: #14202e;
+    --text-2: #4a5a6b;
+    --text-3: #6b7a8a;
+    --heat: #d9480f;
+    --heat-soft: #fff1e8;
+    --sea-east: #2a78d6;
+    --sea-west: #008300;
+    --sea-south: #e87ba4;
+    --feb: #6250d6;
+    --aug: #eda100;
+    --ref: #e34948;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--surface); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+    font-size: 17px; line-height: 1.7; word-break: keep-all;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+  nav.top {
+    position: sticky; top: 0; z-index: 20; background: rgba(11,37,69,.96);
+    backdrop-filter: blur(6px);
+  }
+  nav.top .wrap { display: flex; gap: 6px; align-items: center; height: 52px; }
+  nav.top .brand { color: #fff; font-weight: 700; margin-right: auto; font-size: 15px; }
+  nav.top a {
+    color: #c9d8ea; text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 999px;
+  }
+  nav.top a:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+  header.hero {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 60%, #1d4e89 100%);
+    color: #fff; padding: 72px 0 64px;
+  }
+  .hero .kicker { color: #9fc3ea; font-weight: 600; letter-spacing: .02em; margin: 0 0 8px; }
+  .hero h1 { font-size: 40px; line-height: 1.3; margin: 0 0 28px; }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; }
+  .big {
+    font-size: 104px; font-weight: 800; line-height: 1; color: #ffb38a; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .big small { font-size: 44px; font-weight: 700; }
+  .big-cap { color: #dce8f5; margin-top: 14px; font-size: 17px; }
+  .hero p.lead { color: #dce8f5; font-size: 18px; margin: 0; }
+  .hero .hero-note { color: #9fb6cf; font-size: 14px; margin-top: 18px; }
+
+  section { padding: 64px 0 24px; }
+  .step-label {
+    display: inline-block; background: var(--sky); color: var(--navy-2); font-weight: 700;
+    font-size: 14px; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+  }
+  h2 { font-size: 30px; margin: 0 0 12px; line-height: 1.35; }
+  h3 { font-size: 21px; margin: 40px 0 8px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--text-2); }
+  .small { font-size: 14px; color: var(--text-3); }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px;
+    margin: 16px 0;
+  }
+  .look {
+    display: flex; gap: 10px; align-items: baseline; background: var(--sky); border-radius: 10px;
+    padding: 10px 14px; margin: 0 0 14px; font-size: 16px;
+  }
+  .look b { color: var(--navy-2); white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; align-items: center; }
+  .controls .lab { font-size: 14px; color: var(--text-3); margin-right: 4px; }
+  button.chip {
+    font: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 999px;
+    padding: 6px 14px 6px 10px; cursor: pointer;
+  }
+  button.chip[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+  button.chip.sel { border-color: var(--navy-2); background: var(--navy-2); color: #fff; }
+  button.chip svg { flex: none; }
+  .chart { position: relative; }
+  .chart > svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tip svg { display: inline-block; width: 26px; height: 14px; flex: none; }
+  .tip {
+    position: absolute; pointer-events: none; background: rgba(20,32,46,.95); color: #fff;
+    font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 8px; min-width: 150px;
+    transform: translate(-50%, -100%); white-space: nowrap; display: none; z-index: 5;
+  }
+  .tip .t-year { font-weight: 700; margin-bottom: 4px; }
+  .tip .t-row { display: flex; gap: 8px; align-items: center; }
+  .tip .t-row .v { margin-left: auto; font-variant-numeric: tabular-nums; padding-left: 12px; }
+  .interp { margin-top: 14px; }
+  .missing-note { font-size: 14px; color: var(--text-3); margin-top: 6px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px;
+    border-top: 5px solid var(--c);
+  }
+  .card .name { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .card .name .sub { font-weight: 400; font-size: 13px; color: var(--text-3); }
+  .card .rate { font-size: 40px; font-weight: 800; color: var(--heat); line-height: 1.15; margin-top: 8px;
+    font-variant-numeric: tabular-nums; }
+  .card .rate span { font-size: 17px; font-weight: 600; color: var(--text-2); }
+  .card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 12px 0 0; font-size: 15px; }
+  .card dt { color: var(--text-3); }
+  .card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .term { background: #ffffff; border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+  .term b { display: block; color: var(--navy-2); }
+
+  .context {
+    background: var(--heat-soft); border-left: 5px solid var(--heat); border-radius: 12px;
+    padding: 18px 22px; margin: 24px 0;
+  }
+  .context b.hl { color: var(--heat); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .concepts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 8px; }
+  .box .icon { font-size: 30px; line-height: 1; margin-bottom: 10px; }
+  .box h4 { margin: 0 0 8px; font-size: 19px; }
+  .box p { font-size: 16px; color: var(--text-2); margin: 0; }
+
+  ol.impact { counter-reset: n; list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+  ol.impact li { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; gap: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+  ol.impact li::before { content: counter(n); width: 44px; height: 44px; border-radius: 50%;
+    background: var(--navy-2); color: #fff; display: grid; place-items: center; font-weight: 700; }
+
+  .ask { background: var(--navy); color: #fff; border-radius: 20px; padding: 36px 40px; margin-top: 16px; }
+  .ask .item { display: grid; grid-template-columns: 56px 1fr; gap: 16px; padding: 18px 0;
+    border-bottom: 1px solid rgba(255,255,255,.14); }
+  .ask .item:last-child { border-bottom: 0; }
+  .ask .num { font-size: 34px; font-weight: 800; color: #ffb38a; line-height: 1.1; }
+  .ask h4 { margin: 0 0 4px; font-size: 20px; }
+  .ask p { margin: 0; color: #d3e0ee; }
+
+  .quiz .q { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin: 12px 0; }
+  .quiz .q p.qt { font-weight: 700; margin-bottom: 10px; }
+  .quiz .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz .opts button { font: inherit; font-size: 15px; border: 1px solid var(--line); background: #fff;
+    border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+  .quiz .opts button.ok { background: #e6f4ea; border-color: #2e7d32; color: #1b5e20; font-weight: 700; }
+  .quiz .opts button.no { background: #fdecea; border-color: #c62828; color: #8e1b1b; }
+  .quiz .fb { margin-top: 10px; font-size: 15px; color: var(--text-2); display: none; }
+
+  details.table { margin-top: 12px; }
+  details.table summary { cursor: pointer; color: var(--navy-2); font-weight: 600; font-size: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f4f7fa; }
+
+  footer { background: #dbe8f5; border-top: 1px solid var(--line); margin-top: 64px; padding: 44px 0 60px; font-size: 15px; color: var(--text-2); }
+  footer h2 { font-size: 22px; color: var(--text); }
+  footer h3 { font-size: 17px; margin: 24px 0 6px; color: var(--text); }
+  footer ol, footer ul { padding-left: 20px; margin: 0; }
+  footer a { color: var(--navy-2); }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="바로가기">
+  <div class="wrap">
+    <span class="brand">뜨거워지는 우리 바다</span>
+    <a href="#observe">관찰</a>
+    <a href="#connect">연결</a>
+    <a href="#impact">임팩트</a>
+    <a href="#ask">요청</a>
+    <a href="#quiz">퀴즈</a>
+    <a href="#source">데이터 출처</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">국립수산과학원 정선해양관측 1995~2024년 자료로 본</p>
+    <h1>뜨거워지는 우리 바다<br>동해, 서해, 남해 30년 수온 변화</h1>
+    <div class="hero-grid">
+      <div>
+        <div class="big" id="heroNum">+0.0<small>℃</small></div>
+        <div class="big-cap" id="heroCap"></div>
+      </div>
+      <div>
+        <p class="lead" id="heroLead"></p>
+        <p class="hero-note">아래로 내려가며 <b>관찰 → 연결 → 임팩트 → 요청</b> 순서로 읽어 보세요.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ① 관찰 -->
+<section id="observe">
+  <div class="wrap">
+    <span class="step-label">① 관찰 · 데이터가 보여주는 현상</span>
+    <h2>30년 동안 세 바다의 표층 수온은 어떻게 변했을까?</h2>
+    <p class="muted">국립수산과학원은 배를 타고 정해진 바닷길(정선)을 따라가며 1년에 6번(2·4·6·8·10·12월) 바닷물 온도를 잽니다.
+      이 웹앱은 동해, 서해, 남해에서 정선을 하나씩 골라 <b>바다 표면(수심 0m)의 수온</b>을 1995년부터 2024년까지 정리했습니다.
+      바다 수온 변화는 기온과 달리 일상에서 느끼기 어렵기 때문에, 데이터로 직접 확인해 봅니다.</p>
+
+    <h3>그래프 1. 해역별 연평균 표층 수온</h3>
+    <div class="panel">
+      <div class="look"><b>이 그래프에서 볼 것</b><span>점선(추세선)이 오른쪽 위로 올라갈수록 그 바다가 꾸준히 데워지고 있다는 뜻입니다.</span></div>
+      <div class="controls" id="legend1"><span class="lab">해역 켜고 끄기</span></div>
+      <div class="chart" id="chart1"></div>
+      <p class="missing-note" id="missing1"></p>
+      <div class="interp" id="interp1"></div>
+      <details class="table"><summary>표로 보기 (연평균 표층 수온, ℃)</summary><div id="table1"></div></details>
+    </div>
+
+    <h3>해역별 숫자 카드</h3>
+    <div class="cards" id="cards"></div>
+
+    <h3>그래프 2. 10년마다 몇 ℃씩 올랐을까? (추세선 기울기)</h3>
+    <div class="panel">
+      <div class="look"><b>이 그래프에서 볼 것</b><span>막대가 길수록 그 바다가 더 빨리 데워지고 있습니다.</span></div>
+      <div class="chart" id="chart2"></div>
+      <div class="interp" id="interp2"></div>
+    </div>
+
+    <div class="context" id="context"></div>
+
+    <h3>그래프 3. 겨울(2월)과 여름(8월)의 수온 비교</h3>
+    <div class="panel">
+      <div class="look"><b>이 그래프에서 볼 것</b><span>두 선 사이의 간격이 연교차입니다. 빨간 점선(26℃) 위로 올라간 여름은 태풍이 세력을 유지하기 좋은 수온이었다는 뜻입니다.</span></div>
+      <div class="controls" id="seaPick"><span class="lab">해역 고르기</span></div>
+      <div class="chart" id="chart3"></div>
+      <div class="interp" id="interp3"></div>
+      <details class="table"><summary>표로 보기 (2월·8월 표층 수온, ℃)</summary><div id="table3"></div></details>
+    </div>
+
+    <div class="terms">
+      <div class="term"><b>표층 수온</b>바다 맨 위(수심 0m)의 물 온도. 공기와 열을 직접 주고받아 기후 변화가 가장 먼저 나타납니다.</div>
+      <div class="term"><b>정선관측</b>배가 해마다 같은 바닷길과 같은 지점(정점)을 따라가며 수온 등을 재는 조사입니다.</div>
+      <div class="term"><b>추세선</b>해마다 오르내리는 값들 사이를 가장 잘 지나가도록 그은 직선. 기울기가 '평균적인 변화 속도'입니다.</div>
+      <div class="term"><b>℃/10년</b>추세선 기울기를 10년 단위로 나타낸 값. +0.3℃/10년이면 10년마다 약 0.3℃씩 오른다는 뜻입니다.</div>
+      <div class="term"><b>결정계수(R²)</b>0~1 사이 값. 1에 가까울수록 값들이 추세선에 가깝게 모여 있어 추세가 뚜렷하다는 뜻입니다.</div>
+      <div class="term"><b>연교차</b>1년 중 가장 따뜻할 때와 가장 추울 때의 차이. 여기서는 8월 수온 − 2월 수온입니다.</div>
+    </div>
+
+    <h3>교과 개념으로 읽어 보기: 왜 바다마다 데워지는 속도가 다를까?</h3>
+    <div class="concepts">
+      <div class="box"><h4>1. 혼합층과 표층 수온</h4>
+        <p>해수는 태양 복사 에너지를 받아 표면부터 데워지고, 바람에 섞이면서 수온이 거의 일정한 혼합층이 생긴다. 혼합층은 대기와 열을 직접 주고받기 때문에 기후 변화가 가장 먼저 나타나는 층이다.</p></div>
+      <div class="box"><h4>2. 지구 온난화와 바다의 열 흡수</h4>
+        <p>온실 기체가 늘어나 지구에 쌓이는 열의 약 90%를 바다가 흡수한다. 물은 비열이 커서 수온이 1℃만 올라도 그만큼 막대한 열이 쌓였다는 뜻이다. 데워진 해수는 열팽창해 해수면을 높인다.</p></div>
+      <div class="box"><h4>3. 우리나라 주변 해역의 차이</h4>
+        <p>남해는 쓰시마 난류의 영향을 직접 받는다. 동해는 동한 난류와 북한 한류가 만나며 평균 수심이 약 1,700m로 깊다. 서해는 평균 수심이 약 44m로 얕아서 수온의 연교차가 크다. 이처럼 해류와 수심이 달라 해역마다 수온이 오르는 속도가 다르다.</p></div>
+      <div class="box"><h4>4. 대기와 해양의 상호작용</h4>
+        <p>표층 수온이 오르면 증발이 늘어난다. 수증기가 응결할 때 나오는 숨은열(잠열)이 태풍의 에너지원이 되므로, 바다가 따뜻할수록 태풍이 더 강해질 수 있다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② 연결 -->
+<section id="connect">
+  <div class="wrap">
+    <span class="step-label">② 연결 · 우리 삶과 사회에 미치는 영향</span>
+    <h2>바다 온도가 오르면 우리에게 무슨 일이 생길까?</h2>
+    <div class="grid3">
+      <div class="box"><div class="icon">🐟</div><h4>식탁과 어업</h4>
+        <p>차가운 물을 좋아하는 명태는 남획에 수온 상승까지 겹치면서 동해에서 거의 잡히지 않게 되었고, 방어처럼 따뜻한 물에 사는 어종은 많이 잡히게 되었습니다. 잡히는 물고기가 바뀌면 어민의 생계와 우리가 먹는 수산물의 종류와 가격이 달라집니다.</p></div>
+      <div class="box"><div class="icon">🌡️</div><h4>양식 피해</h4>
+        <p>2024년 여름에는 역대 최장기간 고수온이 이어져 양식장 물고기가 대량으로 폐사했고, 전남 지역에서만 약 574억 원의 피해가 났습니다. 이런 피해는 수산물 가격 상승으로 이어질 수 있습니다.</p></div>
+      <div class="box"><div class="icon">🌀</div><h4>기상 재해와 해안</h4>
+        <p>바다가 따뜻해지면 증발하는 수증기가 늘어 태풍이 더 강하게 발달하고 집중호우가 잦아질 수 있습니다. 수증기가 응결할 때 나오는 숨은열이 태풍의 에너지원이기 때문입니다. 또 해수의 열팽창은 해수면을 높여 해안 저지대의 침수 위험을 키웁니다.</p></div>
+    </div>
+    <p class="small" style="margin-top:12px">※ 어종 변화와 양식 피해는 수온 하나만의 결과가 아니라 남획, 해류 변화 등 여러 원인이 함께 작용한 결과입니다. 이 웹앱의 데이터는 수온이 올랐다는 사실을 보여 줄 뿐, 각 피해의 원인을 계산한 것은 아닙니다.</p>
+  </div>
+</section>
+
+<!-- ③ 임팩트 -->
+<section id="impact">
+  <div class="wrap">
+    <span class="step-label">③ 임팩트 · 알면 무엇이 달라질까</span>
+    <h2>'겨우 1℃'가 아닌 이유</h2>
+    <p class="muted">물은 비열이 커서 같은 열을 받아도 온도가 천천히 오릅니다. 지구 온난화로 늘어난 열의 약 90%를 바다가 흡수하기 때문에, 바다 전체의 수온이 1℃ 오른다는 것은 그만큼 막대한 열이 쌓였다는 뜻입니다.</p>
+    <ol class="impact">
+      <li><div>기후 변화를 북극 빙하처럼 먼 곳의 이야기가 아니라, 내가 사는 지역의 바다와 식탁에서 이미 일어나고 있는 일로 받아들이게 됩니다.</div></li>
+      <li><div>'1~2℃'라는 숫자가 작아 보여도 비열이 큰 바다 전체를 데우려면 막대한 열이 필요하다는 것을 알게 되어, 변화의 심각성을 제대로 판단할 수 있습니다.</div></li>
+      <li><div>수산물 가격 변화, 고수온 특보, 강한 태풍 같은 뉴스를 볼 때 그 배경에 바다의 온난화가 있다는 것을 연결해서 이해하게 됩니다.</div></li>
+      <li><div>이렇게 이해하는 사람이 늘어나면 온실 기체 감축이나 어민 피해 대책 같은 정책에 대한 사회적 관심과 지지도 커질 수 있습니다.</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ④ 요청 -->
+<section id="ask">
+  <div class="wrap">
+    <span class="step-label">④ 요청 · 과학자로서 부탁하고 싶은 것</span>
+    <h2>우리 바다를 위해 할 수 있는 일</h2>
+    <div class="ask">
+      <div class="item"><div class="num">1</div><div><h4>생활 속 온실 기체 줄이기</h4>
+        <p>먼저 생활 속에서 온실 기체를 줄이는 일부터 시작했으면 한다. 대중교통을 이용하고 냉난방 에너지를 아끼는 작은 실천이 바다로 들어가는 열을 줄이는 출발점이 된다.</p></div></div>
+      <div class="item"><div class="num">2</div><div><h4>기후·해양 정책에 관심 갖기</h4>
+        <p>기후·해양 정책에도 관심이 필요하다. 온실 기체 감축이나 고수온 피해 어민 지원, 해안 침수 대비 같은 정책이 논의될 때 더 많은 사람이 그 필요성을 이해하고 목소리를 보태야 정책도 힘을 얻는다.</p></div></div>
+      <div class="item"><div class="num">3</div><div><h4>우리 바다의 변화 직접 확인하기</h4>
+        <p>마지막으로 우리 바다의 변화를 직접 확인해 보길 권한다. 국립수산과학원이 공개하는 수온 자료나 고수온 특보를 찾아보면 내가 사는 지역의 바다가 어떻게 변하고 있는지 알 수 있다.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 퀴즈 -->
+<section id="quiz" class="quiz">
+  <div class="wrap">
+    <span class="step-label">확인 퀴즈</span>
+    <h2>방금 본 내용, 기억나나요?</h2>
+    <div id="quizBox"></div>
+  </div>
+</section>
+</main>
+
+<footer id="source">
+  <div class="wrap">
+    <h2>데이터 출처와 처리 과정</h2>
+    <h3>사용한 데이터</h3>
+    <ul id="srcList"></ul>
+    <h3>처리 과정</h3>
+    <ol>
+      <li>KODC 관측자료검색에서 수심 0m 자료를 1995~2024년 전체 해역으로 내려받았습니다.</li>
+      <li>해역마다 1995~2024년에 6회 관측이 모두 이루어진 해가 가장 많은 정선 하나를 골랐습니다.</li>
+      <li>배가 늦게 출항해 홀수 달에 관측한 경우(예: 8월 조사를 9월 초에 함)는 바로 앞 짝수 달 조사로 보았습니다.</li>
+      <li>같은 조사 차수의 정점 수온을 평균해 그 달의 해역 수온으로 삼았습니다. 평소 정점 수의 절반도 관측하지 못한 차수는 결측으로 처리했습니다.</li>
+      <li>6회 관측이 모두 있는 해만 평균해 연평균 표층 수온을 구했고, 빠진 해는 그래프에서 선을 끊어 표시했습니다.</li>
+      <li>연도와 연평균 수온에 최소제곱 선형 회귀를 적용해 기울기(엑셀 SLOPE 함수와 같은 방법)와 결정계수 R²를 구했습니다. 2월과 8월 수온에도 같은 방법을 따로 적용했습니다.</li>
+      <li>처음 10년(1995~2004)과 최근 10년(2015~2024)의 연평균 수온 평균을 비교해 상승폭을 구했습니다.</li>
+    </ol>
+    <h3>다른 정선을 골랐다면 결과가 달라졌을까?</h3>
+    <p>같은 방법으로 다른 정선들의 상승률도 계산해 보았습니다(연평균 자료가 24개 연도 이상인 정선). 동해 북부·중부의 102~107정선은 +0.42~+0.79℃/10년, 서해 307~312정선은 +0.15~+0.29℃/10년, 남해 203~207·313·314·400정선은 +0.10~+0.22℃/10년이었습니다.
+      따라서 <b>"동해가 가장 빨리 데워졌다"는 결론은 정선을 바꿔도 같습니다.</b> 다만 동해 남부(울산~부산 앞바다)의 208·209정선은 +0.18~+0.23℃/10년으로 서해·남해와 비슷했고, 서해와 남해는 정선에 따라 순서가 바뀔 수 있습니다.</p>
+    <h3>유난히 낮은 값(1996년 동해)은 오류일까?</h3>
+    <p>그래프 1에서 1996년 동해의 연평균 수온(13.8℃)이 특히 낮습니다. 원자료를 확인해 보니 그해 2월과 4월에 10개 정점이 모두 낮게 관측되어, 한두 지점의 측정 오류가 아니라 실제로 차가웠던 해로 판단해 그대로 두었습니다.
+      다만 이 값이 30년의 시작 부분에 있어 추세선 기울기를 키웁니다. 1996년을 빼고 계산해도 동해는 +0.67℃/10년으로 여전히 세 바다 중 가장 빨랐습니다(서해 +0.18, 남해 +0.20℃/10년).</p>
+    <h3>이 분석의 한계</h3>
+    <ul>
+      <li>해역마다 정선 하나만 사용했으므로 그 바다 전체를 완벽하게 대표하지는 못할 수 있습니다.</li>
+      <li>바다 표면(0m)의 수온만 다루며, 깊은 곳의 수온 변화는 포함하지 않습니다.</li>
+      <li>1년 6번의 관측값이라 같은 달 안에서도 조사 날짜가 해마다 조금씩 다릅니다.</li>
+      <li>추세선은 지난 30년의 평균적인 변화 속도이며, 앞으로의 수온을 예측한 것이 아닙니다.</li>
+    </ul>
+    <h3>함께 인용한 자료</h3>
+    <ul>
+      <li>국립수산과학원 정선해양조사 1968~2023년 분석(해역별 상승폭): <a href="https://kbmaeil.com/article/202501010415555" target="_blank" rel="noopener">경북매일 2025.1.1 보도</a></li>
+      <li>2024년 관측 사상 최고 표층 수온(국립수산과학원): <a href="https://www.dailian.co.kr/news/view/1599936" target="_blank" rel="noopener">데일리안 2026.1 보도</a></li>
+      <li>2024년 역대 최장기간 고수온: <a href="https://kbmaeil.com/article/20250807500350" target="_blank" rel="noopener">경북매일 2025.8 보도</a></li>
+      <li>2024년 전남 양식 피해 약 574억 원: <a href="https://nocutnews.co.kr/news/6569375" target="_blank" rel="noopener">노컷뉴스 보도</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const DATA = {"years": [1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024], "seas": [{"name": "동해", "line": "106", "stations": 10, "annual": [15.758, 13.809, 15.614, 16.537, 15.713, 16.055, 16.872, 15.229, 16.453, 17.078, null, 15.462, 16.856, 17.087, 16.17, 16.067, 15.863, 16.362, null, 16.61, 15.926, 17.409, 17.325, 16.079, 17.924, 17.376, 18.067, 17.374, 17.664, 18.341], "feb": [11.025, 6.548, 6.829, 10.37, 10.72, 11.414, 10.821, 10.48, 9.08, 10.408, 9.401, 9.108, 11.45, 11.042, 11.424, 8.52, 8.461, 8.917, 10.049, 9.752, 10.429, 8.029, 11.964, 7.647, 11.622, 11.978, 11.107, 10.874, 11.342, 9.034], "aug": [23.991, 23.115, 24.883, 23.63, 23.422, 23.119, 25.752, 21.375, 22.657, 24.709, 22.41, 23.801, 24.454, 24.924, 21.682, 23.68, 24.155, 24.605, null, 23.637, 24.387, 25.718, 25.913, 25.794, 25.93, 24.637, 27.675, 26.108, 25.034, 28.087], "missing": {"2005": "12월 관측 없음", "2013": "8월 관측 없음"}}, {"name": "서해", "line": "312", "stations": 10, "annual": [16.167, 16.793, 16.784, 16.105, 16.155, 16.455, 15.191, 16.316, 15.98, 16.884, 16.754, 16.89, 17.075, 17.406, 16.685, null, 16.202, 16.545, 16.159, 17.073, 16.465, 17.09, 15.961, 16.901, 15.986, 16.956, 17.099, 15.267, 18.0, null], "feb": [10.068, 9.068, 9.224, 9.726, 9.816, 7.53, 7.019, 9.404, 8.662, 8.999, 7.68, 7.869, 11.119, 8.412, 9.79, 9.562, 9.224, 8.27, 7.849, 11.386, 9.62, 9.517, 9.591, 8.693, 8.383, 10.762, 10.421, 8.266, 10.569, 12.922], "aug": [26.787, 27.58, 26.52, 25.414, 25.06, 27.981, 25.993, 23.82, 23.578, 28.426, 26.1, 28.406, 27.674, 26.233, 24.292, 27.013, 22.963, 27.823, 26.15, 24.819, 25.208, 29.693, 27.56, 27.928, 25.479, 25.92, 27.564, 22.263, 27.36, 28.146], "missing": {"2010": "6월 관측 없음", "2024": "4월 관측 없음"}}, {"name": "남해", "line": "400", "stations": 13, "annual": [19.309, 19.632, 19.601, 20.064, 18.897, 18.951, 19.47, 19.437, 19.231, 19.513, 19.451, 19.32, 19.8, 19.601, 19.818, 19.439, 18.558, 18.776, 19.483, 18.727, 19.018, 20.34, 19.455, 19.395, 20.065, 19.659, 19.977, 19.468, 20.277, 20.485], "feb": [15.041, 14.152, 14.251, 13.952, 14.069, 13.945, 13.485, 14.061, 13.385, 13.979, 13.859, 12.865, 14.176, 13.725, 14.765, 13.784, 13.445, 13.465, 13.833, 13.264, 13.585, 13.925, 13.882, 13.3, 14.679, 14.524, 14.595, 13.551, 14.446, 14.564], "aug": [27.058, 28.281, 24.87, 27.787, 24.278, 26.535, 27.322, 24.779, 26.841, 25.931, 27.151, 29.291, 26.589, 27.118, 27.323, 26.937, 25.595, 26.102, 28.013, 25.328, 26.345, 29.7, 28.494, 27.753, 27.474, 27.385, 26.735, 27.422, 28.86, 30.212], "missing": {}}]};
+
+const LOC = { '106': '강원 앞바다, 북위 약 37.9°', '312': '전남 서남쪽 바다, 북위 약 34°', '400': '남해 중부(여수~거제 남쪽 바다)' };
+const SEA_STYLE = {
+  '동해': { color: 'var(--sea-east)', hex: '#2a78d6', marker: 'circle' },
+  '서해': { color: 'var(--sea-west)', hex: '#008300', marker: 'square' },
+  '남해': { color: 'var(--sea-south)', hex: '#e87ba4', marker: 'triangle' }
+};
+const YEARS = DATA.years;
+
+/* ---------- 계산 ---------- */
+function ols(xs, ys) {
+  const p = xs.map((x, i) => [x, ys[i]]).filter(d => d[1] !== null && d[1] !== undefined);
+  const n = p.length;
+  const mx = p.reduce((s, d) => s + d[0], 0) / n, my = p.reduce((s, d) => s + d[1], 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  p.forEach(([x, y]) => { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); });
+  const slope = sxy / sxx;
+  return { slope, intercept: my - slope * mx, r2: (sxy * sxy) / (sxx * syy), n };
+}
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const inRange = (arr, a, b) => arr.filter((v, i) => v !== null && YEARS[i] >= a && YEARS[i] <= b);
+
+const SEAS = DATA.seas.map(s => {
+  const st = SEA_STYLE[s.name];
+  const trend = ols(YEARS, s.annual), febT = ols(YEARS, s.feb), augT = ols(YEARS, s.aug);
+  const early = inRange(s.annual, 1995, 2004), late = inRange(s.annual, 2015, 2024);
+  const ranges = YEARS.map((y, i) => (s.feb[i] !== null && s.aug[i] !== null) ? s.aug[i] - s.feb[i] : null).filter(v => v !== null);
+  const hot = YEARS.filter((y, i) => s.aug[i] !== null && s.aug[i] >= 26);
+  return Object.assign({}, s, st, {
+    trend, febT, augT,
+    early: mean(early), late: mean(late), nEarly: early.length, nLate: late.length,
+    diff: mean(late) - mean(early),
+    span: trend.slope * (YEARS[YEARS.length - 1] - YEARS[0]),
+    range: mean(ranges), hot
+  });
+});
+
+const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + ((c >= 0 && c % 28) ? a : b); };
+
+/* ---------- SVG 도우미 ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function markerShape(kind, x, y, color, parent, size = 4.5, ring = '#fff') {
+  const a = { fill: color, stroke: ring, 'stroke-width': 1.5 };
+  if (kind === 'square') return el('rect', Object.assign({ x: x - size, y: y - size, width: size * 2, height: size * 2, rx: 1 }, a), parent);
+  if (kind === 'triangle') return el('path', Object.assign({ d: `M${x},${y - size * 1.25} L${x + size * 1.2},${y + size * .85} L${x - size * 1.2},${y + size * .85} Z` }, a), parent);
+  return el('circle', Object.assign({ cx: x, cy: y, r: size }, a), parent);
+}
+function swatch(kind, color) {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', 26); s.setAttribute('height', 14);
+  el('line', { x1: 1, y1: 7, x2: 25, y2: 7, stroke: color, 'stroke-width': 2.5 }, s);
+  markerShape(kind, 13, 7, color, s, 4);
+  return s;
+}
+function niceTicks(min, max, count = 6) {
+  const span = max - min, raw = span / count;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * pow).find(s => s >= raw);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const t = []; for (let v = lo; v <= hi + 1e-9; v += step) t.push(+v.toFixed(6));
+  return { ticks: t, lo, hi, step };
+}
+
+/* ---------- 꺾은선 그래프 ---------- */
+function lineChart(host, opt) {
+  host.innerHTML = '';
+  const W = 980, H = opt.height || 400, m = { l: 58, r: 96, t: 18, b: 52 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const vis = opt.series.filter(s => s.visible !== false);
+  const vals = vis.flatMap(s => s.values.filter(v => v !== null));
+  if (opt.ref) vals.push(opt.ref.value);
+  if (!vals.length) { host.innerHTML = '<p class="small">표시할 해역을 하나 이상 켜 주세요.</p>'; return; }
+  const yt = niceTicks(Math.min(...vals) - 0.2, Math.max(...vals) + 0.2, opt.yTicks || 6);
+  const x = yr => m.l + (yr - YEARS[0]) / (YEARS[YEARS.length - 1] - YEARS[0]) * iw;
+  const y = v => m.t + (1 - (v - yt.lo) / (yt.hi - yt.lo)) * ih;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opt.label }, host);
+  const g = el('g', {}, svg);
+  // 격자와 y축
+  yt.ticks.forEach(v => {
+    el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: '#e6ebf0', 'stroke-width': 1 }, g);
+    el('text', { x: m.l - 10, y: y(v) + 5, 'text-anchor': 'end', 'font-size': 13, fill: '#6b7a8a' }, g, (yt.step < 1 ? v.toFixed(1) : v) + '');
+  });
+  el('text', { x: 14, y: m.t + ih / 2, transform: `rotate(-90 14 ${m.t + ih / 2})`, 'text-anchor': 'middle', 'font-size': 13, fill: '#4a5a6b' }, g, opt.yLabel);
+  // x축: 30개 연도 모두 표시
+  el('line', { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: '#8a99a8' }, g);
+  YEARS.forEach(yr => {
+    const five = yr % 5 === 0;
+    el('line', { x1: x(yr), x2: x(yr), y1: m.t + ih, y2: m.t + ih + (five ? 7 : 4), stroke: '#8a99a8' }, g);
+    el('text', { x: x(yr), y: m.t + ih + 20, 'text-anchor': 'middle', 'font-size': five ? 12.5 : 10.5,
+      'font-weight': five ? 700 : 400, fill: five ? '#4a5a6b' : '#8a99a8' }, g, five || yr === YEARS[YEARS.length - 1] ? yr : "'" + String(yr).slice(2));
+  });
+  el('text', { x: m.l + iw / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 13, fill: '#4a5a6b' }, g, '연도');
+  // 기준선 (26℃ 등)
+  if (opt.ref) {
+    el('line', { x1: m.l, x2: m.l + iw, y1: y(opt.ref.value), y2: y(opt.ref.value), stroke: 'var(--ref)', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, g);
+    el('text', { x: m.l + 8, y: y(opt.ref.value) - 7, 'font-size': 13, fill: '#b42318', 'font-weight': 700 }, g, opt.ref.label);
+  }
+  // 추세선
+  vis.forEach(s => {
+    if (!s.trend) return;
+    const ys = s.values.map((v, i) => v === null ? null : YEARS[i]).filter(v => v !== null);
+    const a = ys[0], b = ys[ys.length - 1];
+    el('line', { x1: x(a), x2: x(b), y1: y(s.trend.intercept + s.trend.slope * a), y2: y(s.trend.intercept + s.trend.slope * b),
+      stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': '7 6', opacity: .9 }, g);
+  });
+  // 선 (결측이면 끊김)
+  vis.forEach(s => {
+    let d = '', pen = false;
+    s.values.forEach((v, i) => {
+      if (v === null) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + x(YEARS[i]).toFixed(1) + ',' + y(v).toFixed(1) + ' '; pen = true;
+    });
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, g);
+  });
+  // 강조 점(26℃ 넘은 해)
+  vis.forEach(s => {
+    if (!s.highlight) return;
+    s.values.forEach((v, i) => { if (v !== null && s.highlight(v)) el('circle', { cx: x(YEARS[i]), cy: y(v), r: 9, fill: 'none', stroke: 'var(--ref)', 'stroke-width': 2 }, g); });
+  });
+  // 점
+  vis.forEach(s => s.values.forEach((v, i) => { if (v !== null) markerShape(s.marker, x(YEARS[i]), y(v), s.color, g); }));
+  // 결측 표시 (x축 위 작은 ×)
+  vis.forEach((s, k) => s.values.forEach((v, i) => {
+    if (v !== null) return;
+    el('text', { x: x(YEARS[i]), y: m.t + ih - 6 - k * 13, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: s.color }, g, '×');
+  }));
+  // 직접 라벨 (오른쪽 끝)
+  const labels = vis.map(s => {
+    let i = s.values.length - 1; while (i >= 0 && s.values[i] === null) i--;
+    const yy = s.trend ? y(s.trend.intercept + s.trend.slope * YEARS[i]) : y(s.values[i]);
+    return { s, yy };
+  }).sort((a, b) => a.yy - b.yy);
+  for (let i = 1; i < labels.length; i++) if (labels[i].yy - labels[i - 1].yy < 18) labels[i].yy = labels[i - 1].yy + 18;
+  labels.forEach(({ s, yy }) => {
+    markerShape(s.marker, m.l + iw + 14, yy - 4, s.color, g, 4);
+    el('text', { x: m.l + iw + 24, y: yy + 1, 'font-size': 14, 'font-weight': 700, fill: '#14202e' }, g, s.name);
+  });
+  // 툴팁 + 십자선
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  const cross = el('line', { y1: m.t, y2: m.t + ih, stroke: '#14202e', 'stroke-width': 1, opacity: 0 }, g);
+  const hit = el('rect', { x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent' }, svg);
+  function show(evt) {
+    const r = svg.getBoundingClientRect();
+    const sx = (evt.clientX - r.left) * W / r.width;
+    const yr = Math.max(YEARS[0], Math.min(YEARS[YEARS.length - 1], Math.round(YEARS[0] + (sx - m.l) / iw * (YEARS[YEARS.length - 1] - YEARS[0]))));
+    const i = YEARS.indexOf(yr);
+    cross.setAttribute('x1', x(yr)); cross.setAttribute('x2', x(yr)); cross.setAttribute('opacity', .35);
+    tip.innerHTML = `<div class="t-year">${yr}년</div>` + vis.map(s => {
+      const v = s.values[i];
+      const txt = v === null ? `결측${s.missing && s.missing[yr] ? ' (' + s.missing[yr] + ')' : ''}` : v.toFixed(2) + '℃';
+      return `<div class="t-row">${swatch(s.marker, s.color).outerHTML}<span>${s.name}</span><span class="v">${txt}</span></div>`;
+    }).join('');
+    tip.style.display = 'block';
+    const px = x(yr) / W * r.width, frac = (x(yr) - m.l) / iw;
+    tip.style.transform = `translate(${frac < 0.15 ? '8px' : frac > 0.85 ? 'calc(-100% - 8px)' : '-50%'}, 0)`;
+    tip.style.left = px + 'px';
+    tip.style.top = (evt.clientY - r.top + 18) + 'px';
+  }
+  hit.addEventListener('mousemove', show);
+  hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.setAttribute('opacity', 0); });
+}
+
+/* ---------- 가로 막대 그래프 ---------- */
+function barChart(host, items) {
+  host.innerHTML = '';
+  const W = 980, rowH = 54, m = { l: 90, r: 150, t: 10, b: 52 }, H = m.t + m.b + rowH * items.length;
+  const iw = W - m.l - m.r;
+  const maxV = Math.max(0.05, ...items.map(d => d.value)), minV = Math.min(0, ...items.map(d => d.value));
+  const xt = niceTicks(minV, maxV, 5);
+  const x = v => m.l + (v - xt.lo) / (xt.hi - xt.lo) * iw;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '해역별 표층 수온 상승률 막대그래프' }, host);
+  xt.ticks.forEach(v => {
+    el('line', { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: v === 0 ? '#8a99a8' : '#e6ebf0' }, svg);
+    el('text', { x: x(v), y: H - m.b + 20, 'text-anchor': 'middle', 'font-size': 13, fill: '#6b7a8a' }, svg, (v > 0 ? '+' : '') + v.toFixed(2));
+  });
+  el('text', { x: m.l + iw / 2, y: H - 2, 'text-anchor': 'middle', 'font-size': 13, fill: '#4a5a6b' }, svg, '10년당 표층 수온 변화 (℃/10년)');
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  items.forEach((d, k) => {
+    const yy = m.t + k * rowH + 10, bh = rowH - 22;
+    const x0 = x(0), x1 = x(d.value);
+    const left = Math.min(x0, x1), w = Math.max(2, Math.abs(x1 - x0));
+    const r = Math.min(4, w / 2);
+    // 끝만 둥근 막대
+    const path = d.value >= 0
+      ? `M${left},${yy} H${left + w - r} Q${left + w},${yy} ${left + w},${yy + r} V${yy + bh - r} Q${left + w},${yy + bh} ${left + w - r},${yy + bh} H${left} Z`
+      : `M${left + w},${yy} H${left + r} Q${left},${yy} ${left},${yy + r} V${yy + bh - r} Q${left},${yy + bh} ${left + r},${yy + bh} H${left + w} Z`;
+    const bar = el('path', { d: path, fill: d.color }, svg);
+    markerShape(d.marker, 22, yy + bh / 2, d.color, svg, 5);
+    el('text', { x: 34, y: yy + bh / 2 + 6, 'font-size': 16, 'font-weight': 700, fill: '#14202e' }, svg, d.name);
+    el('text', { x: Math.max(x0, x1) + 10, y: yy + bh / 2 + 6, 'font-size': 16, 'font-weight': 700, fill: '#14202e' }, svg, fmt(d.value) + '℃ / 10년');
+    const hit = el('rect', { x: m.l, y: yy - 6, width: iw + m.r, height: bh + 12, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', ev => {
+      const rc = svg.getBoundingClientRect();
+      tip.innerHTML = `<div class="t-year">${d.name} (${d.line}정선)</div><div>기울기 ${fmt(d.value)}℃/10년</div><div>결정계수 R² ${d.r2.toFixed(2)}</div><div>연평균 자료 ${d.n}개 연도</div>`;
+      tip.style.display = 'block';
+      tip.style.left = ((Math.max(x0, x1) + 60) / W * rc.width) + 'px';
+      tip.style.top = (yy / H * rc.height) + 'px';
+      bar.setAttribute('opacity', .85);
+    });
+    hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; bar.setAttribute('opacity', 1); });
+  });
+}
+
+/* ---------- 화면 채우기 ---------- */
+const byRate = [...SEAS].sort((a, b) => b.trend.slope - a.trend.slope);
+const fastest = byRate[0];
+const avgDiff = mean(SEAS.map(s => s.diff));
+
+// 첫 화면
+document.getElementById('heroNum').innerHTML = fmt(avgDiff, 1) + '<small>℃</small>';
+document.getElementById('heroCap').innerHTML =
+  `동해·서해·남해 세 바다 평균으로, <b>1995~2004년</b>보다 <b>최근 10년(2015~2024년)</b>의 표층 수온이 이만큼 ${avgDiff >= 0 ? '높아졌습니다' : '낮아졌습니다'}.`;
+document.getElementById('heroLead').innerHTML =
+  `가장 빨리 데워진 바다는 <b>${fastest.name}</b>입니다. 추세선으로 보면 10년마다 약 <b>${fastest.trend.slope * 10 >= 0 ? '' : '−'}${Math.abs(fastest.trend.slope * 10).toFixed(2)}℃</b>씩 ${fastest.trend.slope >= 0 ? '올랐습니다' : '내렸습니다'}. ` +
+  `이 변화가 우리 식탁과 날씨에 어떤 영향을 주는지 함께 살펴봅니다.`;
+
+// 그래프 1
+const vis1 = {}; SEAS.forEach(s => vis1[s.name] = true);
+function draw1() {
+  lineChart(document.getElementById('chart1'), {
+    label: '해역별 연평균 표층 수온 꺾은선 그래프', yLabel: '연평균 표층 수온 (℃)',
+    series: SEAS.map(s => ({ name: s.name, color: s.color, marker: s.marker, values: s.annual, trend: s.trend, missing: s.missing, visible: vis1[s.name] }))
+  });
+}
+const lg = document.getElementById('legend1');
+SEAS.forEach(s => {
+  const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', 'true');
+  b.appendChild(swatch(s.marker, s.color)); b.appendChild(document.createTextNode(`${s.name} (${s.line}정선)`));
+  b.onclick = () => { vis1[s.name] = !vis1[s.name]; b.setAttribute('aria-pressed', vis1[s.name]); draw1(); };
+  lg.appendChild(b);
+});
+draw1();
+const missText = SEAS.filter(s => Object.keys(s.missing).length).map(s =>
+  `${s.name} ${Object.entries(s.missing).map(([y, t]) => `${y}년(${t})`).join(', ')}`);
+document.getElementById('missing1').innerHTML = missText.length
+  ? '× 표시와 끊긴 선은 6회 관측이 모두 이루어지지 않아 연평균을 계산하지 않은 해입니다: ' + missText.join(' / ')
+  : '세 해역 모두 30년 동안 빠진 해 없이 6회 관측이 이루어졌습니다.';
+const allUp = SEAS.every(s => s.trend.slope > 0);
+const weak = SEAS.filter(s => s.trend.r2 < 0.3);
+document.getElementById('interp1').innerHTML =
+  `<p>수온은 해마다 오르내리지만, ${allUp ? '세 바다 모두 추세선이 오른쪽 위로 올라갑니다.' : '추세선의 방향은 해역마다 다릅니다.'} ` +
+  `추세선 기울기로 보면 <b>${byRate.map(s => `${s.name} ${fmt(s.trend.slope * 10)}℃`).join(', ')}</b>(10년당) 순입니다.</p>` +
+  (weak.length ? `<p class="small">${weak.map(s => s.name).join(', ')}의 결정계수(R²)가 0.3보다 작습니다. 해마다 변동이 커서 추세가 다른 해역만큼 뚜렷하지 않으니 조심해서 읽어야 합니다.</p>` : '');
+
+// 표 1
+document.getElementById('table1').innerHTML = '<table><thead><tr><th>연도</th>' + SEAS.map(s => `<th>${s.name}</th>`).join('') + '</tr></thead><tbody>' +
+  YEARS.map((y, i) => `<tr><td>${y}</td>` + SEAS.map(s => `<td>${s.annual[i] === null ? '결측' : s.annual[i].toFixed(2)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+
+// 숫자 카드
+document.getElementById('cards').innerHTML = SEAS.map(s => `
+  <div class="card" style="--c:${s.color}">
+    <div class="name">${swatch(s.marker, s.color).outerHTML}${s.name}<span class="sub">${s.line}정선 · 정점 ${s.stations}개</span></div>
+    <div class="rate">${fmt(s.trend.slope * 10)}℃ <span>/ 10년</span></div>
+    <dl>
+      <dt>30년 추세 변화</dt><dd>${fmt(s.span, 1)}℃</dd>
+      <dt>1995~2004년 평균</dt><dd>${s.early.toFixed(2)}℃</dd>
+      <dt>2015~2024년 평균</dt><dd>${s.late.toFixed(2)}℃</dd>
+      <dt>10년 평균 차이</dt><dd><b>${fmt(s.diff)}℃</b></dd>
+      <dt>결정계수 R²</dt><dd>${s.trend.r2.toFixed(2)}</dd>
+    </dl>
+  </div>`).join('');
+
+// 그래프 2
+barChart(document.getElementById('chart2'), byRate.map(s => ({ name: s.name, line: s.line, value: s.trend.slope * 10, r2: s.trend.r2, n: s.trend.n, color: s.color, marker: s.marker })));
+document.getElementById('interp2').innerHTML =
+  `<p>최근 30년 자료에서는 <b>${josa(fastest.name, '이', '가')}</b> 가장 빠르게 데워졌습니다. ` +
+  `${byRate[0].name}(${fmt(byRate[0].trend.slope * 10)}℃)는 ${byRate[1].name}·${byRate[2].name}(${fmt(byRate[2].trend.slope * 10)}~${fmt(byRate[1].trend.slope * 10)}℃)보다 훨씬 빠르게 올랐습니다. ` +
+  `${byRate[0].name}는 나머지 두 바다와 뚜렷하게 달랐지만, ${byRate[1].name}와 ${byRate[2].name}는 비슷했습니다.</p>`;
+
+// 장기 기록과 비교
+const order = byRate.map(s => s.name).join(' > ');
+const sameOrder = order === '동해 > 서해 > 남해';
+document.getElementById('context').innerHTML =
+  `<b>더 긴 기록으로 보면?</b> 국립수산과학원이 정선해양조사 자료를 분석한 결과, 우리 바다의 연평균 표층 수온은 1968~2023년 56년 동안 약 <b class="hl">1.44℃</b> 올랐습니다. ` +
+  `같은 기간 전 지구 평균 상승폭(약 0.70℃)의 2배가 넘는 속도입니다. 해역별로는 동해 1.90℃, 서해 1.27℃, 남해 1.15℃ 순이었고, 2024년에는 우리 바다의 표층 수온이 관측 사상 최고를 기록했습니다.<br>` +
+  (() => {
+    const [a, b, c] = byRate;
+    let s = `이 웹앱의 최근 30년 자료에서도 <b>${josa(a.name, '이', '가')} 가장 빨리</b> 데워졌습니다(${fmt(a.trend.slope * 10)}℃/10년). `;
+    if (Math.abs(b.trend.slope - c.trend.slope) * 10 < 0.05)
+      s += `${b.name}(${fmt(b.trend.slope * 10)}℃)와 ${c.name}(${fmt(c.trend.slope * 10)}℃)는 차이가 작아서 둘 중 어느 쪽이 더 빠르다고 단정하기는 어렵습니다.`;
+    else s += `그다음은 ${b.name}, ${c.name} 순입니다.`;
+    return s;
+  })();
+
+// 그래프 3
+let pick = SEAS[0].name;
+const sp = document.getElementById('seaPick');
+SEAS.forEach(s => {
+  const b = document.createElement('button'); b.className = 'chip' + (s.name === pick ? ' sel' : '');
+  b.appendChild(swatch(s.marker, s.color)); b.appendChild(document.createTextNode(s.name));
+  b.onclick = () => { pick = s.name; [...sp.querySelectorAll('button')].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); draw3(); };
+  sp.appendChild(b);
+});
+function draw3() {
+  const s = SEAS.find(v => v.name === pick);
+  lineChart(document.getElementById('chart3'), {
+    label: `${s.name} 2월과 8월 표층 수온 꺾은선 그래프`, yLabel: '표층 수온 (℃)', height: 430, yTicks: 7,
+    ref: { value: 26, label: '26℃ · 태풍이 세력을 유지하기 좋은 수온' },
+    series: [
+      { name: '8월(여름)', color: 'var(--aug)', marker: 'circle', values: s.aug, trend: s.augT, highlight: v => v >= 26 },
+      { name: '2월(겨울)', color: 'var(--feb)', marker: 'square', values: s.feb, trend: s.febT }
+    ]
+  });
+  const f = s.febT.slope * 10, a = s.augT.slope * 10;
+  const more = Math.abs(f - a) < 0.02 ? '두 계절이 비슷한 속도로 변했습니다' : (f > a ? '겨울에 수온이 더 많이 올랐습니다' : '여름에 수온이 더 많이 올랐습니다');
+  const hotEarly = s.hot.filter(y => y <= 2004).length, hotLate = s.hot.filter(y => y >= 2015).length;
+  const widest = [...SEAS].sort((p, q) => q.range - p.range)[0];
+  document.getElementById('interp3').innerHTML =
+    `<p><b>${s.name}</b>의 2월 수온은 10년마다 ${fmt(f)}℃, 8월 수온은 ${fmt(a)}℃씩 변해 <b>${more}</b>. ` +
+    `8월과 2월의 차이(연교차)는 평균 <b>${s.range.toFixed(1)}℃</b>입니다. ` +
+    `세 바다 중 연교차가 가장 큰 곳은 <b>${widest.name}(${widest.range.toFixed(1)}℃)</b>${widest.name === '서해' ? '로, 수심이 얕은 바다일수록 연교차가 크다는 교과 내용과 일치합니다.' : '입니다.'}</p>` +
+    `<p>8월 표층 수온이 26℃를 넘은 해(빨간 동그라미)는 30년 중 <b>${s.hot.length}번</b>이었고, 처음 10년에 ${hotEarly}번, 최근 10년에 ${hotLate}번이었습니다. ` +
+    `26℃는 태풍이 세력을 유지하기 좋은 수온으로 알려져 있습니다.</p>`;
+}
+draw3();
+document.getElementById('table3').innerHTML = '<table><thead><tr><th>연도</th>' +
+  SEAS.map(s => `<th>${s.name} 2월</th><th>${s.name} 8월</th>`).join('') + '</tr></thead><tbody>' +
+  YEARS.map((y, i) => `<tr><td>${y}</td>` + SEAS.map(s => `<td>${s.feb[i] === null ? '결측' : s.feb[i].toFixed(2)}</td><td>${s.aug[i] === null ? '결측' : s.aug[i].toFixed(2)}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+
+// 퀴즈
+const QUIZ = [
+  { q: '최근 30년 동안 가장 빠르게 데워진 바다는?', opts: ['동해', '서해', '남해'], a: fastest.name,
+    fb: `${fastest.name}의 추세선 기울기가 ${fmt(fastest.trend.slope * 10)}℃/10년으로 가장 큽니다.` },
+  { q: '지구 온난화로 늘어난 열의 약 몇 %를 바다가 흡수할까?', opts: ['약 10%', '약 50%', '약 90%'], a: '약 90%',
+    fb: '바다는 비열이 커서 막대한 열을 저장합니다. 그래서 수온이 조금만 올라도 큰 변화입니다.' },
+  { q: '따뜻한 바다가 태풍을 더 강하게 만들 수 있는 이유는?', opts: ['바닷물이 무거워져서', '수증기가 응결할 때 숨은열이 나와서', '해류가 멈춰서'], a: '수증기가 응결할 때 숨은열이 나와서',
+    fb: '바다가 따뜻하면 증발이 늘고, 수증기가 응결하며 내놓는 숨은열이 태풍의 에너지원이 됩니다.' }
+];
+document.getElementById('quizBox').innerHTML = QUIZ.map((d, k) =>
+  `<div class="q"><p class="qt">Q${k + 1}. ${d.q}</p><div class="opts">${d.opts.map(o => `<button data-k="${k}" data-o="${o}">${o}</button>`).join('')}</div><p class="fb" id="fb${k}"></p></div>`).join('');
+document.querySelectorAll('#quizBox button').forEach(b => b.onclick = () => {
+  const d = QUIZ[b.dataset.k], ok = b.dataset.o === d.a;
+  b.parentNode.querySelectorAll('button').forEach(x => x.classList.remove('ok', 'no'));
+  b.classList.add(ok ? 'ok' : 'no');
+  const fb = document.getElementById('fb' + b.dataset.k);
+  fb.style.display = 'block';
+  fb.innerHTML = (ok ? '<b>정답!</b> ' : `<b>아쉬워요.</b> 정답은 '${d.a}'입니다. `) + d.fb;
+});
+
+// 출처
+document.getElementById('srcList').innerHTML =
+  `<li>국립수산과학원 한국해양자료센터(KODC) 정선해양조사자료, 수심 0m 수온, 1995~2024년 (<a href="https://www.nifs.go.kr/kodc/observe/line/data" target="_blank" rel="noopener">관측자료검색</a>)</li>` +
+  SEAS.map(s => `<li>${s.name}: ${s.line}정선 (${LOC[s.line] || ''}, 정점 ${s.stations}개), 연평균을 계산한 연도 ${s.trend.n}개${Object.keys(s.missing).length ? ' · 결측 ' + Object.entries(s.missing).map(([y, m]) => y + '년(' + m + ')').join(', ') : ''}</li>`).join('');
+</script>
+</body>
+</html>

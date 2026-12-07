@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울의 여름, 얼마나 길어졌을까?</title>
+<style>
+  /* ===== 색과 글꼴 (따뜻하고 신뢰감 있는 톤, 흰색에 가까운 바탕) ===== */
+  :root {
+    --bg: #fdfbf8;        /* 페이지 바탕: 아주 옅은 따뜻한 흰색 */
+    --panel: #ffffff;     /* 그래프 판 */
+    --ink: #2b2521;       /* 본문 글자 */
+    --ink2: #5e5650;      /* 보조 글자 */
+    --muted: #8f8780;     /* 축 눈금, 출처 */
+    --line: #ece6df;      /* 테두리, 격자 */
+    --axis: #cfc6bd;
+    --hot: #e8812f;       /* 여름일 (주황) */
+    --night: #b4325c;     /* 열대야 (짙은 장밋빛) */
+    --summer: #fbe7d3;    /* 여름 구간 바탕 */
+    --band: rgba(43, 37, 33, 0.08); /* 예측 범위 띠 */
+    --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 16px; line-height: 1.7;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  /* 상단 메뉴 */
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(253, 251, 248, 0.95); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  nav .brand { font-weight: 700; font-size: 15px; }
+  nav .tabs { display: flex; gap: 6px; }
+  nav button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2);
+    padding: 7px 16px; border-radius: 999px; cursor: pointer; }
+  nav button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  h1, h2, h3 { margin: 0; line-height: 1.3; word-break: keep-all; }
+  h1 { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; }
+  h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; font-weight: 700; }
+  p { margin: 0; word-break: keep-all; }
+  .num { font-variant-numeric: tabular-nums; }
+  .lede { font-size: 18px; color: var(--ink2); max-width: 720px; }
+  .eyebrow { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
+
+  header.hero { padding: 56px 0 24px; display: flex; flex-direction: column; gap: 14px; }
+  .tiles { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; margin-bottom: 64px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; }
+  .tile .big { font-size: 46px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .tile .big small { font-size: 20px; font-weight: 700; margin-left: 2px; }
+  .tile .label { font-size: 15px; font-weight: 700; }
+  .tile .desc { font-size: 14px; color: var(--ink2); }
+  .tile .basis { font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 6px; }
+
+  section.block { display: flex; flex-direction: column; gap: 16px; margin-bottom: 72px; }
+  section.block > p { max-width: 760px; color: var(--ink2); }
+  section.block > p b { color: var(--ink); }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  .sw.ln { width: 18px; height: 2px; border-radius: 0; }
+  .sw.dash { width: 18px; height: 0; border-top: 2px dashed var(--ink); border-radius: 0; }
+  .source { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  .stat { font-size: 14px; color: var(--ink2); }
+  .notice { font-size: 14px; color: var(--ink); background: var(--summer); border-radius: 8px; padding: 9px 14px; }
+  .stat b { color: var(--ink); }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; font-size: 14px; }
+  .btn { font: inherit; font-size: 14px; border: 1px solid var(--ink); background: var(--panel); color: var(--ink);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .slider { display: inline-flex; align-items: center; gap: 10px; color: var(--ink2); }
+  .slider input { width: 160px; accent-color: var(--night); }
+  .slider output { font-weight: 700; color: var(--ink); min-width: 32px; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--night); outline-offset: 2px; }
+
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: var(--font); font-size: 12px; fill: var(--muted); }
+  svg .lab { fill: var(--ink2); font-size: 12.5px; }
+  svg .strong { fill: var(--ink); font-size: 13px; font-weight: 700; }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mini { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .mini .what { font-size: 13px; color: var(--ink2); }
+  .mini .trend { font-size: 13px; color: var(--ink2); }
+  .mini .trend b { color: var(--ink); }
+
+  .yearrow { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
+  .yearpick { display: flex; flex-direction: column; gap: 8px; }
+  .yearpick label { font-size: 14px; color: var(--ink2); }
+  select { font: inherit; font-size: 18px; padding: 8px 12px; border: 1px solid var(--axis); border-radius: 8px; background: var(--panel); color: var(--ink); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 24px; }
+  .card .k { font-size: 13px; color: var(--ink2); }
+  .card .v { font-size: 26px; font-weight: 800; }
+  .card .v small { font-size: 14px; font-weight: 600; color: var(--ink2); margin-left: 3px; }
+  .card .v.hot { color: var(--hot); }
+  .card .v.night { color: var(--night); }
+  .card .wide { grid-column: 1 / -1; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+
+  /* 계산 설명 페이지 */
+  .method { padding: 48px 0 24px; display: flex; flex-direction: column; gap: 40px; }
+  .method .intro { display: flex; flex-direction: column; gap: 12px; }
+  .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .def { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .def .formula { font-size: 15px; background: var(--bg); border-radius: 8px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+  .def p { font-size: 15px; color: var(--ink2); }
+  .def .ex { font-size: 14px; color: var(--ink2); border-left: 3px solid var(--summer); padding-left: 10px; }
+  .limits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .limits li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; color: var(--ink2); font-size: 15px; }
+  .limits li b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  footer { border-top: 1px solid var(--line); padding: 24px 0 48px; font-size: 13px; color: var(--muted); }
+
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.5;
+    padding: 8px 11px; border-radius: 8px; z-index: 20; max-width: 260px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">서울의 여름, 얼마나 길어졌을까?</div>
+    <div class="tabs">
+      <button type="button" id="tabResult" class="on">결과 보기</button>
+      <button type="button" id="tabMethod">이 숫자는 어떻게 계산되었나요?</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= 결과 보기 ================= -->
+<main id="viewResult" class="wrap">
+  <header class="hero">
+    <div class="eyebrow">기상청 서울 관측소(ASOS 108) · 1995–2025년, 31년</div>
+    <h1>서울의 여름, 얼마나 길어졌을까?</h1>
+    <p class="lede">"올여름 유난히 덥다"는 느낌이 정말 맞는지, 31년치 기온 기록으로 확인했습니다. 여름이 언제 시작하고 끝나는지, 그 안에 더운 낮과 더운 밤이 며칠이었는지를 해마다 세었습니다.</p>
+  </header>
+
+  <div class="tiles" id="tiles"></div>
+
+  <!-- 1. 유효 여름 길이 -->
+  <section class="block">
+    <h2>유효 여름 길이: 더운 낮과 더운 밤을 함께 센 여름</h2>
+    <p>여름 동안 <b>낮 최고기온이 25℃ 이상인 날(여름일)</b>은 하루로, 그중 <b>밤에도 25℃ 아래로 내려가지 않은 날(열대야)</b>은 하루를 더 쳐서 센 값입니다. 이 분석에서 정의한 지표이며, 기상청 공식 지표는 아닙니다. 점선은 31년의 흐름을 가장 잘 나타내는 직선(추세선)입니다.</p>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="controls">
+          <button type="button" class="btn" id="btnFuture" aria-pressed="false">미래 보기 (2035년까지)</button>
+          <label class="slider" for="wSlider">열대야 가중치
+            <input type="range" id="wSlider" min="0" max="2" step="0.1" value="1">
+            <output id="wOut">1.0</output>
+          </label>
+        </div>
+        <div class="legend">
+          <span><i class="sw ln" style="background:var(--ink)"></i>유효 여름 길이</span>
+          <span><i class="sw dash"></i>추세선</span>
+          <span id="lgBand" hidden><i class="sw" style="background:var(--band)"></i>예측 범위(±2s)</span>
+        </div>
+      </div>
+      <p class="notice">유효 여름 길이는 달력의 여름 일수가 아니라 더운 낮과 밤을 센 점수입니다. 그래서 실제 여름 기간(D)보다 클 수 있습니다. 예: 2024년 실제 여름 기간은 133일, 유효 여름 길이는 173일.</p>
+      <svg id="chartL" viewBox="0 0 1000 380" role="img" aria-label="연도별 유효 여름 길이와 추세선"></svg>
+      <p class="stat" id="statL"></p>
+      <p class="stat" id="futureNote" hidden></p>
+      <div class="source">데이터 출처: 기상청 기상자료개방포털, 종관기상관측(ASOS) 서울(108) 일자료 · 기후통계분석 열대야일수</div>
+    </div>
+  </section>
+
+  <!-- 2. 분해 -->
+  <section class="block">
+    <h2>유효 여름 길이에서 무엇이 늘었나</h2>
+    <p id="decompText"></p>
+    <div class="three" id="three"></div>
+    <div class="source">데이터 출처: 기상청 기상자료개방포털, 종관기상관측(ASOS) 서울(108) 일자료 · 기후통계분석 열대야일수</div>
+  </section>
+
+  <!-- 3. 연도별 카드 -->
+  <section class="block">
+    <h2>내가 기억하는 그해 여름은?</h2>
+    <p>연도를 고르면 그해 여름의 시작일과 종료일, 여름일과 열대야 수를 보여 줍니다.</p>
+    <div class="yearrow">
+      <div class="yearpick">
+        <label for="yearSel">연도 선택</label>
+        <select id="yearSel"></select>
+      </div>
+      <div class="card" id="yearCard"></div>
+    </div>
+  </section>
+
+  <!-- 4. 여름 달력 -->
+  <section class="block">
+    <h2>여름 달력: 1995년과 2024년</h2>
+    <p>1년 365일을 한 칸씩 가로로 늘어놓았습니다. 연한 주황 칸은 여름 구간, 주황 칸은 여름일, 장밋빛 칸은 열대야입니다. 2024년은 이 자료(1995년 이후)에서 열대야가 가장 많았던 해입니다. 여름 구간 밖에도 25℃를 넘는 날이 있지만, 여름일 수에는 여름 구간 안의 날만 셉니다.</p>
+    <div class="panel">
+      <div class="legend">
+        <span><i class="sw" style="background:var(--summer)"></i>여름 구간</span>
+        <span><i class="sw" style="background:var(--hot)"></i>여름일(최고기온 ≥ 25℃)</span>
+        <span><i class="sw" style="background:var(--night)"></i>열대야(밤 최저기온 ≥ 25℃)</span>
+      </div>
+      <svg id="chartCal" viewBox="0 0 1000 200" role="img" aria-label="1995년과 2024년의 여름 달력 비교"></svg>
+      <div class="source">데이터 출처: 기상청 기상자료개방포털, 종관기상관측(ASOS) 서울(108) 일자료 · 기후통계분석 열대야일수</div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 이 숫자는 어떻게 계산되었나요? ================= -->
+<main id="viewMethod" class="wrap" hidden>
+  <div class="method">
+    <div class="intro">
+      <div class="eyebrow">계산 방법과 한계</div>
+      <h1>이 숫자는 어떻게 계산되었나요?</h1>
+      <p class="lede">모든 숫자는 기상청이 공개한 서울 관측소 기록에서 나왔습니다. 아래는 각 숫자의 뜻과 계산 순서, 그리고 이 분석이 말할 수 없는 것들입니다. 예시는 모두 2018년 값입니다.</p>
+    </div>
+
+    <section class="block" style="margin:0">
+      <h2>사용한 데이터</h2>
+      <ul class="limits">
+        <li><b>일별 기온 (1995년 1월 1일 ~ 2025년 12월 31일, 11,323일)</b>기상자료개방포털 › 기후통계분석 › 기온분석, 서울(지점번호 108). 하루마다 평균기온, 최고기온, 최저기온이 있습니다.</li>
+        <li><b>열대야 날짜 (1995 ~ 2025년)</b>기상자료개방포털 › 기후통계분석 › 기상현상일수 › 열대야일수. 기상청이 직접 판정한 공식 기록을 그대로 사용했습니다. 이 웹앱이 열대야를 따로 판정하지 않았습니다.</li>
+        <li><b>비어 있는 값 2건</b>2017년 10월 12일 최고기온, 2022년 8월 8일 최저기온이 기록에 없습니다. 앞의 날은 여름 구간 밖이라 결과에 영향이 없습니다. 뒤의 날은 평균기온이 있어 여름 구간 계산에 쓰였고, 열대야는 공식 기록을 썼기 때문에 이 빈칸과 상관이 없습니다.</li>
+      </ul>
+    </section>
+
+    <section class="block" style="margin:0">
+      <h2>숫자의 뜻</h2>
+      <div class="defs">
+        <div class="def">
+          <h3>여름의 시작과 끝</h3>
+          <p>하루하루의 기온은 비가 오거나 바람이 불면 크게 오르내립니다. 그래서 그날을 가운데 두고 앞뒤 4일씩, 9일의 평균기온을 다시 평균 낸 <b>9일 평균 기온</b>을 썼습니다(기상청이 계절을 나눌 때 쓰는 방식).</p>
+          <p>9일 평균 기온이 20℃ 이상으로 올라간 뒤 다시 떨어지지 않는 첫날을 <b>여름 시작</b>, 20℃ 미만으로 떨어지기 전 마지막 날을 <b>여름 끝</b>으로 봤습니다. 9~10월에 하루 이틀 반짝 20℃를 넘는 경우는 빼고, 20℃ 이상이 가장 길게 이어진 구간을 그해 여름으로 정했습니다.</p>
+          <div class="ex">2018년: 5월 27일 ~ 9월 21일</div>
+        </div>
+        <div class="def">
+          <h3>D · 여름 기간</h3>
+          <div class="formula">D = 여름 끝 − 여름 시작 + 1 (일)</div>
+          <p>달력에서 여름이 차지하는 길이입니다.</p>
+          <div class="ex">2018년: 118일</div>
+        </div>
+        <div class="def">
+          <h3>ρ(로) · 여름일 밀도</h3>
+          <div class="formula">ρ = 여름 기간 안의 여름일 수 ÷ D</div>
+          <p><b>여름일</b>은 낮 최고기온이 25℃ 이상인 날입니다. ρ는 여름 기간 중 실제로 더웠던 날의 비율로, 1에 가까울수록 중간에 선선한 날이 거의 없었다는 뜻입니다.</p>
+          <div class="ex">2018년: 108 ÷ 118 = 0.915</div>
+        </div>
+        <div class="def">
+          <h3>η(에타) · 열대야 비율</h3>
+          <div class="formula">η = 열대야 수 ÷ 여름일 수</div>
+          <p><b>열대야</b>는 밤(오후 6시 1분 ~ 다음 날 오전 9시)의 최저기온이 25℃ 이상인 날입니다(기상청 정의). η는 더운 날 중 밤까지 식지 않은 날의 비율입니다.</p>
+          <div class="ex">2018년: 29 ÷ 108 = 0.269</div>
+        </div>
+        <div class="def" style="grid-column:1 / -1">
+          <h3>L · 유효 여름 길이</h3>
+          <div class="formula">L = D × ρ × (1 + η) = 여름일 수 + 열대야 수</div>
+          <p>식을 풀면 D와 여름일 수가 약분되어 <b>여름일 수 + 열대야 수</b>가 됩니다. 더운 낮은 하루로, 밤까지 더운 날은 하루를 더 쳐서 센다는 뜻입니다. 열대야를 '하루 더' 친다(가중치 1)는 것은 데이터에서 구한 값이 아니라 이 분석의 <b>가정</b>입니다. 그래서 결과 화면의 슬라이더로 가중치를 0~2로 바꿔 볼 수 있게 했습니다. 가중치를 바꿔도 L이 늘어나는 흐름은 유지되지만, 늘어나는 폭은 달라집니다.</p>
+          <div class="ex">2018년: 118 × 0.915 × 1.269 = 108 + 29 = 137일</div>
+        </div>
+        <div class="def">
+          <h3>추세선과 10년당 변화</h3>
+          <p>31개 연도의 값에 가장 가깝게 지나가는 직선을 구했습니다(최소제곱 선형회귀: 직선과 각 점 사이 거리의 제곱 합이 가장 작아지도록 긋는 방법). 직선의 기울기에 10을 곱해 '10년마다 몇 일 늘었는지'로 나타냈습니다.</p>
+        </div>
+        <div class="def">
+          <h3>R² · 결정계수</h3>
+          <p>0과 1 사이의 값입니다. 해마다 값이 오르내리는 정도 가운데 추세선으로 설명되는 부분의 비율입니다. L의 R²가 0.54라는 것은 오르내림의 절반쯤은 꾸준한 증가 추세로, 나머지 절반은 추세선으로 설명되지 않는 해마다의 차이라는 뜻입니다.</p>
+        </div>
+        <div class="def" style="grid-column:1 / -1">
+          <h3>예측 범위 ±2s</h3>
+          <p>s는 실제 값이 추세선에서 벗어난 정도의 평균적인 크기(잔차의 표준편차)입니다. '미래 보기'는 추세선을 2035년까지 늘이고, 그 위아래로 2s만큼 띠를 그립니다. 지난 31년 동안 실제 값이 이 띠 안에 들어온 해의 비율을 결과 화면에 함께 적었습니다. 이 범위는 추세선 자체가 틀릴 가능성은 넣지 않은 대략적인 값이고, 지난 31년의 직선 흐름이 그대로 이어진다는 가정 아래의 예측입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" style="margin:0">
+      <h2>이 분석이 말할 수 없는 것</h2>
+      <ul class="limits">
+        <li><b>관측소 한 곳의 기록입니다.</b>서울 관측소는 도심에 있어서 지구 온난화와 도시 열섬 현상(콘크리트·아스팔트가 낮의 열을 밤에 내놓는 현상)이 함께 담깁니다. 이 자료만으로는 둘 중 무엇이 얼마나 영향을 줬는지 나눌 수 없습니다.</li>
+        <li><b>유효 여름 길이는 이 분석에서 만든 지표입니다.</b>열대야 가중치 1은 가정입니다. 더위의 세기(26℃인 밤과 30℃인 밤), 습도, 더위가 며칠 연속되는지는 반영하지 않습니다.</li>
+        <li><b>예측은 직선을 늘인 것입니다.</b>온실기체나 대기 흐름을 계산한 기후 모델이 아닙니다. 실제 변화가 더 빨라지거나 느려지면 예측은 틀릴 수 있어서, 2035년보다 먼 미래로는 늘이지 않았습니다.</li>
+        <li><b>한 해의 값으로 추세를 판단할 수 없습니다.</b>R²가 0.5 안팎이라 해마다의 차이가 큽니다. 어느 해 여름이 시원했다고 추세가 끝난 것은 아니고, 어느 해가 아주 더웠다고 추세가 빨라진 것도 아닙니다.</li>
+        <li><b>여름 구간을 정하는 방식에 선택이 들어 있습니다.</b>9일 평균과 20℃ 기준은 기상청 방식을 따랐지만, 기준을 바꾸면 시작일과 종료일이 며칠씩 달라질 수 있습니다.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">자료: 기상청 기상자료개방포털(data.kma.go.kr) — 종관기상관측(ASOS) 서울(108) 일자료, 기후통계분석 열대야일수 · 이 웹앱은 개인정보를 수집하지 않으며, 외부 서버에 접속하지 않고 내장된 데이터만 사용합니다.</div>
+</footer>
+<div id="tip" hidden></div>
+
+<script>
+/* =========================================================
+   1) 내장 데이터
+   rows: [연도, 여름 시작(월-일), 여름 끝(월-일), D, 여름일 수, 공식 열대야 수]
+   cal : 여름 달력용 1995년·2024년 일별 정보 (0부터 센 날짜 번호)
+   ========================================================= */
+const DATA = {"rows":[[1995,"06-06","09-12",99,82,16],[1996,"05-25","09-28",127,108,14],[1997,"06-05","09-13",101,91,17],[1998,"06-08","09-30",115,101,3],[1999,"06-01","09-20",112,102,8],[2000,"05-25","09-10",109,99,10],[2001,"05-19","09-24",129,112,9],[2002,"05-30","09-27",121,96,4],[2003,"05-23","09-21",122,88,1],[2004,"05-28","09-21",117,92,13],[2005,"05-27","09-21",118,98,11],[2006,"06-13","09-07",87,70,10],[2007,"05-25","09-27",126,102,14],[2008,"06-09","09-23",107,95,9],[2009,"05-23","09-30",131,111,4],[2010,"06-02","09-21",112,103,15],[2011,"06-06","09-20",107,89,4],[2012,"05-20","09-16",120,105,20],[2013,"05-23","09-25",126,115,23],[2014,"05-19","09-28",133,117,6],[2015,"05-24","09-29",129,121,12],[2016,"05-17","10-04",141,124,32],[2017,"05-20","09-29",133,120,19],[2018,"05-27","09-21",118,108,29],[2019,"05-13","10-03",144,125,17],[2020,"05-31","09-22",115,99,13],[2021,"06-03","10-07",127,111,21],[2022,"05-20","09-23",127,110,24],[2023,"05-14","09-29",139,124,25],[2024,"05-21","09-30",133,125,48],[2025,"05-28","10-07",133,116,47]],"cal":{"1995":{"n":365,"s":156,"e":254,"hot":[119,120,127,128,135,136,137,138,142,151,156,157,158,159,160,161,162,163,164,165,166,167,170,171,172,173,174,175,176,177,178,179,181,183,184,185,186,187,191,192,193,194,195,196,197,198,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,238,239,240,241,242,243,244,246,247,250,254,255,256,258,260,261,264,266,272,274,285],"tn":[205,206,210,211,212,213,214,215,216,217,218,223,224,225,227,228]},"2024":{"n":366,"s":141,"e":273,"hot":[103,104,116,117,118,119,123,124,138,139,141,142,143,148,149,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,182,183,184,185,186,187,188,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,265,266,267,268,269,270,271,272,273,290,306],"tn":[172,196,200,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,237,238,247,252,253,254,256,259,260,261,262]}}};
+
+/* 2) 연도별 표를 계산하기 쉬운 형태로 바꾸기 */
+function dayOfYear(year, md) {               // "05-27" → 그해의 몇 번째 날인지
+  const [m, d] = md.split('-').map(Number);
+  return Math.round((Date.UTC(year, m - 1, d) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+}
+const YEARS = DATA.rows.map(([year, start, end, D, ns, nt]) => ({
+  year, start, end, D, ns, nt,
+  rho: ns / D,                 // 여름일 밀도
+  eta: nt / ns,                // 열대야 비율
+  sdoy: dayOfYear(year, start),
+  edoy: dayOfYear(year, end)
+}));
+const L = (d, w) => d.D * d.rho * (1 + w * d.eta);   // 유효 여름 길이 (w = 열대야 가중치, 기본 1)
+
+/* 3) 최소제곱 선형회귀: y = a + b·x, 결정계수 R², 잔차 표준편차 s */
+function regress(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  const b = sxy / sxx, a = my - b * mx;
+  let sse = 0; for (let i = 0; i < n; i++) sse += (ys[i] - (a + b * xs[i])) ** 2;
+  return { a, b, r2: 1 - sse / syy, s: Math.sqrt(sse / (n - 2)), at: x => a + b * x };
+}
+const X = YEARS.map(d => d.year);
+const mean = arr => arr.reduce((s, v) => s + v, 0) / arr.length;
+const early = YEARS.filter(d => d.year <= 2004), late = YEARS.filter(d => d.year >= 2016);
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const doyToLabel = d => { const t = new Date(Date.UTC(2001, 0, Math.round(d))); return (t.getUTCMonth() + 1) + '월 ' + t.getUTCDate() + '일'; };
+const mdLabel = md => { const [m, d] = md.split('-').map(Number); return m + '월 ' + d + '일'; };
+
+/* 4) SVG 그리기 도우미 */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function text(parent, x, y, str, attrs = {}) { const t = el('text', Object.assign({ x, y }, attrs), parent); t.textContent = str; return t; }
+const scale = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);   // 값 → 화면 좌표
+const tip = document.getElementById('tip');
+function hover(target, html) {
+  target.addEventListener('mousemove', e => {
+    tip.innerHTML = html; tip.hidden = false;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + tip.offsetWidth > innerWidth - 10) x = e.clientX - tip.offsetWidth - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  target.addEventListener('mouseleave', () => { tip.hidden = true; });
+}
+function gridY(svg, ys, x0, x1, ticks, fmt) {
+  ticks.forEach(v => {
+    el('line', { x1: x0, x2: x1, y1: ys(v), y2: ys(v), stroke: 'var(--line)' }, svg);
+    text(svg, x0 - 10, ys(v) + 4, fmt(v), { 'text-anchor': 'end' });
+  });
+}
+
+/* 5) 첫 화면 요약 카드 */
+(function drawTiles() {
+  const rD = regress(X, YEARS.map(d => d.D));
+  const rS = regress(X, YEARS.map(d => d.sdoy)), rE = regress(X, YEARS.map(d => d.edoy));
+  const rL = regress(X, YEARS.map(d => L(d, 1)));
+  const dD = rD.at(2025) - rD.at(1995);
+  const ntE = mean(early.map(d => d.nt)), ntL = mean(late.map(d => d.nt));
+  document.getElementById('tiles').innerHTML = `
+    <div class="tile">
+      <div class="label">여름 기간</div>
+      <div class="big num">+${Math.round(dD)}<small>일</small></div>
+      <div class="desc">30년 사이 3주 넘게(약 ${Math.round(dD)}일) 늘었습니다. 시작은 ${doyToLabel(rS.at(1995))} → ${doyToLabel(rS.at(2025))}, 끝은 ${doyToLabel(rE.at(1995))} → ${doyToLabel(rE.at(2025))}로 양쪽으로 넓어졌습니다.</div>
+      <div class="basis">추세선의 1995년 값 ${Math.round(rD.at(1995))}일과 2025년 값 ${Math.round(rD.at(2025))}일의 차이</div>
+    </div>
+    <div class="tile">
+      <div class="label">열대야</div>
+      <div class="big num">${(ntL / ntE).toFixed(1)}<small>배</small></div>
+      <div class="desc">1년에 평균 ${f1(ntE)}일이던 열대야가 ${f1(ntL)}일이 되었습니다. 늘어난 비율로 보면 밤 더위가 가장 빠르게 늘었습니다.</div>
+      <div class="basis">1995–2004년 평균과 2016–2025년 평균 비교</div>
+    </div>
+    <div class="tile">
+      <div class="label">유효 여름 길이</div>
+      <div class="big num">+${f1(rL.b * 10)}<small>일</small></div>
+      <div class="desc">10년마다 이만큼씩 늘었습니다. 1995–2004년 평균 ${f1(mean(early.map(d => L(d, 1))))}일 → 2016–2025년 평균 ${f1(mean(late.map(d => L(d, 1))))}일.</div>
+      <div class="basis">31년 추세선의 기울기 × 10, R² ${rL.r2.toFixed(2)}</div>
+    </div>`;
+})();
+
+/* 6) 유효 여름 길이 그래프 (+ 미래 보기, 열대야 가중치 슬라이더) */
+let showFuture = false, weight = 1;
+function drawL() {
+  const svg = document.getElementById('chartL'); svg.innerHTML = '';
+  const vals = YEARS.map(d => L(d, weight));
+  const r = regress(X, vals);
+  const lastX = showFuture ? 2035 : 2025;
+  const x0 = 56, x1 = 980, y0 = 336, yT = 16;
+  const xs = scale(1994.5, lastX + 0.5, x0, x1);
+  const yMax = Math.max(220, Math.ceil(Math.max(...vals, showFuture ? r.at(2035) + 2 * r.s : 0) / 20) * 20);
+  const ys = scale(0, yMax, y0, yT);
+  const ticks = []; for (let v = 0; v <= yMax; v += yMax > 240 ? 50 : 40) ticks.push(v);
+  gridY(svg, ys, x0, x1, ticks, v => v);
+  text(svg, x0 - 10, yT - 4, '(일)', { 'text-anchor': 'end' });
+
+  if (showFuture) {            // 예측 범위 띠: 추세선 ± 2s
+    const up = [], dn = [];
+    for (let yr = 2025; yr <= 2035; yr++) { up.push(xs(yr) + ',' + ys(r.at(yr) + 2 * r.s)); dn.unshift(xs(yr) + ',' + ys(Math.max(0, r.at(yr) - 2 * r.s))); }
+    el('polygon', { points: up.concat(dn).join(' '), fill: 'var(--band)' }, svg);
+    el('line', { x1: xs(2025.5), x2: xs(2025.5), y1: yT, y2: y0, stroke: 'var(--axis)', 'stroke-dasharray': '2 4' }, svg);
+    text(svg, xs(2026), yT + 12, '예측', { class: 'lab' });
+  }
+  // 실제 값: 꺾은선 + 점
+  el('polyline', { points: YEARS.map((d, i) => xs(d.year) + ',' + ys(vals[i])).join(' '), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  // 추세선 (점선)
+  el('line', { x1: xs(1995), y1: ys(r.at(1995)), x2: xs(lastX), y2: ys(r.at(lastX)), stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-dasharray': '6 5' }, svg);
+  YEARS.forEach((d, i) => {
+    const c = el('circle', { cx: xs(d.year), cy: ys(vals[i]), r: 4, fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': 2 }, svg);
+    const hit = el('rect', { x: xs(d.year) - 12, y: yT, width: 24, height: y0 - yT, fill: 'transparent' }, svg);
+    hover(hit, `<b>${d.year}년</b> 유효 여름 길이 ${f1(vals[i])}일<br>(실제 여름 기간 D는 ${d.D}일)<br>여름일 ${d.ns}일 + 열대야 ${d.nt}일 × ${weight.toFixed(1)}<br>추세선 값 ${f1(r.at(d.year))}일`);
+  });
+  if (showFuture) [2030, 2035].forEach(yr => {
+    const v = r.at(yr);
+    el('circle', { cx: xs(yr), cy: ys(v), r: 5, fill: 'var(--ink)' }, svg);
+    text(svg, xs(yr), ys(v + 2 * r.s) - 8, `${yr}년 약 ${Math.round(v)}일`, { class: 'strong', 'text-anchor': 'middle' });
+    const hit = el('rect', { x: xs(yr) - 12, y: yT, width: 24, height: y0 - yT, fill: 'transparent' }, svg);
+    hover(hit, `<b>${yr}년 예측</b><br>추세선 값 ${f1(v)}일<br>범위 ${Math.round(Math.max(0, v - 2 * r.s))}~${Math.round(v + 2 * r.s)}일`);
+  });
+  // 가로축
+  el('line', { x1: x0, x2: x1, y1: y0, y2: y0, stroke: 'var(--axis)' }, svg);
+  for (let yr = 1995; yr <= lastX; yr += 5) text(svg, xs(yr), y0 + 20, yr, { 'text-anchor': 'middle' });
+
+  const inside = YEARS.filter((d, i) => Math.abs(vals[i] - r.at(d.year)) <= 2 * r.s).length;
+  document.getElementById('statL').innerHTML =
+    `추세선 기울기 <b>10년당 ${r.b >= 0 ? '+' : ''}${f1(r.b * 10)}일</b> · 결정계수 R² <b>${r.r2.toFixed(2)}</b> (R²: 해마다의 오르내림을 추세선이 얼마나 설명하는지를 0~1로 나타낸 값)` +
+    (weight !== 1 ? ` · 열대야 가중치를 ${weight.toFixed(1)}로 바꿔 계산한 값입니다(기본값 1).` : ' · 열대야를 하루 더 쳐서 센 기본값입니다.');
+  const fn = document.getElementById('futureNote');
+  fn.hidden = !showFuture;
+  if (showFuture) fn.innerHTML = `지난 31년의 직선 흐름이 그대로 이어진다고 가정하면 2030년 유효 여름 길이는 약 <b>${Math.round(r.at(2030))}일</b>(범위 ${Math.round(Math.max(0, r.at(2030) - 2 * r.s))}~${Math.round(r.at(2030) + 2 * r.s)}일)입니다. 띠의 폭은 s = ${f1(r.s)}일의 2배이며, 지난 31년 중 ${inside}년이 이 폭 안에 있었습니다. 한 해의 정확한 값이 아니라 범위로 읽어 주세요.`;
+  document.getElementById('lgBand').hidden = !showFuture;
+}
+document.getElementById('btnFuture').addEventListener('click', e => {
+  showFuture = !showFuture; e.currentTarget.setAttribute('aria-pressed', showFuture);
+  e.currentTarget.textContent = showFuture ? '미래 보기 끄기' : '미래 보기 (2035년까지)';
+  drawL();
+});
+document.getElementById('wSlider').addEventListener('input', e => {
+  weight = Number(e.target.value); document.getElementById('wOut').textContent = weight.toFixed(1);
+  drawL(); drawCard();
+});
+drawL();
+
+/* 7) D, ρ, η를 가로로 나란히 */
+(function drawThree() {
+  const specs = [
+    { key: 'D', name: 'D · 여름 기간', what: '여름이 달력에서 차지하는 일수', fmt: v => v.toFixed(0), unit: '일', dom: [70, 150], ticks: [80, 100, 120, 140], color: 'var(--ink)', per: b => `${b >= 0 ? '+' : ''}${f1(b * 10)}일` },
+    { key: 'rho', name: 'ρ · 여름일 밀도', what: '여름 기간 중 더운 낮의 비율', fmt: v => v.toFixed(2), unit: '', dom: [0.6, 1], ticks: [0.6, 0.7, 0.8, 0.9, 1.0], color: 'var(--hot)', per: b => `${b >= 0 ? '+' : ''}${(b * 10).toFixed(3)}` },
+    { key: 'eta', name: 'η · 열대야 비율', what: '더운 낮 중 밤까지 더운 날의 비율', fmt: v => v.toFixed(2), unit: '', dom: [0, 0.45], ticks: [0, 0.1, 0.2, 0.3, 0.4], color: 'var(--night)', per: b => `${b >= 0 ? '+' : ''}${(b * 10).toFixed(3)}` }
+  ];
+  const box = document.getElementById('three');
+  specs.forEach(sp => {
+    const vals = YEARS.map(d => d[sp.key]); const r = regress(X, vals);
+    const div = document.createElement('div'); div.className = 'mini';
+    div.innerHTML = `<h3>${sp.name}</h3><div class="what">${sp.what}</div><div class="trend">10년당 <b>${sp.per(r.b)}</b> · R² <b>${r.r2.toFixed(2)}</b></div>`;
+    const svg = el('svg', { viewBox: '0 0 320 190', role: 'img', 'aria-label': sp.name + ' 연도별 변화' });
+    div.appendChild(svg); box.appendChild(div);
+    const x0 = 40, x1 = 312, y0 = 162, yT = 10;
+    const xs = scale(1995, 2025, x0, x1), ys = scale(sp.dom[0], sp.dom[1], y0, yT);
+    gridY(svg, ys, x0, x1, sp.ticks, sp.fmt);
+    el('polyline', { points: YEARS.map((d, i) => xs(d.year) + ',' + ys(vals[i])).join(' '), fill: 'none', stroke: 'var(--axis)', 'stroke-width': 1.5 }, svg);
+    YEARS.forEach((d, i) => el('circle', { cx: xs(d.year), cy: ys(vals[i]), r: 3, fill: sp.color }, svg));
+    el('line', { x1: xs(1995), y1: ys(r.at(1995)), x2: xs(2025), y2: ys(r.at(2025)), stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    [1995, 2005, 2015, 2025].forEach(yr => text(svg, xs(yr), y0 + 18, yr, { 'text-anchor': 'middle' }));
+    YEARS.forEach((d, i) => { const hit = el('rect', { x: xs(d.year) - 4.5, y: yT, width: 9, height: y0 - yT, fill: 'transparent' }, svg); hover(hit, `<b>${d.year}년</b> ${sp.name.split(' · ')[1]} ${sp.fmt(vals[i])}${sp.unit}`); });
+  });
+  // 설명 문장 (숫자는 데이터에서 계산)
+  const rN = regress(X, YEARS.map(d => d.ns)), rT = regress(X, YEARS.map(d => d.nt)), rR = regress(X, YEARS.map(d => d.rho));
+  const dN = rN.at(2025) - rN.at(1995), dT = rT.at(2025) - rT.at(1995);
+  document.getElementById('decompText').innerHTML =
+    `추세선 비교로 보면 30년 동안 <b>여름일은 약 ${Math.round(dN)}일, 열대야는 약 ${Math.round(dT)}일</b> 늘었습니다. 늘어난 일수는 비슷하지만, 열대야는 원래 아주 적었기 때문에 늘어난 <b>비율</b>은 훨씬 큽니다(10년 평균 비교: ${f1(mean(early.map(d => d.nt)))}일 → ${f1(mean(late.map(d => d.nt)))}일, 약 ${(mean(late.map(d => d.nt)) / mean(early.map(d => d.nt))).toFixed(1)}배). ` +
+    `세 그래프를 나눠 보면 여름 기간 D가 길어졌고, 열대야 비율 η가 뚜렷하게 올라갔습니다. 반면 여름일 밀도 ρ는 ${mean(early.map(d => d.rho)).toFixed(2)}에서 ${mean(late.map(d => d.rho)).toFixed(2)}로 조금 올랐을 뿐이고 R²도 ${rR.r2.toFixed(2)}에 그쳐, 여름 안에서 더운 낮이 더 빽빽해졌다고 말하기는 어렵습니다. ` +
+    `정리하면 <b>여름은 앞뒤로 늘어났고, 그 안에서는 늘어난 비율로 보면 밤 더위가 가장 빠르게 늘었습니다.</b>`;
+})();
+
+/* 8) 연도 선택 카드 */
+const yearSel = document.getElementById('yearSel');
+YEARS.slice().reverse().forEach(d => { const o = document.createElement('option'); o.value = d.year; o.textContent = d.year + '년'; yearSel.appendChild(o); });
+function drawCard() {
+  const d = YEARS.find(y => y.year === Number(yearSel.value));
+  document.getElementById('yearCard').innerHTML = `
+    <div><div class="k">여름 시작</div><div class="v num">${mdLabel(d.start)}</div></div>
+    <div><div class="k">여름 끝</div><div class="v num">${mdLabel(d.end)}</div></div>
+    <div><div class="k">여름 기간 D</div><div class="v num">${d.D}<small>일</small></div></div>
+    <div><div class="k">여름일 (낮 최고 ≥ 25℃)</div><div class="v hot num">${d.ns}<small>일</small></div></div>
+    <div><div class="k">열대야 (밤 최저 ≥ 25℃)</div><div class="v night num">${d.nt}<small>일</small></div></div>
+    <div><div class="k">유효 여름 길이 L</div><div class="v num">${Math.round(L(d, weight) * 10) / 10}<small>일</small></div></div>
+    <div class="wide">ρ = ${d.rho.toFixed(3)}, η = ${d.eta.toFixed(3)} · L = 여름일 ${d.ns} + 열대야 ${d.nt}${weight !== 1 ? ' × ' + weight.toFixed(1) : ''} (열대야 가중치 ${weight.toFixed(1)}) · 데이터 출처: ASOS 서울(108)</div>`;
+}
+yearSel.addEventListener('change', drawCard);
+drawCard();
+
+/* 9) 여름 달력: 365칸 띠 두 줄 */
+(function drawCalendar() {
+  const svg = document.getElementById('chartCal');
+  const x0 = 70, x1 = 940, rows = [['1995', 22], ['2024', 102]], h = 46;
+  const monthStart = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  rows.forEach(([yr, y]) => {
+    const c = DATA.cal[yr], n = c.n, w = (x1 - x0) / n;
+    const hot = new Set(c.hot), tn = new Set(c.tn);
+    const row = YEARS.find(d => d.year === Number(yr));
+    text(svg, x0 - 12, y + h / 2 + 5, yr + '년', { class: 'strong', 'text-anchor': 'end' });
+    for (let i = 0; i < n; i++) {
+      let fill = 'var(--line)';
+      if (i >= c.s && i <= c.e) fill = 'var(--summer)';
+      if (hot.has(i)) fill = 'var(--hot)';
+      if (tn.has(i)) fill = 'var(--night)';
+      const r = el('rect', { x: x0 + i * w, y, width: Math.max(w - 0.6, 0.8), height: h, fill }, svg);
+      const t = new Date(Date.UTC(Number(yr), 0, i + 1));
+      hover(r, `<b>${yr}년 ${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일</b><br>${tn.has(i) ? '열대야' : hot.has(i) ? '여름일' : (i >= c.s && i <= c.e) ? '여름 구간(25℃ 미만)' : '여름 구간 밖'}`);
+    }
+    text(svg, x1 + 10, y + 18, `여름 기간 ${row.D}일`, { class: 'lab' });
+    text(svg, x1 + 10, y + 36, `열대야 ${row.nt}일`, { class: 'lab' });
+    monthStart.forEach((m, k) => { const leap = n === 366 && k >= 2 ? 1 : 0; text(svg, x0 + (m + leap) * w, y + h + 16, (k + 1) + '월'); });
+  });
+})();
+
+/* 10) 화면 전환: 결과 보기 ↔ 계산 설명 */
+const tabR = document.getElementById('tabResult'), tabM = document.getElementById('tabMethod');
+function show(which) {
+  document.getElementById('viewResult').hidden = which !== 'result';
+  document.getElementById('viewMethod').hidden = which !== 'method';
+  tabR.classList.toggle('on', which === 'result'); tabM.classList.toggle('on', which === 'method');
+  window.scrollTo(0, 0);
+}
+tabR.addEventListener('click', () => show('result'));
+tabM.addEventListener('click', () => show('method'));
+</script>
+</body>
+</html>
