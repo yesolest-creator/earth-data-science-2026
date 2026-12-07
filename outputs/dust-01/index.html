@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="2016~2025년 서울 황사 관측일수와 종로구 PM10 통계 대시보드">
+  <title>[서울 황사 달력]</title>
+  <style>
+    :root {
+      --bg:#f3f6f8; --card:#fff; --text:#20303d; --muted:#667887; --line:#d6e0e7;
+      --navy:#143f60; --blue:#2c7fba; --blue-soft:#e7f2fa; --dust:#c86c27;
+      --dust-dark:#974510; --dust-soft:#fff0df; --green:#2d7b67; --danger:#a33b31;
+      --shadow:0 10px 28px rgba(20,63,96,.08); --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+    button,select{font:inherit}
+    .hero{padding:44px 20px 74px;color:#fff;background:linear-gradient(135deg,#143f60 0%,#28627d 58%,#ad652e 100%)}
+    .wrap,main,footer{width:min(1180px,calc(100% - 32px));margin:auto}
+    .eyebrow{margin:0 0 8px;font-size:.82rem;font-weight:800;letter-spacing:.13em;opacity:.8}
+    h1{margin:0;font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.15}
+    .hero-desc{max-width:800px;margin:13px 0 0;color:rgba(255,255,255,.88)}
+    .toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:25px}
+    .control{display:grid;gap:6px}.control label{font-size:.84rem;font-weight:800}
+    select{min-width:210px;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer}
+    main{margin-top:-40px;padding-bottom:44px}
+    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .metric{position:relative;min-height:148px;padding:21px;overflow:hidden}
+    .metric:after{content:"";position:absolute;top:-18px;right:-16px;width:72px;height:72px;border-radius:50%;background:var(--dust-soft)}
+    .metric:nth-child(even):after{background:var(--blue-soft)}
+    .metric-label{font-size:.87rem;font-weight:800;color:var(--muted)}
+    .metric-value{margin-top:10px;color:var(--navy);font-size:clamp(1.45rem,2.5vw,2.1rem);font-weight:900;line-height:1.18}
+    .metric-detail{margin-top:7px;color:var(--muted);font-size:.78rem}
+    .insight{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:18px 0;padding:19px 22px;border-left:5px solid var(--dust)}
+    .insight-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--dust-soft);font-weight:900;color:var(--dust-dark)}
+    .insight strong{color:var(--dust-dark)}
+    .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .chart-card{min-width:0;padding:20px}.wide{grid-column:1/-1}
+    .chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .chart-head h2{margin:0;color:var(--navy);font-size:1.13rem}.chart-head p{margin:4px 0 0;color:var(--muted);font-size:.78rem}
+    .actions,.case-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .btn{padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-size:.78rem;font-weight:800;cursor:pointer;transition:.18s}
+    .btn:hover,.btn:focus-visible{outline:none;border-color:var(--blue);background:var(--blue-soft);transform:translateY(-1px)}
+    .btn.active{border-color:var(--navy);background:var(--navy);color:#fff}
+    .canvas-wrap{position:relative;height:335px}.wide .canvas-wrap{height:365px}
+    canvas{display:block;width:100%;height:100%;border-radius:8px}
+    .chart-fallback{display:none;padding:30px;text-align:center;color:var(--danger)}
+    .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:.76rem}
+    .dot{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;vertical-align:1px}
+    .notice{margin-top:18px;padding:17px 19px;border:1px dashed #b8c7d1;border-radius:12px;background:#f9fbfc;color:var(--muted);font-size:.82rem}
+    .notice strong{color:var(--navy)}
+    footer{padding:0 0 38px;color:var(--muted);font-size:.78rem}
+    @media(max-width:900px){.summary{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.wide{grid-column:auto}}
+    @media(max-width:560px){.hero{padding-top:30px}.summary{grid-template-columns:1fr}.toolbar,.control,.control select{width:100%}.chart-head{flex-direction:column}.actions,.case-tools{justify-content:flex-start}.canvas-wrap,.wide .canvas-wrap{height:300px}.case-tools select{width:100%}}
+    @media print{.hero{padding-bottom:35px}main{margin-top:20px}.btn{display:none}.card{box-shadow:none;break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">PUBLIC DATA WEATHER DASHBOARD</p>
+      <h1>서울 황사 달력</h1>
+      <p class="hero-desc">서울 황사·PM10 통계 대시보드: 2016~2025년 기상청 서울 황사 관측일수와 에어코리아 종로구 측정소 PM10 분석 통계를 살펴봅니다.</p>
+      <div class="toolbar">
+        <div class="control">
+          <label for="yearFilter">분석 연도 선택</label>
+          <select id="yearFilter" aria-label="분석 연도 선택"><option value="all">전체 (2016~2025)</option></select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="주요 분석 결과">
+      <article class="card metric"><div class="metric-label">분석 기간</div><div class="metric-value" id="periodValue">2016~2025년</div><div class="metric-detail" id="periodDetail">10개년 서울 관측 자료</div></article>
+      <article class="card metric"><div class="metric-label">황사 관측일수</div><div class="metric-value" id="totalValue">84일</div><div class="metric-detail" id="totalDetail">월별 원자료 합계</div></article>
+      <article class="card metric"><div class="metric-label">황사 최다 발생</div><div class="metric-value" id="peakValue">3월·4월 공동</div><div class="metric-detail" id="peakDetail">각 23일, 10년 월평균 2.3일</div></article>
+      <article class="card metric"><div class="metric-label" id="pmLabel">황사 관측 월의 PM10 차이 평균</div><div class="metric-value" id="pmValue">+61.5 ㎍/㎥</div><div class="metric-detail">월별 황사일 값에서 비황사일 값을 뺀 차이의 평균</div></article>
+    </section>
+
+    <section class="card insight" aria-live="polite">
+      <div class="insight-icon">!</div>
+      <div><strong>핵심 결과</strong><br><span id="insightText">2016~2025년 서울 황사는 3~5월에 주로 관측됐으며, 2023년에 연간 19일로 가장 많았습니다.</span></div>
+    </section>
+
+    <section class="charts">
+      <article class="card chart-card">
+        <div class="chart-head"><div><h2>월별 황사 관측일수</h2><p id="monthlySubtitle">각 달의 10년 합계를 10으로 나눈 월평균</p></div><div class="actions"><button class="btn save" data-chart="monthlyCanvas">이미지 저장</button></div></div>
+        <div class="canvas-wrap"><canvas id="monthlyCanvas" aria-label="월별 황사 관측일수 막대그래프"></canvas></div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="chart-head"><div><h2>연도별 황사 관측일수</h2><p>선택 연도는 주황색 점으로 강조됩니다.</p></div><div class="actions"><button class="btn save" data-chart="yearlyCanvas">이미지 저장</button></div></div>
+        <div class="canvas-wrap"><canvas id="yearlyCanvas" aria-label="연도별 황사 관측일수 꺾은선그래프"></canvas></div>
+      </article>
+
+      <article class="card chart-card wide">
+        <div class="chart-head"><div><h2>황사일 vs 비황사일 PM10</h2><p>2016~2025년 통합 월별 통계이며 연도 필터는 적용되지 않습니다.</p></div><div class="actions"><button class="btn stat active" data-stat="mean">평균</button><button class="btn stat" data-stat="median">중앙값</button><button class="btn save" data-chart="pmCanvas">이미지 저장</button></div></div>
+        <div class="canvas-wrap"><canvas id="pmCanvas" aria-label="황사일과 비황사일 월별 PM10 비교그래프"></canvas></div>
+        <div class="legend"><span><i class="dot" style="background:#c86c27"></i>황사일 PM10</span><span><i class="dot" style="background:#2c7fba"></i>비황사일 PM10</span><span>6~9월 황사일 값은 0이 아니라 비교자료 없음으로 처리</span></div>
+      </article>
+
+      <article class="card chart-card wide">
+        <div class="chart-head"><div><h2>주요 황사 사례 전후 7일 변화</h2><p>D-7부터 D+7까지 15일간 PM10 농도이며, 사례 선택 기능은 연도 필터와 별개입니다.</p></div><div class="case-tools"><select id="caseSelect" aria-label="주요 황사 사례 선택"><option value="case1">2023년 4월 12일</option><option value="case2">2021년 3월 29일</option><option value="case3">2023년 3월 16일</option></select><button class="btn save" data-chart="caseCanvas">이미지 저장</button></div></div>
+        <div class="canvas-wrap"><canvas id="caseCanvas" aria-label="주요 황사 사례 전후 7일 PM10 변화 그래프"></canvas></div>
+      </article>
+    </section>
+
+    <section class="notice">
+      <strong>자료 해석 안내</strong><br>
+      황사 관측일수 총합과 월평균은 제공된 2016~2025년 월별 원자료에서 자동 계산했습니다. PM10 비교값은 에어코리아 종로구 측정소 자료의 10년 통합 분석값이므로 특정 연도별 값으로 해석할 수 없습니다. 6~9월 황사일 PM10은 농도 0이 아니라 제공된 비교자료가 없다는 뜻입니다. 주요 사례 그래프는 제공된 사례별 15일 데이터를 표시합니다.
+    </section>
+  </main>
+
+  <footer>자료: 기상청 서울 황사 관측일수 자료 기반 · 에어코리아 서울 종로구 측정소 PM10 일별 자료 분석값 기반 · 분석 기간: 2016년 1월 1일~2025년 12월 31일 · 개인정보 수집 및 브라우저 저장 기능 없음</footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const years=[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+    const months=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+    const dustByYear={
+      2016:[0,0,2,4,1,0,0,0,0,0,0,0],2017:[1,0,0,1,5,0,0,0,0,0,3,0],
+      2018:[0,0,0,2,1,0,0,0,0,0,2,0],2019:[0,0,0,0,0,0,0,0,0,1,2,0],
+      2020:[0,1,0,1,1,0,0,0,0,1,2,0],2021:[2,0,5,2,5,0,0,0,0,0,0,0],
+      2022:[0,0,2,2,0,0,0,0,0,0,0,1],2023:[4,0,6,6,3,0,0,0,0,0,0,0],
+      2024:[0,0,4,4,1,0,0,0,0,0,0,0],2025:[0,0,4,1,1,0,0,0,0,0,0,0]
+    };
+    const pm={
+      mean:{dust:[85,92,145,138,120,null,null,null,null,95,88,79],normal:[42,45,52,48,41,35,28,27,31,38,44,40]},
+      median:{dust:[80,88,138,130,115,null,null,null,null,90,82,75],normal:[39,42,49,45,38,33,26,25,29,36,41,38]}
+    };
+    const cases={
+      case1:{date:'2023년 4월 12일',values:[35,40,48,62,110,185,240,310,195,112,65,45,38,32,30]},
+      case2:{date:'2021년 3월 29일',values:[41,38,45,55,95,160,225,290,180,98,58,42,35,30,28]},
+      case3:{date:'2023년 3월 16일',values:[30,33,40,50,88,145,210,275,165,90,52,39,32,28,26]}
+    };
+    const dayLabels=['D-7','D-6','D-5','D-4','D-3','D-2','D-1','D-day','D+1','D+2','D+3','D+4','D+5','D+6','D+7'];
+    const yearlyTotals=years.map(y=>dustByYear[y].reduce((a,b)=>a+b,0));
+    const monthlyTotals=months.map((_,i)=>years.reduce((s,y)=>s+dustByYear[y][i],0));
+    const monthlyAverage=monthlyTotals.map(v=>v/years.length);
+    let selectedYear='all',selectedStat='mean',selectedCase='case1';
+    const colors={dust:'#c86c27',dustDark:'#974510',blue:'#2c7fba',navy:'#143f60',grid:'#d9e2e8',muted:'#667887',fillDust:'rgba(200,108,39,.18)',fillBlue:'rgba(44,127,186,.14)'};
+
+    function setupCanvas(id){
+      const canvas=document.getElementById(id),rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);
+      canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+      const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);ctx.font='12px system-ui, sans-serif';ctx.lineJoin='round';ctx.lineCap='round';
+      return {canvas,ctx,w:rect.width,h:rect.height};
+    }
+    function axes(ctx,w,h,maxY,yTitle){
+      const p={l:52,r:18,t:22,b:43},cw=w-p.l-p.r,ch=h-p.t-p.b;
+      ctx.strokeStyle=colors.grid;ctx.fillStyle=colors.muted;ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
+      for(let i=0;i<=5;i++){const y=p.t+ch*i/5,val=maxY*(5-i)/5;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();ctx.fillText(Number.isInteger(val)?val:val.toFixed(1),p.l-8,y)}
+      if(yTitle){ctx.save();ctx.translate(13,p.t+ch/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText(yTitle,0,0);ctx.restore()}
+      return {...p,cw,ch};
+    }
+    function barChart(id,labels,datasets,maxY,yTitle){
+      const {ctx,w,h}=setupCanvas(id),p=axes(ctx,w,h,maxY,yTitle),groupW=p.cw/labels.length,barW=Math.max(5,Math.min(28,(groupW-8)/datasets.length));
+      datasets.forEach((ds,di)=>{ctx.fillStyle=ds.color;ds.data.forEach((v,i)=>{if(v===null||v===undefined)return;const x=p.l+i*groupW+groupW/2+(di-(datasets.length-1)/2)*(barW+3)-barW/2,y=p.t+p.ch-(v/maxY)*p.ch,bh=(v/maxY)*p.ch;ctx.beginPath();ctx.roundRect(x,y,barW,bh,[5,5,0,0]);ctx.fill()})});
+      ctx.fillStyle=colors.muted;ctx.textAlign='center';ctx.textBaseline='top';labels.forEach((lab,i)=>ctx.fillText(lab,p.l+i*groupW+groupW/2,h-p.b+10));
+      if(datasets.length>1){let x=p.l;datasets.forEach(ds=>{ctx.fillStyle=ds.color;ctx.fillRect(x,4,10,10);ctx.fillStyle=colors.muted;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(ds.label,x+15,2);x+=ctx.measureText(ds.label).width+45})}
+      datasets.forEach((ds,di)=>ds.data.forEach((v,i)=>{if(v===null){ctx.fillStyle=colors.muted;ctx.textAlign='center';ctx.font='10px system-ui';ctx.fillText('자료 없음',p.l+i*groupW+groupW/2,p.t+p.ch-16);ctx.font='12px system-ui'}}));
+    }
+    function lineChart(id,labels,data,maxY,options={}){
+      const {ctx,w,h}=setupCanvas(id),p=axes(ctx,w,h,maxY,options.yTitle),step=p.cw/(labels.length-1),pts=data.map((v,i)=>({x:p.l+i*step,y:p.t+p.ch-(v/maxY)*p.ch,v}));
+      if(options.fill){ctx.beginPath();ctx.moveTo(pts[0].x,p.t+p.ch);pts.forEach(pt=>ctx.lineTo(pt.x,pt.y));ctx.lineTo(pts.at(-1).x,p.t+p.ch);ctx.closePath();ctx.fillStyle=options.fill;ctx.fill()}
+      ctx.beginPath();pts.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.strokeStyle=options.color||colors.blue;ctx.lineWidth=3;ctx.stroke();
+      pts.forEach((pt,i)=>{const active=options.activeIndex===i;ctx.beginPath();ctx.arc(pt.x,pt.y,active?6:4,0,Math.PI*2);ctx.fillStyle=active?colors.dust:(options.color||colors.blue);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()});
+      ctx.fillStyle=colors.muted;ctx.textAlign='center';ctx.textBaseline='top';labels.forEach((lab,i)=>ctx.fillText(lab,p.l+i*step,h-p.b+10));
+      if(options.highlightIndex!==undefined){const pt=pts[options.highlightIndex];ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle=colors.dust;ctx.beginPath();ctx.moveTo(pt.x,p.t);ctx.lineTo(pt.x,p.t+p.ch);ctx.stroke();ctx.restore();ctx.fillStyle=colors.dustDark;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='bold 12px system-ui';ctx.fillText(`${options.label||''} ${pt.v} ㎍/㎥`,pt.x,pt.y-9)}
+    }
+    function pmDifference(stat){const d=pm[stat].dust,n=pm[stat].normal,vals=d.map((v,i)=>v===null?null:v-n[i]).filter(v=>v!==null);return vals.reduce((a,b)=>a+b,0)/vals.length}
+    function maxIndices(arr){const m=Math.max(...arr);return arr.map((v,i)=>v===m?i:-1).filter(i=>i>=0)}
+    function drawAll(){
+      const monthData=selectedYear==='all'?monthlyAverage:dustByYear[selectedYear];
+      barChart('monthlyCanvas',months,[{label:'황사 관측일수',data:monthData,color:colors.dust}],Math.max(6,Math.ceil(Math.max(...monthData)+1)),selectedYear==='all'?'월평균 일수':'관측일수');
+      lineChart('yearlyCanvas',years.map(String),yearlyTotals,20,{color:colors.blue,fill:colors.fillBlue,activeIndex:selectedYear==='all'?-1:years.indexOf(Number(selectedYear))});
+      barChart('pmCanvas',months,[{label:'황사일',data:pm[selectedStat].dust,color:colors.dust},{label:'비황사일',data:pm[selectedStat].normal,color:colors.blue}],160,'PM10 (㎍/㎥)');
+      const c=cases[selectedCase],peak=c.values.indexOf(Math.max(...c.values));
+      lineChart('caseCanvas',dayLabels,c.values,320,{color:colors.dust,fill:colors.fillDust,highlightIndex:peak,label:c.date});
+    }
+    function updateText(){
+      const all=selectedYear==='all',data=all?monthlyTotals:dustByYear[selectedYear],total=all?yearlyTotals.reduce((a,b)=>a+b,0):data.reduce((a,b)=>a+b,0),peaks=maxIndices(data),peakNames=peaks.map(i=>months[i]).join('·');
+      document.getElementById('periodValue').textContent=all?'2016~2025년':`${selectedYear}년`;
+      document.getElementById('periodDetail').textContent=all?'10개년 서울 관측 자료':'선택 연도 서울 관측 자료';
+      document.getElementById('totalValue').textContent=`${total}일`;
+      document.getElementById('totalDetail').textContent=all?'월별 원자료 합계':'해당 연도 월별 합계';
+      document.getElementById('peakValue').textContent=all?`${peakNames} 공동`:`${peakNames}`;
+      document.getElementById('peakDetail').textContent=all?`각 ${data[peaks[0]]}일, 10년 월평균 ${(data[peaks[0]]/10).toFixed(1)}일`:`최다 월 ${data[peaks[0]]}일`;
+      document.getElementById('monthlySubtitle').textContent=all?'각 달의 10년 합계를 10으로 나눈 월평균':`${selectedYear}년 월별 관측일수`;
+      document.getElementById('insightText').textContent=all?'2016~2025년 서울 황사는 3~5월에 주로 관측됐으며, 2023년에 연간 19일로 가장 많았습니다.':`${selectedYear}년 서울 황사는 총 ${total}일 관측됐고, ${peakNames}에 ${data[peaks[0]]}일로 가장 많았습니다.`;
+      document.getElementById('pmValue').textContent=`+${pmDifference(selectedStat).toFixed(1)} ㎍/㎥`;
+      document.getElementById('pmLabel').textContent=`황사 관측 월의 PM10 ${selectedStat==='mean'?'평균':'중앙값'} 차이 평균`;
+    }
+    function refresh(){updateText();drawAll()}
+    const filter=document.getElementById('yearFilter');years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=`${y}년`;filter.appendChild(o)});
+    filter.addEventListener('change',e=>{selectedYear=e.target.value;refresh()});
+    document.querySelectorAll('.stat').forEach(btn=>btn.addEventListener('click',()=>{selectedStat=btn.dataset.stat;document.querySelectorAll('.stat').forEach(b=>b.classList.toggle('active',b===btn));refresh()}));
+    document.getElementById('caseSelect').addEventListener('change',e=>{selectedCase=e.target.value;drawAll()});
+    document.querySelectorAll('.save').forEach(btn=>btn.addEventListener('click',()=>{const canvas=document.getElementById(btn.dataset.chart),link=document.createElement('a');link.download=`서울황사달력_${btn.dataset.chart}.png`;link.href=canvas.toDataURL('image/png');link.click()}));
+    let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(drawAll,120)});
+    refresh();
+  })();
+  </script>
+</body>
+</html>

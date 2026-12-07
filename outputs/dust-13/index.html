@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>황사는 어느 해냐가 정한다</title>
+<style>
+/* Layout: 쌤 안내 사이트(과학자는 데이터로 의사소통한다)의 틀을 따른다.
+   남색 상단 바 + STEP식 탭 목차(스크롤 따라 표시) → 명조 제목 → 번호 붙은 섹션 머리 + 흰 카드.
+   바탕·글자·구분선은 사이트 팔레트, 데이터 색만 파스텔 오렌지(signal) 계열로 황사를 표현한다. 밝은 화면 한 가지로 고정. */
+:root{
+  color-scheme:light;
+  --abyss:#2C363F; --deep:#3B4650; --slate:#5A6570; --mist:#9AA5AD; --paper:#EFEDE7; --white:#FFFFFF;
+  --tide:#93BED5; --tide-dim:#DCEAF0; --signal:#D8A87D; --signal-dim:#F3E6DA; --line:#D8D3C8;
+  /* 차트에서 쓰는 이름 */
+  --bg:var(--paper); --surface:var(--white); --ink:var(--abyss); --ink-2:var(--slate); --muted:#76808A;
+  --grid:#E6E2DA; --mark-off:#BFC6CC;
+  --dust:#B8763C; --dust-2:#E2C09E; --dust-ink:#94592A;
+  --s0:#F5EBDF; --s1:#EACDAE; --s2:#D8A87D; --s3:#B8763C; --s4:#7C4A22;
+  --t0:#3A2C1E; --t1:#3A2C1E; --t2:#2A1D10; --t3:#FFFFFF; --t4:#FFFFFF;
+  --tip-bg:#2C363F; --tip-fg:#F4F2EE;
+  --font-body:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  --font-heading:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang","바탕",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(44,54,63,.05),0 8px 24px rgba(44,54,63,.06);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--abyss);font-family:var(--font-body);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--font-heading);text-wrap:balance;margin:0;letter-spacing:-.01em;font-weight:700}
+p{margin:0}
+button{font:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono)}
+:focus-visible{outline:2px solid var(--tide);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+@media (max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+
+/* ---------- 상단 바 + 탭 목차 ---------- */
+.grid-bg{background-color:var(--deep);
+  background-image:linear-gradient(rgba(147,190,213,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(147,190,213,.07) 1px,transparent 1px);background-size:44px 44px}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px;border-bottom:1px solid rgba(147,190,213,.18)}
+.topbar b{font-family:var(--font-heading);color:#fff;font-size:16px;font-weight:700}
+.topbar b em{font-style:normal;color:var(--tide)}
+.topbar span{font-size:12px;letter-spacing:.12em;color:var(--tide)}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--deep)}
+.tabs .wrap{display:flex;flex-direction:column}
+.toc{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.toc::-webkit-scrollbar{display:none}
+.toc a{display:grid;gap:2px;padding:14px 18px 12px;min-width:max-content;color:rgba(255,255,255,.55);text-decoration:none;border-bottom:2px solid transparent;font-size:14px}
+.toc a small{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:rgba(147,190,213,.55)}
+.toc a:hover{color:#fff}
+.toc a.on{color:#fff;font-weight:700;border-bottom-color:var(--tide)}
+.toc a.on small{color:var(--tide)}
+.years{display:flex;align-items:center;gap:6px;padding-block:8px 10px;border-top:1px solid rgba(147,190,213,.15);overflow-x:auto;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.years .lbl{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--tide);margin-right:4px;white-space:nowrap;flex:none}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(147,190,213,.35);background:transparent;color:rgba(255,255,255,.8);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip:hover{border-color:var(--tide);color:#fff}
+.chip[aria-pressed="true"]{background:var(--tide);border-color:var(--tide);color:var(--abyss)}
+@media (max-width:700px){.toc a{padding:10px 12px 8px}}
+.chip{flex:none}
+section{scroll-margin-top:130px}
+@media (max-width:700px){section{scroll-margin-top:118px}}
+
+/* ---------- 페이지 머리 ---------- */
+.pagehead{display:grid;gap:12px;padding-block:44px 8px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.3}
+h1 em{font-style:normal;color:var(--dust-ink)}
+.meta{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;color:var(--mist)}
+.deck{font-size:17px;color:var(--slate);max-width:46em}
+.callout{border:1px dashed var(--signal);background:var(--signal-dim);border-radius:var(--radius);padding:12px 16px;font-size:14px;color:var(--slate);display:flex;gap:10px;align-items:flex-start}
+.callout::before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;background:var(--signal);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+
+/* ---------- 섹션 ---------- */
+main section{padding-block:40px 0;display:grid;gap:16px}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sh .no{font-family:var(--font-mono);font-size:12px;color:var(--mist)}
+.sh h2{font-size:clamp(20px,2.6vw,23px)}
+.sh .aside{margin-left:auto;font-size:13px;color:var(--slate)}
+@media (max-width:600px){.sh .aside{margin-left:0;width:100%}}
+.finding{font-family:var(--font-heading);font-size:clamp(19px,2.5vw,22px);font-weight:700;line-height:1.45}
+.finding em{font-style:normal;color:var(--dust-ink)}
+.lead{color:var(--slate);max-width:48em}
+.lead b{color:var(--abyss)}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;display:grid;gap:12px;min-width:0}
+@media (max-width:600px){.card{padding:16px 14px}}
+.card .ctitle{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.card .ctitle b{font-size:15px}
+.card .ctitle span{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--mist)}
+.chart{position:relative;width:100%;min-width:0}
+.chart svg{display:block;overflow:visible}
+.how{font-size:14px;color:var(--slate)}
+.how b{color:var(--abyss)}
+.note{background:var(--tide-dim);border-left:3px solid var(--tide);border-radius:0 8px 8px 0;padding:12px 16px;font-size:14px;color:var(--abyss);line-height:1.6}
+.note b{font-weight:700}
+.banner{font-size:14px;background:var(--signal-dim);border-radius:8px;padding:10px 14px;color:var(--abyss)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--slate);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dot{border-radius:50%}
+.legend i.ring{border-radius:50%;background:transparent!important;border:2px solid var(--mark-off)}
+
+/* 한눈에 보기 카드 */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--tide);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:grid;gap:6px;align-content:start}
+.fig .no{font-family:var(--font-mono);font-size:11px;color:var(--tide)}
+.fig .v{font-family:var(--font-heading);font-size:clamp(24px,3.2vw,30px);font-weight:700;line-height:1.15}
+.fig .v small{font-size:.5em;margin-left:2px;color:var(--slate)}
+.fig .k{font-size:13px;color:var(--slate);line-height:1.5}
+.fig.sel{border-left-color:var(--signal)}
+.fig.sel .no{color:var(--dust-ink)}
+.msg{display:grid;gap:10px;counter-reset:m;margin:0;padding:0;list-style:none}
+.msg li{display:flex;gap:12px;font-size:15px;color:var(--slate)}
+.msg li::before{counter-increment:m;content:"0" counter(m);flex:none;font-family:var(--font-mono);font-size:12px;color:var(--tide);margin-top:3px}
+.msg a{color:var(--abyss);font-weight:600;text-decoration-color:var(--tide);text-underline-offset:3px}
+
+/* 히트맵 */
+.hm-wrap{overflow-x:auto;min-width:0}
+table.hm{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;font-size:14px;margin-inline:auto}
+.hm th{font-weight:600;color:var(--mist);font-size:12px;padding:2px 4px;font-family:var(--font-mono)}
+.hm th.stn{text-align:left;color:var(--abyss);font-weight:600;white-space:nowrap;padding-right:10px;font-family:var(--font-body);font-size:14px}
+.hm th.stn small{color:var(--mist);font-weight:400;margin-left:4px;font-family:var(--font-mono);font-size:11px}
+.hm td{width:52px;height:29px;text-align:center;border-radius:4px;font-weight:600;transition:opacity .15s}
+.hm td.sum{background:transparent;color:var(--slate);font-weight:700;width:56px}
+.hm tr.avg th,.hm tr.avg td{border-bottom:2px solid var(--line)}
+.hm tr.avg td{background:transparent;color:var(--abyss);font-weight:800;border-radius:0}
+.hm.sel td.c:not(.on){opacity:.22}
+.hm th.on{color:var(--dust-ink)}
+.s0{background:var(--s0);color:var(--t0)}.s1{background:var(--s1);color:var(--t1)}.s2{background:var(--s2);color:var(--t2)}
+.s3{background:var(--s3);color:var(--t3)}.s4{background:var(--s4);color:var(--t4)}
+.decomp{display:grid;gap:8px}
+.dbar{display:flex;height:22px;gap:2px;max-width:640px}
+.dbar div{height:100%}
+.dbar div:first-child{border-radius:4px 0 0 4px}.dbar div:last-child{border-radius:0 4px 4px 0}
+.dlab{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--slate)}
+.dlab b{color:var(--abyss);font-variant-numeric:tabular-nums}
+.dlab i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--slate)}
+.tbl-wrap{overflow-x:auto;margin-top:10px}
+table.t{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:100%}
+.t th,.t td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t th{color:var(--mist);font-weight:600}
+.t tr.on td{background:var(--signal-dim)}
+.srcl{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.srcl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;font-size:14px;color:var(--slate);padding-bottom:10px;border-bottom:1px solid var(--grid)}
+.srcl li b{color:var(--abyss)}
+@media (max-width:600px){.srcl li{grid-template-columns:1fr;gap:2px}}
+footer{margin-top:56px;padding-block:22px;border-top:1px solid var(--line);font-size:13px;color:var(--mist);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+
+/* v3 추가 */
+.ym-wrap{overflow-x:auto}
+table.ym{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;font-size:13px;margin-inline:auto}
+.ym th{font-family:var(--font-mono);font-size:11px;color:var(--mist);font-weight:600;padding:0 4px}
+.ym td{width:38px;height:26px;text-align:center;border-radius:4px;font-weight:600;transition:opacity .15s}
+.ym td.z{background:var(--grid);color:transparent}
+.ym.sel tr:not(.on) td{opacity:.25}
+.region-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.region-grid{grid-template-columns:1fr}}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick label{font-size:13px;color:var(--slate)}
+select{font:inherit;font-size:15px;padding:6px 32px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--abyss);cursor:pointer;
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--slate) 50%),linear-gradient(135deg,var(--slate) 50%,transparent 50%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.say{font-size:14px;color:var(--slate)}
+.say b{color:var(--abyss)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--slate);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--abyss);color:#fff}
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.quiz{grid-template-columns:1fr}}
+.q{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:10px;align-content:start}
+.q .no{font-family:var(--font-mono);font-size:11px;color:var(--tide)}
+.q p.qq{font-weight:700;font-size:15px;line-height:1.5}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border:1px solid var(--line);background:var(--paper);color:var(--abyss);border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;text-align:left}
+.opts button:hover:not(:disabled){border-color:var(--tide)}
+.opts button:disabled{cursor:default}
+.opts button.right{background:var(--tide-dim);border-color:var(--tide);font-weight:700}
+.opts button.wrong{background:#F4E1DE;border-color:#B25A50;color:#8C3F37}
+.q .fb{font-size:14px;color:var(--slate);border-top:1px solid var(--grid);padding-top:10px}
+.q .fb b{color:var(--abyss)}
+.score{font-size:14px;color:var(--slate)}
+.score b{font-family:var(--font-heading);font-size:20px;color:var(--abyss)}
+
+/* 분석실 */
+.views{display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.views a{color:rgba(255,255,255,.7);text-decoration:none;font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.views a:hover{color:#fff}
+.views a.on{background:var(--tide);color:var(--abyss)}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:6px}
+@media (max-width:860px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.fig{text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+a.fig:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(44,54,63,.06),0 16px 36px rgba(44,54,63,.10)}
+a.fig b{font-family:var(--font-heading);font-size:18px}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:960px){.files{grid-template-columns:1fr}}
+pre.code{margin:0;background:var(--abyss);color:#DDE6EC;font-family:var(--font-mono);font-size:12px;line-height:1.7;padding:14px 16px;border-radius:8px;overflow-x:auto;tab-size:3;white-space:pre}
+pre.code mark{background:#B25A50;color:#fff;padding:0 3px;border-radius:3px}
+ol.clean{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:c;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+ol.clean li{display:grid;grid-template-columns:34px 170px minmax(0,1fr);gap:10px;padding:12px 18px;border-bottom:1px solid var(--grid);font-size:14px;color:var(--slate)}
+ol.clean li:last-child{border-bottom:0}
+ol.clean li::before{counter-increment:c;content:"0" counter(c);font-family:var(--font-mono);font-size:12px;color:var(--tide);padding-top:2px}
+ol.clean li b{color:var(--abyss)}
+@media (max-width:640px){ol.clean li{grid-template-columns:30px minmax(0,1fr)}ol.clean li span{grid-column:2}}
+input[type=range]{accent-color:var(--dust);width:min(320px,100%)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:var(--paper);border-radius:8px;padding:10px 12px;display:grid;gap:2px}
+.stats span{font-size:12px;color:var(--slate)}
+.stats b{font-family:var(--font-heading);font-size:20px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:baseline;font-size:14px;color:var(--abyss)}
+.checks li span{flex:none;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px}
+.checks li.ok span{background:var(--tide-dim);color:#2F6C8C}
+.checks li.bad span{background:#F4E1DE;color:#8C3F37}
+.formula{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--tide);border-radius:var(--radius);padding:16px 20px;display:grid;gap:8px}
+.eq{font-family:var(--font-heading);font-size:clamp(15px,2vw,18px);text-align:center;padding:8px 0;overflow-x:auto;white-space:nowrap}
+table.cando{border-collapse:collapse;width:100%;font-size:14px}
+.cando th{text-align:left;font-size:13px;padding:8px 12px;border-bottom:2px solid var(--line)}
+.cando th:first-child{color:#2F6C8C}.cando th:last-child{color:#8C3F37}
+.cando td{padding:10px 12px;border-bottom:1px solid var(--grid);vertical-align:top;width:50%;color:var(--slate)}
+.cando td:first-child{color:var(--abyss)}
+a.back{color:var(--abyss);font-weight:600;text-decoration-color:var(--tide);text-underline-offset:3px}
+.seg{flex-wrap:wrap}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);font-size:13px;line-height:1.45;
+  padding:7px 10px;border-radius:6px;max-width:240px;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<header class="topbar grid-bg"><div class="wrap"><b>황사는 <em>어느 해냐</em>가 정한다</b><nav class="views" aria-label="화면 전환"><a href="#overview" id="v-main" class="on">웹앱</a><a href="#lab" id="v-lab">데이터 분석실</a></nav></div></header>
+<nav class="tabs grid-bg" aria-label="목차"><div class="wrap">
+  <ol class="toc" id="toc-main">
+    <li><a href="#overview"><small>01</small>한눈에 보기</a></li>
+    <li><a href="#month"><small>02</small>언제 오나</a></li>
+    <li><a href="#year"><small>03</small>몇 번 오나</a></li>
+    <li><a href="#station"><small>04</small>어디에 오나</a></li>
+    <li><a href="#region"><small>05</small>우리 지역은?</a></li>
+    <li><a href="#pm10"><small>06</small>황사와 미세먼지</a></li>
+    <li><a href="#quiz"><small>07</small>직접 확인하기</a></li>
+    <li><a href="#method"><small>08</small>자료와 방법</a></li>
+  </ol>
+  <ol class="toc" id="toc-lab" hidden>
+    <li><a href="#lab"><small>00</small>분석 흐름</a></li>
+    <li><a href="#lab-load"><small>01</small>불러오기</a></li>
+    <li><a href="#lab-clean"><small>02</small>정리하기</a></li>
+    <li><a href="#lab-corr"><small>03</small>상관분석</a></li>
+    <li><a href="#lab-reg"><small>04</small>회귀</a></li>
+    <li><a href="#lab-trap"><small>05</small>자주 하는 실수</a></li>
+    <li><a href="#lab-read"><small>06</small>해석하기</a></li>
+  </ol>
+  <div class="years" id="years" role="group" aria-label="연도 선택"><span class="lbl">연도</span><button class="chip" data-y="" id="y-all" aria-pressed="true">전체</button></div>
+</div></nav>
+
+<main class="wrap">
+<div id="view-main">
+  <div class="pagehead">
+    <h1>황사는 <em>어느 해냐</em>가 정한다</h1>
+    <p class="meta">기상청 관측 · 서울(108) 외 23개 지점 · 2020~2025</p>
+    <p class="deck">황사는 봄에 몰려서 온다. 하지만 몇 번 오는지는 해마다 크게 달랐고, 많이 온 해에는 전국이 함께 많았다. 지역 사이의 차이는 그보다 작았다.</p>
+    <p class="callout">위쪽 연도 버튼으로 해를 고르면 모든 그래프와 숫자가 그 해 기준으로 바뀝니다. 그래프에 마우스를 올리거나 누르면 자세한 값이 보입니다. 숫자가 어떻게 계산됐는지는 위쪽 <a href="#lab">데이터 분석실</a>에서 직접 확인할 수 있습니다.</p>
+  </div>
+
+  <section id="overview">
+    <div class="sh"><span class="no">01</span><h2>한눈에 보기</h2><span class="aside" id="ov-title">숫자 네 개로 보는 황사</span></div>
+    <div class="figs">
+      <div class="fig"><span class="no">01</span><div class="v num" id="f1">–</div><div class="k" id="f1k"></div></div>
+      <div class="fig"><span class="no">02</span><div class="v num" id="f2">–</div><div class="k" id="f2k"></div></div>
+      <div class="fig"><span class="no">03</span><div class="v num" id="f3">–</div><div class="k">지점별 황사일수 차이 중 ‘해’로 설명되는 몫 (2021~2025)</div></div>
+      <div class="fig sel"><span class="no">04</span><div class="v num" id="f4">–</div><div class="k" id="f4k"></div></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><b>이 웹앱이 말하는 것</b><span>핵심 메시지</span></div>
+      <ol class="msg">
+        <li><span>황사는 <a href="#month">3~5월에 몰린다.</a> 여름에는 한 번도 없었다.</span></li>
+        <li><span>그런데 <a href="#year">몇 번 오는지는 해마다 크게 달랐다.</a> 작년 일수로 올해를 짐작하기 어렵다.</span></li>
+        <li><span><a href="#station">많은 해에는 전국이 함께 많았다.</a> 지역 차이는 해 차이보다 작았다.</span></li>
+        <li><span><a href="#pm10">황사일이 많은 달에 PM10도 높은 경향이 있다.</a> 다만 PM10이 황사를 재는 값은 아니다.</span></li>
+        <li><span><a href="#region">우리 지역을 골라 보면</a> 전국 평균과 같은 해에 오르내렸는지 확인할 수 있다.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="month">
+    <div class="sh"><span class="no">02</span><h2>언제 오나</h2><span class="aside">서울 월별 황사일수</span></div>
+    <p class="finding" id="m-title">황사일의 81%는 3~5월에 몰렸다</p>
+    <p class="lead" id="m-lead"></p>
+    <div class="card">
+      <div class="ctitle"><b id="m-ctitle">서울 월별 황사일수</b><span>단위: 일</span></div>
+      <div class="chart" id="c-month" aria-label="서울 월별 황사일수 막대그래프"></div>
+      <div class="legend"><span><i style="background:var(--dust)"></i>3~5월</span><span><i style="background:var(--mark-off)"></i>그 밖의 달</span></div>
+    </div>
+    <p class="how"><b>읽는 법</b> <span id="m-how"></span></p>
+    <div class="card">
+      <div class="ctitle"><b>해마다, 달마다 펼쳐 보면</b><span>서울 · 칸 안 숫자 = 황사일수</span></div>
+      <div class="ym-wrap"><table class="ym" id="ym"></table></div>
+      <p class="how">봄(3~5월) 세로줄은 매년 색이 있지만, 그 진하기는 해마다 다르다. 같은 ‘봄’이라도 해에 따라 0~6일로 달랐다.</p>
+    </div>
+  </section>
+
+  <section id="year">
+    <div class="sh"><span class="no">03</span><h2>몇 번 오나</h2><span class="aside">서울 연도별 황사일수</span></div>
+    <p class="finding">서울 황사일수는 해마다 <em id="h2v">5~19일</em>로 달랐다</p>
+    <p class="lead">같은 서울인데도 가장 많은 해는 가장 적은 해의 <b id="ratio">3.8배</b>였다. 평균(<span id="meanv">9.8</span>일)에 가까운 해는 2024년 하나뿐이었고, 2022년 5일 다음 해인 2023년에는 19일이었다.</p>
+    <div class="card">
+      <div class="ctitle"><b>서울 연도별 황사일수 (2020~2025)</b><span>점선: 6년 평균</span></div>
+      <div class="chart" id="c-year" aria-label="서울 연도별 황사일수 막대그래프"></div>
+    </div>
+    <p class="how"><b>읽는 법</b> 평균 점선 근처에 있는 막대가 거의 없다는 점을 보면 된다. 막대를 누르면 그 해가 선택된다.</p>
+    <p class="note"><b>주의</b> 6년치 자료라서 늘어나는지 줄어드는지 같은 추세는 판단하지 않았다.</p>
+  </section>
+
+  <section id="station">
+    <div class="sh"><span class="no">04</span><h2>어디에 오나</h2><span class="aside">23개 지점 × 5년</span></div>
+    <p class="finding">황사일수 차이는 <em>지점보다 해</em>가 컸다</p>
+    <p class="lead">전국 23개 관측 지점의 연간 황사일수를 표 하나에 모았다. 색이 진할수록 황사일이 많다. 세로줄(해) 단위로 색이 함께 진해지고 옅어지는 모습이 가로줄(지점) 차이보다 뚜렷하다.</p>
+    <p class="banner" id="hm-banner" hidden></p>
+    <div class="card">
+      <div class="ctitle"><b>지점별 연간 황사일수 (2021~2025)</b><span>5년 합계 많은 순</span></div>
+      <div class="hm-wrap"><table class="hm" id="hm"></table></div>
+      <div class="legend" id="hm-legend"></div>
+    </div>
+    <div class="card decomp">
+      <div class="ctitle"><b>차이를 나눠 보면</b><span>이원 제곱합 분해</span></div>
+      <p class="how">표의 115칸이 전체 평균과 얼마나 다른지를 ‘해마다 다른 부분’, ‘지점마다 다른 부분’, ‘나머지’로 나눴다.</p>
+      <div class="dbar" id="dbar"></div>
+      <div class="dlab" id="dlab"></div>
+    </div>
+    <p class="how" id="stn-facts"></p>
+    <p class="note"><b>주의</b> 2020년 파일은 20개 지점만 있어서 이 비교에서 뺐다.</p>
+  </section>
+
+  <section id="region">
+    <div class="sh"><span class="no">05</span><h2>우리 지역은?</h2><span class="aside">지점 고르기 · 위치 지도</span></div>
+    <p class="finding">대부분의 지점이 <em>23곳 평균과 같은 해에 오르내렸다</em></p>
+    <p class="lead">지점을 고르면 그 지점의 연간 황사일수가 23곳 평균과 함께 그려진다. 오른쪽 지도에서 점을 눌러도 고를 수 있다.</p>
+    <div class="region-grid">
+      <div class="card">
+        <div class="pick"><label for="stn">지점</label><select id="stn"></select></div>
+        <div class="chart" id="c-stn" aria-label="선택한 지점과 23곳 평균의 연간 황사일수 꺾은선그래프"></div>
+        <div class="legend"><span><i style="background:var(--dust)"></i>선택한 지점</span><span><i style="background:var(--slate);height:3px;border-radius:0;vertical-align:3px"></i>23곳 평균</span></div>
+        <p class="say" id="stn-say"></p>
+      </div>
+      <div class="card">
+        <div class="ctitle"><b id="map-title">지점별 연평균 황사일수</b><span>점 크기 = 황사일수</span></div>
+        <div class="chart" id="c-map" aria-label="관측 지점 위치와 황사일수 점지도"></div>
+        <p class="say" id="map-say"></p>
+      </div>
+    </div>
+    <p class="note"><b>주의</b> 지도는 해안선 없이 위도·경도로만 지점 위치를 찍었다. 상관계수는 5개 해(점 5개)로 계산한 값이라 대략적인 닮음 정도로만 본다.</p>
+  </section>
+
+  <section id="pm10">
+    <div class="sh"><span class="no">06</span><h2>황사와 미세먼지</h2><span class="aside">서울 PM10 월평균 · 69개월</span></div>
+    <p class="finding">황사일이 많은 달에 PM10도 높은 경향이 있다</p>
+    <p class="lead">서울의 PM10(지름 10㎛ 이하 먼지) 시간자료를 달마다 평균 내어, 그 달의 황사일수와 나란히 놓았다. 황사일이 있는 달은 평균 <b id="yesv">53.7</b>㎍/㎥, 없는 달은 <b id="nov">32.7</b>㎍/㎥였고, 순위상관은 <b id="rhov">0.68</b>이었다.</p>
+    <div class="card">
+      <div class="ctitle"><b>월 황사일수와 서울 PM10 월평균</b><span class="seg" role="group" aria-label="보는 범위"><button id="pm-all" aria-pressed="true">모든 달</button><button id="pm-spring" aria-pressed="false">3~5월만</button></span></div>
+      <p class="say" id="pm-say"></p>
+      <div class="chart" id="c-pm" aria-label="월 황사일수와 서울 PM10 월평균 산점도"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--dust)"></i>3~5월</span><span><i class="ring"></i>그 밖의 달</span><span>가로선: 집단별 평균</span></div>
+      <details><summary>월별 PM10 자료 표 보기</summary><div class="tbl-wrap"><table class="t" id="t-pm"></table></div></details>
+    </div>
+    <p class="how"><b>읽는 법</b> 같은 일수의 점이 겹치지 않게 좌우로 조금씩 흩어 놓았다. 황사가 1일뿐이었던 달(2024년 5월 32.8, 2025년 5월 32.9)은 황사가 없는 달과 거의 같았다.</p>
+    <p class="note"><b>원인은 알 수 없다.</b> 황사일이 있는 달은 대부분 봄이라 계절의 영향이 섞여 있고, 서울 한 지점의 월평균이다. PM10은 황사가 아닌 먼지도 포함하므로 황사를 재는 값이 아니다.</p>
+  </section>
+
+  <section id="quiz">
+    <div class="sh"><span class="no">07</span><h2>직접 확인하기</h2><span class="aside">데이터로 답이 나오는 네 문제</span></div>
+    <p class="lead">위 그래프를 보고 답해 보자. 고르면 바로 정답과 근거가 나온다.</p>
+    <div class="quiz" id="qz"></div>
+    <p class="score" id="qscore"></p>
+  </section>
+
+  <section id="method">
+    <div class="sh"><span class="no">08</span><h2>자료와 방법</h2><span class="aside">출처 · 처리 · 계산</span></div>
+    <div class="card">
+      <ul class="srcl">
+        <li><b>출처</b><span>기상청 기상자료개방포털(data.kma.go.kr)에서 내려받은 자료를 가공했다.</span></li>
+        <li><b>서울 월별 황사일수</b><span>2020~2025년. 월별 합계가 연 합계와 일치하는지 확인했다.</span></li>
+        <li><b>지점별 연간 황사일수</b><span>2021~2025년, 23개 지점. 서울 값은 월별 자료의 연 합계와 일치한다.</span></li>
+        <li><b>서울 PM10</b><span>2020년 6월~2026년 4월 시간자료. 서울에는 -999 결측 표시가 없고 빠진 시간은 행이 없는 방식이라, 한 달 시간 수 중 남은 비율이 70% 미만인 달(2020년 7·8월)은 제외해 <span id="nmon">69</span>개월을 썼다.</span></li>
+        <li><b>계산</b><span>비율과 평균, 차이 나누기(이원 제곱합 분해), 스피어만 순위상관, 위도 상관계수는 모두 이 페이지가 내장된 자료로 직접 계산한다.</span></li>
+      </ul>
+      <details><summary>서울 월별 황사일수 표 보기</summary><div class="tbl-wrap"><table class="t" id="t-month"></table></div></details>
+    </div>
+  </section>
+
+</div>
+
+<div id="view-lab" hidden>
+  <div class="pagehead" id="lab">
+    <h1>데이터 <em>분석실</em></h1>
+    <p class="meta">불러오기 → 정리하기 → 패턴 찾기 → 해석하기</p>
+    <p class="deck">웹앱에 나온 숫자가 어떤 원자료에서 어떤 계산을 거쳐 나왔는지 여기서 확인하고, 기준을 직접 바꿔 볼 수 있다. 순서는 분석의 네 단계를 따른다.</p>
+    <div class="steps4">
+      <a class="fig" href="#lab-load"><span class="no">01</span><b>불러오기</b><span class="k">원자료 세 종류를 내려받은 그대로 연다.</span></a>
+      <a class="fig" href="#lab-clean"><span class="no">02</span><b>정리하기</b><span class="k">필요한 값만 남기고 결측과 중복을 처리한다.</span></a>
+      <a class="fig" href="#lab-corr"><span class="no">03</span><b>패턴 찾기</b><span class="k">상관분석과 회귀로 관계와 변화를 수치로 구한다.</span></a>
+      <a class="fig" href="#lab-read"><span class="no">04</span><b>해석하기</b><span class="k">데이터가 뒷받침하는 범위까지만 말한다.</span></a>
+    </div>
+  </div>
+
+  <section id="lab-load">
+    <div class="sh"><span class="no">01</span><h2>불러오기</h2><span class="aside">기상청 기상자료개방포털 · 원자료 3종</span></div>
+    <p class="lead">내려받은 파일을 열면 이런 줄이 나온다. 이 상태로는 아직 아무것도 말해 주지 않는다.</p>
+    <div class="files">
+      <div class="card">
+        <div class="ctitle"><b>서울 월별 황사일수</b><span>STCS · MNH · CSV 1개</span></div>
+        <pre class="code" id="raw-mnh"></pre>
+        <p class="say">서울(108) 관측자가 눈으로 확인한(목측) 황사일수. 2016~2025년 10개 해가 들어 있고, 2026년은 일부만 있다.</p>
+      </div>
+      <div class="card">
+        <div class="ctitle"><b>지점별 연간 황사일수</b><span>STCS · ANL · xls 7개</span></div>
+        <pre class="code" id="raw-anl"></pre>
+        <p class="say">확장자는 .xls지만 실제로는 탭으로 나뉜 글자 파일이다. <b>파일 안에 연도가 적혀 있지 않아</b> 내려받은 순서로 연도를 붙였다.</p>
+      </div>
+      <div class="card">
+        <div class="ctitle"><b>PM10 시간자료</b><span>OBS · TIM · xls 6개</span></div>
+        <pre class="code" id="raw-obs"></pre>
+        <p class="say">29개 지점의 1시간 평균 PM10. 6개 파일을 합치면 <b>1,351,966행</b>이다. 맨 아래 줄처럼 -999가 적힌 칸은 측정값이 없다는 표시다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="lab-clean">
+    <div class="sh"><span class="no">02</span><h2>정리하기</h2><span class="aside">전처리 · 무엇을 남기고 무엇을 뺐나</span></div>
+    <ol class="clean">
+      <li><b>글자 깨짐 처리</b><span>모든 파일이 한글 인코딩(cp949)이라 그 방식으로 읽었다.</span></li>
+      <li><b>중복 파일 제거</b><span>지점별 파일 7개 중 2개가 완전히 같은 내용(2021년)이라 하나만 남겼다.</span></li>
+      <li><b>비교 범위 맞추기</b><span>2020년 지점별 파일은 20곳뿐(울릉도·울산·포항 없음)이라, 지점 비교는 23곳이 모두 있는 2021~2025년만 썼다.</span></li>
+      <li><b>서울만 골라내기</b><span>PM10 1,351,966행 중 서울(108) 49,042행만 남겼다.</span></li>
+      <li><b>결측값 처리</b><span>-999 표시는 전체에서 81개였고 모두 다른 지점이었다. 서울은 관측이 빠진 시간이 행 자체가 없는 방식으로 비어 있어서, 한 달 시간 수 중 남은 비율(자료 비율)로 판단했다.</span></li>
+      <li><b>월평균 만들기</b><span>남은 시간값을 달마다 평균 냈다. 자료가 일부만 있는 처음과 끝 달(2020년 5월, 2026년 5월)은 뺐다.</span></li>
+    </ol>
+    <div class="card">
+      <div class="ctitle"><b>자료 비율 기준을 직접 바꿔 보기</b><span>기본값 70%</span></div>
+      <div class="pick"><label for="cov">이 비율보다 자료가 적은 달은 뺀다</label><input type="range" id="cov" min="0" max="100" step="5" value="70"><b class="num" id="cov-v">70%</b></div>
+      <div class="chart" id="c-cov" aria-label="달별 자료 비율 막대그래프"></div>
+      <div class="stats" id="cov-stats"></div>
+      <p class="say" id="cov-say"></p>
+    </div>
+    <div class="card">
+      <div class="ctitle"><b>정리한 자료가 맞는지 확인</b><span>이 페이지가 직접 검사</span></div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+  </section>
+
+  <section id="lab-corr">
+    <div class="sh"><span class="no">03</span><h2>패턴 찾기 ① 상관분석</h2><span class="aside">두 변수는 관련이 있는가</span></div>
+    <p class="lead">한쪽 값이 클 때 다른 쪽도 큰지를 숫자 하나로 요약한 것이 상관계수 r이다. +1에 가까우면 같이 오르고, −1에 가까우면 반대로 움직이고, 0에 가까우면 뚜렷한 관계가 없다.</p>
+    <div class="seg" role="group" aria-label="변수 쌍 고르기" id="cp"></div>
+    <div class="card">
+      <div class="ctitle"><b id="corr-title"></b><span id="corr-n"></span></div>
+      <div class="chart" id="c-corr" aria-label="상관분석 산점도"></div>
+      <div class="stats" id="corr-stats"></div>
+      <p class="say" id="corr-say"></p>
+      <details><summary>r을 손으로 계산한 표 보기</summary><div class="tbl-wrap"><table class="t" id="t-corr"></table></div></details>
+    </div>
+    <div class="formula">
+      <p class="how"><b>r은 이렇게 구한다</b></p>
+      <p class="eq">r = Σ(xᵢ − x̄)(yᵢ − ȳ) ÷ √[ Σ(xᵢ − x̄)² × Σ(yᵢ − ȳ)² ]</p>
+      <p class="how">각 점이 평균에서 얼마나 벗어났는지 x, y 모두 구해서 곱한 뒤 더한다. 분모는 값을 −1~+1 사이로 맞춘다. 순위상관 ρ는 값 대신 순위(1등, 2등…)를 넣어 같은 식으로 구한다. x가 0~6일처럼 같은 값이 많은 자료에서 더 안정적이다.</p>
+    </div>
+    <p class="note"><b>관련이 있다고 원인은 아니다.</b> 황사일수와 PM10이 함께 높은 이유로 ‘봄’이라는 제3의 원인을 생각할 수 있다. 봄에는 황사도 잦고, 다른 먼지도 많다.</p>
+  </section>
+
+  <section id="lab-reg">
+    <div class="sh"><span class="no">04</span><h2>패턴 찾기 ② 회귀</h2><span class="aside">서울 10년 황사일수에 직선 맞추기</span></div>
+    <p class="lead">연도에 따라 황사일수가 늘거나 줄었는지 보려면, 점들에 가장 잘 맞는 직선 y = ax + b를 구한다. 결정계수 R²는 직선이 전체 변동 중 얼마를 설명하는지 나타내고, 1에 가까울수록 잘 맞는다.</p>
+    <div class="card">
+      <div class="pick"><label for="rg-a">구간</label><select id="rg-a"></select><span class="say">부터</span><select id="rg-b"></select><span class="say">까지</span></div>
+      <div class="chart" id="c-reg" aria-label="서울 연간 황사일수와 회귀 직선"></div>
+      <div class="stats" id="reg-stats"></div>
+      <p class="say" id="reg-say"></p>
+    </div>
+    <p class="note"><b>예측은 하지 않았다.</b> 2016~2025년 전체에 직선을 맞추면 R²가 0.1도 안 된다. 직선이 변동을 거의 설명하지 못하니, 이 식으로 앞으로를 예측하는 것은 근거가 없다. 그래서 웹앱에서도 ‘늘고 있다’, ‘줄고 있다’는 말을 쓰지 않았다.</p>
+  </section>
+
+  <section id="lab-trap">
+    <div class="sh"><span class="no">05</span><h2>자주 하는 실수</h2><span class="aside">내 데이터로 직접 확인</span></div>
+    <p class="lead">분석을 맞게 해도 아래 네 가지를 놓치면 결론이 틀어진다. 버튼을 눌러 이 웹앱의 자료에서 각 실수가 어떻게 보이는지 확인해 보자.</p>
+    <div class="seg" role="group" aria-label="실수 고르기" id="tp"></div>
+    <div class="card">
+      <div class="ctitle"><b id="trap-title"></b><span id="trap-tag"></span></div>
+      <div class="pick" id="trap-ctl"></div>
+      <div class="chart" id="c-trap" aria-label="자주 하는 실수 예시 그래프"></div>
+      <p class="say" id="trap-say"></p>
+    </div>
+  </section>
+
+  <section id="lab-read">
+    <div class="sh"><span class="no">06</span><h2>해석하기</h2><span class="aside">말할 수 있는 것과 말할 수 없는 것</span></div>
+    <p class="lead">찾은 규칙이 뒷받침하는 범위 안에서만 결론을 낸다. 이 웹앱의 결론을 그 기준으로 나눠 보면 이렇다.</p>
+    <div class="card"><div class="tbl-wrap"><table class="cando" id="cando"></table></div></div>
+    <p class="how"><a class="back" href="#overview">← 웹앱으로 돌아가기</a></p>
+  </section>
+</div>
+
+  <footer><span>자료: 기상청 기상자료개방포털 가공</span><span class="mono">지구과학 · 대기·해양 공공데이터 웹앱</span></footer>
+</main>
+<div id="tip" hidden></div>
+
+<script>
+// 기상청 기상자료개방포털 자료 가공. seoul: 서울(108) 월별 황사일수 / stations: 지점별 연간 황사일수 / pm10: [월, 서울 PM10 월평균, 자료 비율%, 그 달 황사일수]
+const D = {"seoul":{"2020":[0,1,0,1,1,0,0,0,0,1,2,0],"2021":[2,0,5,2,5,0,0,0,0,0,0,0],"2022":[0,0,2,2,0,0,0,0,0,0,0,1],"2023":[4,0,6,6,3,0,0,0,0,0,0,0],"2024":[0,0,4,4,1,0,0,0,0,0,0,0],"2025":[0,0,4,1,1,0,0,0,0,0,0,0],"2016":[0,0,2,4,1,0,0,0,0,0,0,0],"2017":[1,0,0,1,5,0,0,0,0,0,3,0],"2018":[0,0,0,2,1,0,0,0,0,0,2,0],"2019":[0,0,0,0,0,0,0,0,0,1,2,0]},"stations":[{"name":"서울","id":108,"lat":37.571,"lon":126.966,"y":{"2021":14,"2022":5,"2023":19,"2024":9,"2025":6}},{"name":"부산","id":159,"lat":35.105,"lon":129.032,"y":{"2021":7,"2022":3,"2023":9,"2024":7,"2025":1}},{"name":"청주","id":131,"lat":36.639,"lon":127.441,"y":{"2021":12,"2022":4,"2023":14,"2024":8,"2025":3}},{"name":"홍성","id":177,"lat":36.658,"lon":126.688,"y":{"2021":15,"2022":5,"2023":12,"2024":5,"2025":4}},{"name":"흑산도","id":169,"lat":34.687,"lon":125.451,"y":{"2021":13,"2022":3,"2023":11,"2024":6,"2025":4}},{"name":"안동","id":136,"lat":36.573,"lon":128.707,"y":{"2021":16,"2022":3,"2023":15,"2024":10,"2025":3}},{"name":"인천","id":112,"lat":37.478,"lon":126.625,"y":{"2021":12,"2022":4,"2023":13,"2024":7,"2025":2}},{"name":"백령도","id":102,"lat":37.974,"lon":124.712,"y":{"2021":13,"2022":8,"2023":16,"2024":8,"2025":3}},{"name":"여수","id":168,"lat":34.739,"lon":127.741,"y":{"2021":7,"2022":2,"2023":10,"2024":8,"2025":2}},{"name":"창원","id":155,"lat":35.17,"lon":128.573,"y":{"2021":8,"2022":2,"2023":9,"2024":9,"2025":2}},{"name":"서귀포","id":189,"lat":33.246,"lon":126.565,"y":{"2021":12,"2022":3,"2023":9,"2024":8,"2025":1}},{"name":"수원","id":119,"lat":37.257,"lon":126.983,"y":{"2021":14,"2022":4,"2023":9,"2024":5,"2025":3}},{"name":"제주","id":184,"lat":33.514,"lon":126.53,"y":{"2021":13,"2022":3,"2023":9,"2024":8,"2025":2}},{"name":"북강릉","id":104,"lat":37.805,"lon":128.855,"y":{"2021":14,"2022":4,"2023":12,"2024":10,"2025":2}},{"name":"북춘천","id":93,"lat":37.947,"lon":127.754,"y":{"2021":13,"2022":5,"2023":9,"2024":8,"2025":1}},{"name":"전주","id":146,"lat":35.841,"lon":127.117,"y":{"2021":10,"2022":4,"2023":11,"2024":8,"2025":3}},{"name":"광주","id":156,"lat":35.173,"lon":126.892,"y":{"2021":12,"2022":4,"2023":12,"2024":8,"2025":2}},{"name":"대구","id":143,"lat":35.878,"lon":128.653,"y":{"2021":12,"2022":2,"2023":12,"2024":10,"2025":2}},{"name":"대전","id":133,"lat":36.372,"lon":127.372,"y":{"2021":12,"2022":4,"2023":12,"2024":6,"2025":2}},{"name":"목포","id":165,"lat":34.817,"lon":126.382,"y":{"2021":9,"2022":4,"2023":11,"2024":6,"2025":5}},{"name":"울산","id":152,"lat":35.582,"lon":129.335,"y":{"2021":5,"2022":3,"2023":8,"2024":8,"2025":2}},{"name":"울릉도","id":115,"lat":37.481,"lon":130.899,"y":{"2021":13,"2022":2,"2023":11,"2024":9,"2025":2}},{"name":"포항","id":138,"lat":36.032,"lon":129.38,"y":{"2021":12,"2022":1,"2023":13,"2024":9,"2025":2}}],"pm10":[["2020-06",40.6,83,0],["2020-07",23.6,63,0],["2020-08",32.7,42,0],["2020-09",21.5,83,0],["2020-10",51.3,90,1],["2020-11",63.7,94,2],["2020-12",58.6,97,0],["2021-01",56.5,97,2],["2021-02",70.2,97,0],["2021-03",99.2,93,5],["2021-04",54.1,95,2],["2021-05",62.9,96,5],["2021-06",43.5,98,0],["2021-07",31.1,96,0],["2021-08",28.1,93,0],["2021-09",19.0,94,0],["2021-10",30.6,97,0],["2021-11",46.0,94,0],["2021-12",40.6,99,0],["2022-01",49.2,99,0],["2022-02",45.1,96,0],["2022-03",47.1,88,2],["2022-04",48.2,93,2],["2022-05",36.0,99,0],["2022-06",24.0,91,0],["2022-07",26.3,96,0],["2022-08",21.7,90,0],["2022-09",24.4,92,0],["2022-10",28.0,91,0],["2022-11",37.4,98,0],["2022-12",40.3,98,1],["2023-01",52.6,98,4],["2023-02",45.5,100,0],["2023-03",71.7,99,6],["2023-04",73.3,96,6],["2023-05",44.4,94,3],["2023-06",29.5,95,0],["2023-07",28.7,93,0],["2023-08",22.9,93,0],["2023-09",22.3,93,0],["2023-10",29.6,97,0],["2023-11",30.0,97,0],["2023-12",38.0,92,0],["2024-01",34.8,97,0],["2024-02",34.5,91,0],["2024-03",53.4,95,4],["2024-04",55.7,95,4],["2024-05",32.8,93,1],["2024-06",31.4,97,0],["2024-07",22.1,88,0],["2024-08",25.1,96,0],["2024-09",19.3,86,0],["2024-10",26.6,88,0],["2024-11",28.1,91,0],["2024-12",32.1,99,0],["2025-01",40.6,100,0],["2025-02",35.9,100,0],["2025-03",52.0,96,4],["2025-04",39.4,95,1],["2025-05",32.9,98,1],["2025-06",29.8,97,0],["2025-07",23.8,92,0],["2025-08",22.1,90,0],["2025-09",20.4,89,0],["2025-10",20.7,85,0],["2025-11",39.6,98,0],["2025-12",30.6,97,0],["2026-01",38.2,99,0],["2026-02",49.6,99,1],["2026-03",44.4,95,0],["2026-04",45.9,97,2]]};
+
+const Y6=[2020,2021,2022,2023,2024,2025], Y5=[2021,2022,2023,2024,2025];
+const $=s=>document.querySelector(s);
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length;
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(parent,x,y,s,attrs){const t=el("text",Object.assign({x,y,fill:"var(--muted)","font-size":12},attrs||{}),parent);t.textContent=s;return t}
+let sel=null;
+
+/* ---------- 계산 ---------- */
+const monthSums=[...Array(12)].map((_,m)=>sum(Y6.map(y=>D.seoul[y][m])));
+const yearTot=Y6.map(y=>sum(D.seoul[y]));
+const total=sum(yearTot), spring=monthSums[2]+monthSums[3]+monthSums[4];
+const yMean=total/Y6.length, yMax=Math.max(...yearTot), yMin=Math.min(...yearTot);
+const springOf=y=>D.seoul[y][2]+D.seoul[y][3]+D.seoul[y][4];
+
+const S=D.stations.map(s=>Object.assign({},s,{tot:sum(Y5.map(y=>s.y[y]))})).sort((a,b)=>b.tot-a.tot||a.name.localeCompare(b.name,"ko"));
+const cells=S.flatMap(s=>Y5.map(y=>s.y[y])), gm=mean(cells);
+const colMean=Y5.map(y=>mean(S.map(s=>s.y[y]))), rowMean=S.map(s=>s.tot/Y5.length);
+const ssT=sum(cells.map(v=>(v-gm)**2));
+const ssY=S.length*sum(colMean.map(v=>(v-gm)**2));
+const ssS=Y5.length*sum(rowMean.map(v=>(v-gm)**2));
+const pY=ssY/ssT*100, pS=ssS/ssT*100, pR=100-pY-pS;
+function pearson(a,b){const ma=mean(a),mb=mean(b);return sum(a.map((v,i)=>(v-ma)*(b[i]-mb)))/Math.sqrt(sum(a.map(v=>(v-ma)**2))*sum(b.map(v=>(v-mb)**2)))}
+const latR=pearson(S.map(s=>s.lat),S.map(s=>s.tot));
+const allLower=S.every(s=>Math.min(s.y[2021],s.y[2023])>Math.max(s.y[2022],s.y[2025]));
+
+const PM=D.pm10.filter(r=>r[2]>=70).map(r=>({m:r[0],y:+r[0].slice(0,4),mo:+r[0].slice(5),v:r[1],d:r[3]}));
+const yes=PM.filter(r=>r.d>0), no=PM.filter(r=>r.d===0);
+const yesM=mean(yes.map(r=>r.v)), noM=mean(no.map(r=>r.v));
+function ranks(a){const o=a.map((v,i)=>[v,i]).sort((p,q)=>p[0]-q[0]),r=Array(a.length);for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2+1;i=j+1}return r}
+const rho=pearson(ranks(PM.map(r=>r.d)),ranks(PM.map(r=>r.v)));
+
+/* ---------- 고정 글자 ---------- */
+$("#f3").innerHTML=pY.toFixed(1)+"<small>%</small>";
+$("#h2v").textContent=yMin+"~"+yMax+"일";
+$("#ratio").textContent=(yMax/yMin).toFixed(1)+"배";
+$("#meanv").textContent=yMean.toFixed(1);
+$("#yesv").textContent=yesM.toFixed(1); $("#nov").textContent=noM.toFixed(1); $("#rhov").textContent=rho.toFixed(2);
+$("#nmon").textContent=PM.length;
+const topS=S[0], botS=S[S.length-1];
+$("#stn-facts").innerHTML=`<b>지점 차이도 있긴 하다</b> 5년 합계는 ${topS.name} ${topS.tot}일이 가장 많고 ${botS.name} ${botS.tot}일이 가장 적어 약 ${(topS.tot/botS.tot).toFixed(1)}배 차이였다. 해 사이 차이(23곳 평균 ${Math.min(...colMean).toFixed(1)}~${Math.max(...colMean).toFixed(1)}일, 약 ${(Math.max(...colMean)/Math.min(...colMean)).toFixed(1)}배)보다는 작다. ${allLower?"2021·2023년은 23개 지점 모두에서 2022·2025년보다 많았다. ":""}위도와 5년 합계의 상관계수는 ${latR.toFixed(2)}로, 북쪽 지점일수록 조금 많은 경향이 보이는 정도다.`;
+
+/* ---------- 연도에 따라 바뀌는 글자 ---------- */
+function drawText(){
+  if(!sel){
+    $("#ov-title").textContent="숫자 네 개로 보는 황사";
+    $("#f1").innerHTML=(spring/total*100).toFixed(1)+"<small>%</small>"; $("#f1k").textContent="서울 황사일 중 3~5월 비율 (2020~2025)";
+    $("#f2").innerHTML=yMin+"→"+yMax+"<small>일</small>"; $("#f2k").textContent="서울 연간 황사일수 범위 (가장 적은 해→많은 해)";
+    $("#f4").innerHTML=mean(colMean).toFixed(1)+"<small>일</small>"; $("#f4k").textContent="23개 지점 연평균 황사일수 (2021~2025). 연도를 고르면 그 해 값이 나온다";
+    $("#m-title").textContent=`황사일의 ${Math.round(spring/total*100)}%는 3~5월에 몰렸다`;
+    $("#m-lead").textContent=`서울에서 2020~2025년에 관측된 황사일 ${total}일을 달별로 모두 더했다. 여름(6~8월)에는 한 번도 없었고, 1월에도 ${monthSums[0]}일이 있었다.`;
+    $("#m-how").textContent="막대 하나가 그 달의 6년치 황사일수 합계다.";
+  }else{
+    const t=sum(D.seoul[sel]), sp=springOf(sel), i5=Y5.indexOf(sel);
+    $("#ov-title").textContent=`${sel}년의 황사`;
+    $("#f1").innerHTML=(sp/t*100).toFixed(0)+"<small>%</small>"; $("#f1k").textContent=`${sel}년 서울 황사일 ${t}일 중 3~5월 ${sp}일`;
+    $("#f2").innerHTML=t+"<small>일</small>"; $("#f2k").textContent=`${sel}년 서울 황사일수 (6년 평균 ${yMean.toFixed(1)}일)`;
+    if(i5>=0){$("#f4").innerHTML=colMean[i5].toFixed(1)+"<small>일</small>";$("#f4k").textContent=`${sel}년 23개 지점 평균 황사일수 (5년 평균 ${mean(colMean).toFixed(1)}일)`}
+    else{$("#f4").innerHTML="–";$("#f4k").textContent=`${sel}년은 지점 자료가 20곳뿐이라 23곳 평균을 내지 않았다`}
+    $("#m-title").textContent=`${sel}년에는 ${t}일 중 ${sp}일이 3~5월이었다`;
+    const other=D.seoul[sel].map((v,i)=>v&&(i<2||i>4)?`${i+1}월 ${v}일`:null).filter(Boolean);
+    $("#m-lead").textContent=`서울의 ${sel}년 달별 황사일수다. `+(other.length?`3~5월 밖에서는 ${other.join(", ")}이 있었다.`:"3~5월 밖에서는 황사일이 없었다.");
+    $("#m-how").textContent=`막대 하나가 ${sel}년 그 달의 황사일수다. ‘전체’를 누르면 6년 합계로 돌아간다.`;
+  }
+}
+
+/* ---------- 툴팁 ---------- */
+const tip=$("#tip");
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-h-12;if(x+w>innerWidth-8)x=e.clientX-w-14;if(x<8)x=8;if(y<8)y=e.clientY+16;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.hidden=true}
+function hover(node,fn){node.addEventListener("pointerenter",e=>showTip(e,fn()));node.addEventListener("pointermove",e=>showTip(e,fn()));node.addEventListener("pointerdown",e=>showTip(e,fn()));node.addEventListener("pointerleave",hideTip)}
+addEventListener("scroll",hideTip,{passive:true});
+
+/* ---------- 막대그래프 ---------- */
+function barPath(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return"";return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+function barChart(box,o){
+  box.innerHTML="";const W=box.clientWidth||600,H=o.h||240,m={l:30,r:8,t:24,b:28};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"},box);
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, n=o.values.length, band=iw/n, bw=Math.min(46,band*0.64);
+  const ys=v=>m.t+ih-v/o.max*ih;
+  o.ticks.forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:ys(t),y2:ys(t),stroke:"var(--grid)","stroke-width":1},svg);txt(svg,m.l-6,ys(t)+4,t,{"text-anchor":"end"})});
+  txt(svg,m.l-6,m.t-10,"일",{"text-anchor":"end"});
+  const short=W<480;
+  o.values.forEach((v,i)=>{
+    const cx=m.l+band*i+band/2, x=cx-bw/2, faded=o.fade&&o.fade(i);
+    if(v>0)el("path",{d:barPath(x,ys(v),bw,v/o.max*ih,4),fill:o.color(i),opacity:faded?.3:1},svg);
+    txt(svg,cx,H-m.b+18,short&&o.shortLabels?o.shortLabels[i]:o.labels[i],{"text-anchor":"middle",fill:o.labelInk&&o.labelInk(i)||"var(--muted)"});
+    if(o.show(i,v))txt(svg,cx,ys(v)-6,v,{"text-anchor":"middle",fill:"var(--ink)","font-weight":700,"font-size":13,opacity:faded?.4:1});
+    const hit=el("rect",{x:m.l+band*i,y:m.t,width:band,height:ih,fill:"transparent",style:o.click?"cursor:pointer":""},svg);hover(hit,()=>o.tip(i));
+    if(o.click)hit.addEventListener("click",()=>o.click(i));
+  });
+  if(o.ref!=null){const y=ys(o.ref);el("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:"var(--ink-2)","stroke-width":1.5,"stroke-dasharray":"5 4"},svg);
+    txt(svg,W-m.r,y-6,"평균",{"text-anchor":"end",fill:"var(--ink-2)","font-weight":600})}
+  el("line",{x1:m.l,x2:W-m.r,y1:m.t+ih,y2:m.t+ih,stroke:"var(--ink-2)","stroke-width":1},svg);
+}
+const ML=[...Array(12)].map((_,i)=>(i+1)+"월"), MS=[...Array(12)].map((_,i)=>String(i+1));
+function drawMonth(){
+  const vals=sel?D.seoul[sel]:monthSums;
+  barChart($("#c-month"),{values:vals,labels:ML,shortLabels:MS,max:sel?8:25,ticks:sel?[0,2,4,6,8]:[0,5,10,15,20,25],
+    color:i=>i>=2&&i<=4?"var(--dust)":"var(--mark-off)",show:(i,v)=>v>0,labelInk:i=>i>=2&&i<=4?"var(--ink)":null,
+    tip:i=>sel?`<b>${sel}년 ${i+1}월 · ${vals[i]}일</b><br>6년 합계로는 ${monthSums[i]}일`:`<b>${i+1}월 · 6년 합계 ${monthSums[i]}일</b><br>`+Y6.map(y=>`${y}년 ${D.seoul[y][i]}일`).join("<br>")});
+}
+function drawYear(){
+  barChart($("#c-year"),{values:yearTot,labels:Y6.map(String),max:20,ticks:[0,5,10,15,20],ref:yMean,
+    color:i=>yearTot[i]===yMax||yearTot[i]===yMin?"var(--dust)":"var(--dust-2)",show:()=>true,
+    fade:i=>sel&&Y6[i]!==sel, click:i=>setYear(Y6[i]===sel?null:Y6[i]),
+    tip:i=>{const y=Y6[i],sp=springOf(y);return`<b>${y}년 · ${yearTot[i]}일</b><br>3~5월 ${sp}일, 그 밖의 달 ${yearTot[i]-sp}일<br>누르면 이 해를 선택`}});
+}
+
+/* ---------- 히트맵 ---------- */
+const bins=[[0,2],[3,5],[6,9],[10,13],[14,99]];
+const binOf=v=>bins.findIndex(b=>v>=b[0]&&v<=b[1]);
+function drawHeat(){
+  const t=$("#hm");let h=`<thead><tr><th></th>${Y5.map(y=>`<th data-y="${y}" class="num">${y}</th>`).join("")}<th class="num">5년 합</th></tr></thead><tbody>`;
+  h+=`<tr class="avg"><th class="stn">23곳 평균</th>${colMean.map((v,i)=>`<td class="c" data-y="${Y5[i]}">${v.toFixed(1)}</td>`).join("")}<td class="sum">${sum(colMean).toFixed(1)}</td></tr>`;
+  S.forEach((s,si)=>{h+=`<tr><th class="stn">${s.name}<small>${s.id}</small></th>${Y5.map(y=>`<td class="c s${binOf(s.y[y])}" data-y="${y}" data-s="${si}">${s.y[y]}</td>`).join("")}<td class="sum">${s.tot}</td></tr>`});
+  t.innerHTML=h+"</tbody>";
+  t.querySelectorAll("td[data-s]").forEach(td=>{const s=S[+td.dataset.s],y=+td.dataset.y;hover(td,()=>`<b>${s.name}(${s.id}) · ${y}년 ${s.y[y]}일</b><br>그해 23곳 평균 ${colMean[Y5.indexOf(y)].toFixed(1)}일`)});
+  $("#hm-legend").innerHTML="<span>황사일수</span>"+bins.map((b,i)=>`<span><i class="s${i}"></i>${i===4?"14일 이상":b[0]+"~"+b[1]+"일"}</span>`).join("");
+  $("#dbar").innerHTML=`<div style="width:${pY}%;background:var(--dust)"></div><div style="width:${pS}%;background:var(--dust-2)"></div><div style="width:${pR}%;background:var(--mark-off)"></div>`;
+  $("#dlab").innerHTML=`<span><i style="background:var(--dust)"></i>해마다 다른 부분 <b>${pY.toFixed(1)}%</b></span><span><i style="background:var(--dust-2)"></i>지점마다 다른 부분 <b>${pS.toFixed(1)}%</b></span><span><i style="background:var(--mark-off)"></i>나머지 <b>${pR.toFixed(1)}%</b></span>`;
+}
+function applySelHeat(){
+  const t=$("#hm"), inY5=!!sel&&Y5.includes(sel);
+  t.classList.toggle("sel",inY5);t.querySelectorAll("[data-y]").forEach(c=>c.classList.toggle("on",+c.dataset.y===sel));
+  const b=$("#hm-banner");
+  if(sel&&!inY5){b.hidden=false;b.textContent=`${sel}년 지점별 자료는 20개 지점(울릉도·울산·포항 없음)뿐이라 23개 지점 비교에서 뺐다. 서울은 ${sum(D.seoul[sel])}일이었다.`}
+  else if(inY5){const i=Y5.indexOf(sel), r=[...S].sort((a,c)=>c.y[sel]-a.y[sel]);b.hidden=false;
+    b.textContent=`${sel}년 23곳 평균 ${colMean[i].toFixed(1)}일. 가장 많은 곳은 ${r[0].name} ${r[0].y[sel]}일, 가장 적은 곳은 ${r[r.length-1].name} ${r[r.length-1].y[sel]}일이었다.`}
+  else b.hidden=true;
+}
+
+/* ---------- 산점도 ---------- */
+function drawPM(){
+  const box=$("#c-pm");box.innerHTML="";const W=box.clientWidth||600,H=320,m={l:38,r:12,t:24,b:40};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"},box);
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, xs=d=>m.l+(d+0.6)/7.2*iw, ys=v=>m.t+ih-v/110*ih;
+  [0,20,40,60,80,100].forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:ys(t),y2:ys(t),stroke:"var(--grid)"},svg);txt(svg,m.l-6,ys(t)+4,t,{"text-anchor":"end"})});
+  txt(svg,m.l-6,m.t-10,"㎍/㎥",{"text-anchor":"end"});
+  for(let d=0;d<=6;d++)txt(svg,xs(d),H-m.b+18,d+"일",{"text-anchor":"middle"});
+  txt(svg,m.l+iw/2,H-4,"그 달의 황사일수",{"text-anchor":"middle",fill:"var(--ink-2)"});
+  el("line",{x1:m.l,x2:W-m.r,y1:m.t+ih,y2:m.t+ih,stroke:"var(--ink-2)"},svg);
+  const P=pmMode==="spring"?PM.filter(r=>r.mo>=3&&r.mo<=5):PM;
+  const pYes=P.filter(r=>r.d>0), pNo=P.filter(r=>r.d===0), mY=mean(pYes.map(r=>r.v)), mN=mean(pNo.map(r=>r.v));
+  $("#pm-say").innerHTML=pmMode==="spring"
+    ?`3~5월만 보면 황사일 있는 달 <b>${pYes.length}개월 ${mY.toFixed(1)}</b>, 없는 달 <b>${pNo.length}개월 ${mN.toFixed(1)}</b>㎍/㎥. 봄끼리 비교해도 있는 달이 높지만, 없는 달이 ${pNo.length}개월뿐이라 표본이 너무 적다.`
+    :`모든 달: 황사일 있는 달 <b>${pYes.length}개월 ${mY.toFixed(1)}</b>, 없는 달 <b>${pNo.length}개월 ${mN.toFixed(1)}</b>㎍/㎥. ‘3~5월만’을 누르면 계절 효과를 줄여서 볼 수 있다.`;
+  const yN=ys(mN), yY=ys(mY);
+  el("line",{x1:xs(-0.45),x2:xs(0.45),y1:yN,y2:yN,stroke:"var(--ink)","stroke-width":2},svg);
+  el("line",{x1:xs(0.6),x2:xs(6.45),y1:yY,y2:yY,stroke:"var(--ink)","stroke-width":2,"stroke-dasharray":"6 4"},svg);
+  txt(svg,xs(6.45),yY+17,(W<500?"있는 달 평균 ":"황사일 있는 달 평균 ")+mY.toFixed(1),{"text-anchor":"end",fill:"var(--ink)","font-weight":700});
+  const groups={};P.forEach(r=>(groups[r.d]=groups[r.d]||[]).push(r));
+  const pts=[];Object.values(groups).forEach(g=>{g.sort((a,b)=>a.v-b.v);g.forEach((r,i)=>{const k=g.length>1?(i%5)/4-0.5:0;pts.push({r,x:xs(r.d+k*0.62)})})});
+  pts.sort((a,b)=>(a.r.y===sel)-(b.r.y===sel));
+  pts.forEach(({r,x})=>{const sp=r.mo>=3&&r.mo<=5,f=sel&&r.y!==sel,on=sel&&r.y===sel;
+    el("circle",{cx:x,cy:ys(r.v),r:on?6.5:(sp?5.5:4.5),fill:sp?"var(--dust)":"var(--surface)",stroke:on?"var(--ink)":(sp?"var(--surface)":"var(--mark-off)"),"stroke-width":on?2:(sp?1.5:2),opacity:f?.13:1},svg);
+    const hit=el("circle",{cx:x,cy:ys(r.v),r:10,fill:"transparent"},svg);
+    hover(hit,()=>`<b>${r.y}년 ${r.mo}월</b><br>PM10 월평균 ${r.v.toFixed(1)}㎍/㎥<br>황사일 ${r.d}일`)});
+  txt(svg,xs(0.5),yN+16,"없는 달 평균 "+mN.toFixed(1),{"text-anchor":"start",fill:"var(--ink)","font-weight":700});
+  const lab=(x,y,s,anchor,yr)=>txt(svg,x,y,s,{"text-anchor":anchor,fill:"var(--ink-2)","font-size":12,opacity:sel&&yr!==sel?.25:1});
+  const p21=pts.find(p=>p.r.m==="2021-03");
+  if(p21)lab(p21.x+(p21.x<W-130?10:-10),ys(p21.r.v)+4,(W<500?"2021.3 ":"2021년 3월 ")+p21.r.v.toFixed(1),p21.x<W-130?"start":"end",2021);
+  const p23=pts.filter(p=>p.r.m==="2023-03"||p.r.m==="2023-04");
+  if(p23.length===2)lab(Math.min(...p23.map(p=>p.x))-10,Math.min(...p23.map(p=>ys(p.r.v)))-10,W<500?"2023.3·4":"2023년 3·4월 71.7, 73.3","end",2023);
+}
+
+/* ---------- 표 ---------- */
+function drawTables(){
+  $("#t-month").innerHTML=`<thead><tr><th>연도</th>${MS.map(m=>`<th>${m}월</th>`).join("")}<th>합계</th></tr></thead><tbody>`+
+    Y6.map(y=>`<tr data-y="${y}"><td>${y}</td>${D.seoul[y].map(v=>`<td>${v}</td>`).join("")}<td><b>${sum(D.seoul[y])}</b></td></tr>`).join("")+
+    `<tr><td>합계</td>${monthSums.map(v=>`<td><b>${v}</b></td>`).join("")}<td><b>${total}</b></td></tr></tbody>`;
+  $("#t-pm").innerHTML=`<thead><tr><th>월</th><th>PM10 월평균(㎍/㎥)</th><th>자료 비율</th><th>황사일수</th></tr></thead><tbody>`+
+    D.pm10.map(r=>`<tr data-y="${r[0].slice(0,4)}"${r[2]<70?' style="color:var(--muted)"':""}><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${r[2]}%${r[2]<70?" (제외)":""}</td><td>${r[3]}</td></tr>`).join("")+"</tbody>";
+}
+function applySelTables(){document.querySelectorAll(".t tr[data-y]").forEach(r=>r.classList.toggle("on",!!sel&&+r.dataset.y===sel))}
+
+
+/* ---------- v3: 서울 연×월 격자 ---------- */
+const ymBin=v=>v===0?-1:v===1?0:v<=3?1:v<=4?2:v<=5?3:4;
+function drawYM(){
+  let h=`<thead><tr><th></th>${MS.map(m=>`<th>${m}월</th>`).join("")}<th>합</th></tr></thead><tbody>`;
+  Y6.forEach(y=>{h+=`<tr data-y="${y}"><th>${y}</th>${D.seoul[y].map((v,i)=>`<td class="${v?"s"+ymBin(v):"z"}" data-i="${i}">${v||"·"}</td>`).join("")}<td style="font-weight:800">${sum(D.seoul[y])}</td></tr>`});
+  $("#ym").innerHTML=h+"</tbody>";
+  $("#ym").querySelectorAll("td[data-i]").forEach(td=>{const y=+td.parentElement.dataset.y,i=+td.dataset.i;hover(td,()=>`<b>${y}년 ${i+1}월 · ${D.seoul[y][i]}일</b>`)});
+}
+function applySelYM(){const t=$("#ym");t.classList.toggle("sel",!!sel);t.querySelectorAll("tr[data-y]").forEach(r=>r.classList.toggle("on",+r.dataset.y===sel))}
+
+/* ---------- v3: 우리 지역 ---------- */
+const corrOf=s=>pearson(Y5.map(y=>s.y[y]),colMean);
+S.forEach(s=>s.r=corrOf(s));
+const nHigh=S.filter(s=>s.r>=0.9).length;
+let stn=S.find(s=>s.name==="서울")||S[0];
+$("#stn").innerHTML=S.map((s,i)=>`<option value="${i}">${s.name} (5년 ${s.tot}일)</option>`).join("");
+$("#stn").value=S.indexOf(stn);
+$("#stn").addEventListener("change",e=>{stn=S[+e.target.value];drawStn();drawMap()});
+function drawStn(){
+  const box=$("#c-stn");box.innerHTML="";const W=box.clientWidth||420,H=230,m={l:30,r:76,t:20,b:28};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"},box);
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, xs=i=>m.l+i*(iw/4), ys=v=>m.t+ih-v/20*ih;
+  if(sel&&Y5.includes(sel)){const i=Y5.indexOf(sel);el("rect",{x:xs(i)-18,y:m.t,width:36,height:ih,fill:"var(--tide-dim)",rx:4},svg)}
+  [0,5,10,15,20].forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:ys(t),y2:ys(t),stroke:"var(--grid)"},svg);txt(svg,m.l-6,ys(t)+4,t,{"text-anchor":"end"})});
+  txt(svg,m.l-6,m.t-8,"일",{"text-anchor":"end"});
+  Y5.forEach((y,i)=>txt(svg,xs(i),H-m.b+18,W<420?"’"+String(y).slice(2):y,{"text-anchor":"middle",fill:y===sel?"var(--ink)":"var(--muted)","font-weight":y===sel?700:400}));
+  const line=(vals,attrs)=>el("path",Object.assign({d:vals.map((v,i)=>(i?"L":"M")+xs(i)+","+ys(v)).join(""),fill:"none","stroke-linejoin":"round","stroke-linecap":"round"},attrs),svg);
+  line(colMean,{stroke:"var(--slate)","stroke-width":2,"stroke-dasharray":"5 4"});
+  const sv=Y5.map(y=>stn.y[y]);
+  line(sv,{stroke:"var(--dust)","stroke-width":2.5});
+  sv.forEach((v,i)=>{el("circle",{cx:xs(i),cy:ys(v),r:4.5,fill:"var(--dust)",stroke:"var(--white)","stroke-width":2},svg);
+    if(W>=360)txt(svg,xs(i),ys(v)-9,v,{"text-anchor":"middle",fill:"var(--ink)","font-weight":700,"font-size":12});
+    const hit=el("rect",{x:xs(i)-20,y:m.t,width:40,height:ih,fill:"transparent"},svg);
+    hover(hit,()=>`<b>${Y5[i]}년</b><br>${stn.name} ${v}일 · 23곳 평균 ${colMean[i].toFixed(1)}일`)});
+  let yA=ys(colMean[4])+4, yS=ys(sv[4])+4; if(Math.abs(yA-yS)<14){if(yS<=yA){yS=yA-14}else{yS=yA+14}}
+  txt(svg,xs(4)+10,yS,stn.name,{fill:"var(--dust-ink)","font-weight":700});
+  txt(svg,xs(4)+10,yA,"23곳 평균",{fill:"var(--slate)"});
+  const rank=S.indexOf(stn)+1, mx=Y5.filter((y,i)=>sv[i]===Math.max(...sv)).join("·"), mn=Y5.filter((y,i)=>sv[i]===Math.min(...sv)).join("·");
+  $("#stn-say").innerHTML=`<b>${stn.name}(${stn.id})</b> 5년 합계 ${stn.tot}일로 23곳 중 ${rank}위. 가장 많은 해는 ${mx}년, 가장 적은 해는 ${mn}년이었다. 23곳 평균과 오르내린 모양이 닮은 정도(상관계수)는 <b>${stn.r.toFixed(2)}</b>로, 1에 가까울수록 같은 해에 함께 많고 적었다는 뜻이다. 23곳 중 ${nHigh}곳이 0.9 이상이었다.`;
+}
+function drawMap(){
+  const box=$("#c-map");box.innerHTML="";const W=box.clientWidth||380,H=Math.round(Math.min(Math.max(W*1.05,300),440)),m={l:30,r:10,t:10,b:22};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"},box);
+  const L0=124.3,L1=131.3,A0=32.9,A1=38.4,k=Math.cos(35.7*Math.PI/180);
+  const sc=Math.min((W-m.l-m.r)/((L1-L0)*k),(H-m.t-m.b)/(A1-A0));
+  const ox=m.l+((W-m.l-m.r)-(L1-L0)*k*sc)/2, oy=m.t+((H-m.t-m.b)-(A1-A0)*sc)/2;
+  const X=lon=>ox+(lon-L0)*k*sc, Y=lat=>oy+(A1-lat)*sc;
+  for(let lo=125;lo<=131;lo++){el("line",{x1:X(lo),x2:X(lo),y1:Y(A1),y2:Y(A0),stroke:"var(--grid)"},svg);if(lo%2===1)txt(svg,X(lo),Y(A0)+15,lo+"°E",{"text-anchor":"middle","font-size":10,"font-family":"var(--font-mono)"})}
+  for(let la=33;la<=38;la++){el("line",{x1:X(L0),x2:X(L1),y1:Y(la),y2:Y(la),stroke:"var(--grid)"},svg);txt(svg,X(L0)-4,Y(la)+3,la+"°N",{"text-anchor":"end","font-size":10,"font-family":"var(--font-mono)"})}
+  const useY=sel&&Y5.includes(sel), val=s=>useY?s.y[sel]:s.tot/5;
+  $("#map-title").textContent=useY?`${sel}년 지점별 황사일수`:"지점별 연평균 황사일수 (2021~2025)";
+  const rr=v=>3+Math.sqrt(v)*3.3;
+  [...S].sort((a,b)=>val(b)-val(a)).forEach(s=>{const v=val(s),on=s===stn;
+    const c=el("circle",{cx:X(s.lon),cy:Y(s.lat),r:rr(v),fill:"var(--dust)","fill-opacity":on?.95:.6,stroke:on?"var(--abyss)":"var(--white)","stroke-width":on?2.5:1.5,style:"cursor:pointer"},svg);
+    hover(c,()=>`<b>${s.name}(${s.id})</b><br>${useY?sel+"년 "+s.y[sel]+"일":"연평균 "+v.toFixed(1)+"일"} · 위도 ${s.lat.toFixed(1)}°N<br>누르면 이 지점 선택`);
+    c.addEventListener("click",()=>{stn=s;$("#stn").value=S.indexOf(s);drawStn();drawMap()})});
+  const show=new Set(["서울","백령도","울릉도","제주","부산","울산",stn.name]);
+  S.filter(s=>show.has(s.name)).forEach(s=>{const v=val(s);txt(svg,X(s.lon)+rr(v)+4,Y(s.lat)+4,s.name+" "+(useY?v:v.toFixed(1)),{fill:s===stn?"var(--ink)":"var(--ink-2)","font-weight":s===stn?700:600,"font-size":11})});
+  $("#map-say").innerHTML=useY?`${sel}년에는 23곳 평균이 ${colMean[Y5.indexOf(sel)].toFixed(1)}일이었다. 다른 해를 눌러 점 크기가 전국에서 함께 커지고 작아지는지 보자.`
+    :`북쪽 지점일수록 조금 많은 경향이 있다(위도와 5년 합계의 상관계수 ${latR.toFixed(2)}). 위쪽 연도 버튼을 누르면 해마다 점 크기가 전국에서 함께 바뀐다.`;
+}
+
+/* ---------- v3: 봄만 보기 ---------- */
+let pmMode="all";
+["all","spring"].forEach(k=>$("#pm-"+k).addEventListener("click",()=>{pmMode=k;$("#pm-all").setAttribute("aria-pressed",String(k==="all"));$("#pm-spring").setAttribute("aria-pressed",String(k==="spring"));drawPM()}));
+
+/* ---------- v3: 퀴즈 ---------- */
+const s22=sum(D.seoul[2022]), s23=sum(D.seoul[2023]);
+const may24=PM.find(r=>r.m==="2024-05");
+const QZ=[
+ {q:`서울 황사일이 ${s22}일뿐이었던 2022년, 바로 다음 해(2023년)에는?`,o:["더 줄었다","비슷했다",`${(s23/s22).toFixed(1)}배로 늘었다`],a:2,e:`2023년은 ${s23}일이었다. 작년이 적었다고 올해도 적다는 보장은 없다.`},
+ {q:"2020~2025년 서울에서 황사일이 가장 많았던 달은?",o:["1월","3월","5월"],a:1,e:`3월 ${monthSums[2]}일, 4월 ${monthSums[3]}일, 5월 ${monthSums[4]}일 순이었다. 1월에도 ${monthSums[0]}일이 있었다.`},
+ {q:"황사가 많았던 2021·2023년, 남쪽 지점(부산·제주 등)은?",o:["남쪽은 적었다","남쪽도 함께 많았다"],a:1,e:allLower?"23개 지점 모두에서 2021·2023년이 2022·2025년보다 많았다.":"대부분의 지점에서 함께 많았다."},
+ {q:"서울 PM10 월평균이 높지 않으면 그 달엔 황사가 없었다?",o:["맞다","아니다"],a:1,e:`황사가 1일 있었던 2024년 5월의 PM10 월평균은 ${may24?may24.v.toFixed(1):"32.8"}㎍/㎥로, 황사가 없는 달 평균(${noM.toFixed(1)})과 거의 같았다. 하루짜리 황사는 월평균에 잘 드러나지 않는다.`},
+];
+const qState=QZ.map(()=>null);
+function drawQuiz(){
+  $("#qz").innerHTML=QZ.map((q,i)=>`<div class="q"><span class="no">Q${i+1}</span><p class="qq">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join("")}</div><p class="fb" id="fb${i}" hidden></p></div>`).join("");
+  $("#qz").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;if(qState[i]!==null)return;qState[i]=j;
+    const q=QZ[i];b.parentElement.querySelectorAll("button").forEach(x=>{x.disabled=true;const k=+x.dataset.o;if(k===q.a)x.classList.add("right");else if(k===j)x.classList.add("wrong")});
+    const f=$("#fb"+i);f.hidden=false;f.innerHTML=`<b>${j===q.a?"정답.":"아쉽다. 정답은 ‘"+q.o[q.a]+"’."}</b> ${q.e}`;score()});
+  score();
+}
+function score(){const done=qState.filter(v=>v!==null).length, ok=qState.filter((v,i)=>v===QZ[i].a).length;
+  $("#qscore").innerHTML=done?`<b>${ok} / ${QZ.length}</b> 맞힘${done<QZ.length?` · ${QZ.length-done}문제 남음`:""}`:"아직 푼 문제가 없다."}
+
+/* ---------- 연도 선택 ---------- */
+const yb=$("#years");
+Y6.forEach(y=>{const b=document.createElement("button");b.className="chip";b.dataset.y=y;b.id="y-"+y;b.textContent=y;b.setAttribute("aria-pressed","false");yb.appendChild(b)});
+function setYear(y){sel=y;yb.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.y?+c.dataset.y:null)===sel)));
+  drawText();drawMonth();drawYear();drawPM();applySelHeat();applySelTables();applySelYM();drawStn();drawMap()}
+yb.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setYear(b.dataset.y?+b.dataset.y:null)});
+
+/* ---------- 목차: 지금 보는 섹션 표시 ---------- */
+function markToc(){const links=[...document.querySelectorAll(".toc:not([hidden]) a")];const secs=links.map(a=>$(a.getAttribute("href")));const line=innerHeight*0.3;let cur=secs[0];
+  secs.forEach(s=>{if(s.getBoundingClientRect().top<=line)cur=s});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
+  links.forEach(a=>{const on=a.getAttribute("href")==="#"+cur.id;a.classList.toggle("on",on);if(on&&innerWidth<=900&&a.dataset.on!=="1")a.scrollIntoView({block:"nearest",inline:"center"});a.dataset.on=on?"1":""})}
+addEventListener("scroll",markToc,{passive:true});
+
+
+/* ================= 데이터 분석실 ================= */
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+$("#raw-mnh").innerHTML=esc(`평균 황사일수
+연도,1월,2월,3월,4월,5월,6월,7월,8월,9월,10월,11월,12월,연합계,순위
+2022,0.0,0.0,2.0,2.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,5.0,8
+2023,4.0,0.0,6.0,6.0,3.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,19.0,1
+…`);
+$("#raw-anl").innerHTML=esc(`지점정보\t경도\t위도\t황사일수
+서울(108)\t126.9658\t37.57142\t6
+…`);
+$("#raw-obs").innerHTML=esc(`지점\t지점명\t일시\t1시간평균 미세먼지농도(㎍/㎥)
+108\t서울\t2021-05-30 01:00\t27
+90\t속초\t2021-05-30 02:00\t6
+…
+160\t구덕산\t2023-11-08 09:00\t`)+`<mark>-999</mark>`;
+
+function linreg(x,y){const mx=mean(x),my=mean(y),sxx=sum(x.map(v=>(v-mx)**2)),sxy=sum(x.map((v,i)=>(v-mx)*(y[i]-my))),syy=sum(y.map(v=>(v-my)**2));
+  const a=sxy/sxx,b=my-a*mx;return{a,b,r2:syy?sxy*sxy/(sxx*syy):0}}
+const f1=v=>v.toFixed(1), f2=v=>v.toFixed(2);
+const sgn=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(2);
+function stats(elm,items){elm.innerHTML=items.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join("")}
+function strength(r){const a=Math.abs(r);return a>=0.7?"강한":a>=0.4?"중간 정도의":a>=0.2?"약한":"거의 없는"}
+
+/* 공통 산점도 */
+function scat(box,o){
+  box.innerHTML="";const W=box.clientWidth||600,H=o.h||300,m={l:44,r:14,t:20,b:44};
+  const svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"},box);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,[x0,x1]=o.xd,[y0,y1]=o.yd;
+  const X=v=>m.l+(v-x0)/(x1-x0)*iw, Yp=v=>m.t+ih-(v-y0)/(y1-y0)*ih;
+  o.yt.forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:Yp(t),y2:Yp(t),stroke:"var(--grid)"},svg);txt(svg,m.l-6,Yp(t)+4,t,{"text-anchor":"end"})});
+  o.xt.forEach(t=>txt(svg,X(t),H-m.b+18,o.xf?o.xf(t):t,{"text-anchor":"middle"}));
+  el("line",{x1:m.l,x2:W-m.r,y1:m.t+ih,y2:m.t+ih,stroke:"var(--ink-2)"},svg);
+  txt(svg,m.l+iw/2,H-6,o.xl,{"text-anchor":"middle",fill:"var(--ink-2)"});
+  txt(svg,m.l-6,m.t-8,o.yl,{"text-anchor":"end"});
+  if(o.line){const {a,b}=o.line,xa=o.lx?o.lx[0]:x0,xb=o.lx?o.lx[1]:x1;
+    el("line",{x1:X(xa),x2:X(xb),y1:Yp(a*xa+b),y2:Yp(a*xb+b),stroke:"var(--abyss)","stroke-width":2,"stroke-dasharray":o.line.dash||""},svg)}
+  if(o.path)el("path",{d:o.pts.map((p,i)=>(i?"L":"M")+X(p.x)+","+Yp(p.y)).join(""),fill:"none",stroke:"var(--mark-off)","stroke-width":1.5},svg);
+  o.pts.forEach(p=>{const c=el("circle",{cx:X(p.x+(p.j||0)),cy:Yp(p.y),r:p.hl?6.5:5,fill:p.off?"var(--white)":(p.hl?"var(--abyss)":"var(--dust)"),stroke:p.off?"var(--mark-off)":"var(--white)","stroke-width":p.off?2:1.5,opacity:p.fade?.2:1},svg);
+    if(p.label)txt(svg,X(p.x+(p.j||0))+8,Yp(p.y)+4,p.label,{fill:"var(--ink-2)","font-size":11,opacity:p.fade?.3:1});
+    const hit=el("circle",{cx:X(p.x+(p.j||0)),cy:Yp(p.y),r:10,fill:"transparent"},svg);if(p.tip)hover(hit,()=>p.tip)});
+  return svg;
+}
+
+/* ---- 02 정리하기: 자료 비율 기준 ---- */
+let covTh=70;
+const pmAll=D.pm10.map(r=>({m:r[0],y:+r[0].slice(0,4),mo:+r[0].slice(5),v:r[1],c:r[2],d:r[3]}));
+function pmBy(th,drop){return pmAll.filter(r=>r.c>=th&&!(drop&&drop.includes(r.m)))}
+function pmStats(P){const ys=P.filter(r=>r.d>0),ns=P.filter(r=>r.d===0);
+  return{n:P.length,ny:ys.length,nn:ns.length,my:ys.length?mean(ys.map(r=>r.v)):NaN,mn:ns.length?mean(ns.map(r=>r.v)):NaN,
+    rho:pearson(ranks(P.map(r=>r.d)),ranks(P.map(r=>r.v))),r:pearson(P.map(r=>r.d),P.map(r=>r.v))}}
+function drawCov(){
+  $("#cov-v").textContent=covTh+"%";
+  barChart($("#c-cov"),{values:pmAll.map(r=>r.c),labels:pmAll.map(r=>r.mo===1?"’"+String(r.y).slice(2):""),max:100,ticks:[0,50,100],h:170,
+    color:i=>pmAll[i].c>=covTh?"var(--tide)":"var(--signal)",show:()=>false,
+    tip:i=>`<b>${pmAll[i].m}</b><br>자료 비율 ${pmAll[i].c}% · ${pmAll[i].c>=covTh?"사용":"제외"}<br>PM10 월평균 ${f1(pmAll[i].v)}㎍/㎥`});
+  const sv=$("#c-cov svg");if(sv){const H=170,ih=H-24-28,y=24+ih-covTh/100*ih;el("line",{x1:30,x2:sv.getAttribute("width")-8,y1:y,y2:y,stroke:"var(--abyss)","stroke-width":1.5,"stroke-dasharray":"4 3"},sv);
+    sv.querySelectorAll("text").forEach(t=>{if(t.textContent==="일")t.textContent="%"})}
+  const P=pmBy(covTh),st=pmStats(P),ex=pmAll.filter(r=>r.c<covTh).map(r=>r.m);
+  stats($("#cov-stats"),[["쓰는 달",st.n+"개월"],["황사일 있는 달 평균",f1(st.my)],["없는 달 평균",f1(st.mn)],["순위상관 ρ",f2(st.rho)]]);
+  $("#cov-say").innerHTML=(ex.length?`빠지는 달: ${ex.length>8?ex.slice(0,8).join(", ")+` 외 ${ex.length-8}개`:ex.join(", ")}. `:"빠지는 달이 없다. ")+
+    (covTh===70?"웹앱은 이 기본값(70%)을 썼다. ":"")+"기준을 바꿔도 결론(황사일 있는 달이 더 높다)이 뒤집히지 않는지 확인하는 것이 목적이다.";
+}
+$("#cov").addEventListener("input",e=>{covTh=+e.target.value;drawCov();if(cpKey==="pm")drawCorr()});
+
+function drawChecks(){
+  const okMonth=[2016,2017,2018,2019,...Y6].every(y=>D.seoul[y]&&D.seoul[y].length===12);
+  const s108=S.find(s=>s.id===108), okAnl=Y5.every(y=>s108.y[y]===sum(D.seoul[y]));
+  const okN=S.length===23&&S.every(s=>Y5.every(y=>Number.isInteger(s.y[y])));
+  const okPM=pmAll.every(r=>r.v>=0);
+  const C=[[okAnl,`지점별 파일의 서울 값이 월별 파일의 연 합계와 2021~2025년 모두 같다 (${Y5.map(y=>s108.y[y]).join("·")}일)`],
+    [okN,"지점별 자료가 23곳 × 5년 = 115칸 모두 정수로 채워져 있다"],
+    [okMonth,"서울 월별 자료가 2016~2025년 10개 해 모두 12개월씩 있다"],
+    [okPM,"서울 PM10 월평균에 음수(-999 등)가 섞여 있지 않다"]];
+  $("#checks").innerHTML=C.map(([ok,t])=>`<li class="${ok?"ok":"bad"}"><span>${ok?"통과":"확인 필요"}</span>${t}</li>`).join("");
+}
+
+/* ---- 03 상관분석 ---- */
+const CP=[{k:"pm",n:"황사일수 × PM10"},{k:"lat",n:"위도 × 황사일수"},{k:"lon",n:"경도 × 황사일수"}];
+let cpKey="pm";
+$("#cp").innerHTML=CP.map(c=>`<button data-k="${c.k}" aria-pressed="${c.k===cpKey}">${c.n}</button>`).join("");
+$("#cp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cpKey=b.dataset.k;$("#cp").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===cpKey)));drawCorr()});
+function corrData(){
+  if(cpKey==="pm"){const P=pmBy(covTh),g={};P.forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
+    const pts=[];Object.values(g).forEach(a=>{a.sort((p,q)=>p.v-q.v);a.forEach((r,i)=>pts.push({x:r.d,y:r.v,j:a.length>1?((i%5)/4-0.5)*0.5:0,off:!(r.mo>=3&&r.mo<=5),tip:`<b>${r.y}년 ${r.mo}월</b><br>황사일 ${r.d}일 · PM10 ${f1(r.v)}㎍/㎥`,raw:r}))});
+    return{title:"월 황사일수와 서울 PM10 월평균",nlab:`${P.length}개월 · 자료 비율 ${covTh}% 이상`,x:P.map(r=>r.d),y:P.map(r=>r.v),rows:P.map(r=>[r.m,r.d,f1(r.v)]),
+      pts,xd:[-0.6,6.6],yd:[0,110],xt:[0,1,2,3,4,5,6],xf:t=>t+"일",yt:[0,20,40,60,80,100],xl:"그 달의 황사일수",yl:"㎍/㎥",xh:"황사일수",yh:"PM10"}}
+  const isLat=cpKey==="lat";
+  return{title:isLat?"지점 위도와 5년 황사일수 합계":"지점 경도와 5년 황사일수 합계",nlab:"23개 지점 · 2021~2025",
+    x:S.map(s=>isLat?s.lat:s.lon),y:S.map(s=>s.tot),rows:S.map(s=>[s.name,f2(isLat?s.lat:s.lon),s.tot]),
+    pts:S.map(s=>({x:isLat?s.lat:s.lon,y:s.tot,label:["서울","백령도","울산","서귀포","울릉도","안동"].includes(s.name)?s.name:"",tip:`<b>${s.name}(${s.id})</b><br>${isLat?"위도 "+f2(s.lat)+"°N":"경도 "+f2(s.lon)+"°E"} · 5년 ${s.tot}일`})),
+    xd:isLat?[33,38.5]:[124.5,131.2],yd:[20,60],xt:isLat?[33,34,35,36,37,38]:[125,126,127,128,129,130,131],xf:t=>t+(isLat?"°N":"°E"),yt:[20,30,40,50,60],
+    xl:isLat?"위도 (북쪽일수록 큼)":"경도 (동쪽일수록 큼)",yl:"일",xh:isLat?"위도":"경도",yh:"5년 합계"};
+}
+function drawCorr(){
+  const c=corrData(),r=pearson(c.x,c.y),rho=pearson(ranks(c.x),ranks(c.y)),lr=linreg(c.x,c.y);
+  $("#corr-title").textContent=c.title;$("#corr-n").textContent=c.nlab;
+  scat($("#c-corr"),Object.assign({},c,{line:{a:lr.a,b:lr.b,dash:"6 4"},lx:[Math.min(...c.x),Math.max(...c.x)]}));
+  stats($("#corr-stats"),[["상관계수 r",f2(r)],["순위상관 ρ",f2(rho)],["점 개수 n",c.x.length],["점선 기울기",sgn(lr.a)]]);
+  const say={pm:`r = ${f2(r)}, ρ = ${f2(rho)}로 ${strength(rho)} 양의 관계다. 황사일이 많은 달일수록 PM10 월평균도 높은 경향이 있다. 다만 x값이 0~6일 정수라 점이 세로로 몰리고, 0일인 달이 많다. 그래서 웹앱에서는 순위상관 ρ를 대표값으로 썼다.`,
+    lat:`r = ${f2(r)}로 ${strength(r)} 양의 관계다. 북쪽 지점일수록 5년 합계가 조금 많은 경향이 있지만, 점이 23개뿐이고 같은 위도에서도 차이가 커서(예: 서울과 북강릉) 위도만으로 설명된다고 보기는 어렵다.`,
+    lon:`r = ${f2(r)}로 ${strength(r)} 음의 관계다. 서쪽 지점일수록 조금 많아 보이지만 관계가 약해서 웹앱에서는 결론으로 쓰지 않았다.`};
+  $("#corr-say").innerHTML=say[cpKey];
+  const mx=mean(c.x),my=mean(c.y),rows=c.rows.map((row,i)=>{const dx=c.x[i]-mx,dy=c.y[i]-my;return[...row,dx.toFixed(2),dy.toFixed(2),(dx*dy).toFixed(2)]});
+  const sxy=sum(c.x.map((v,i)=>(v-mx)*(c.y[i]-my))),sxx=sum(c.x.map(v=>(v-mx)**2)),syy=sum(c.y.map(v=>(v-my)**2));
+  $("#t-corr").innerHTML=`<thead><tr><th>${cpKey==="pm"?"월":"지점"}</th><th>x(${c.xh})</th><th>y(${c.yh})</th><th>x − x̄</th><th>y − ȳ</th><th>곱</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")+
+    `<tr><td><b>합·결과</b></td><td>x̄ = ${f2(mx)}</td><td>ȳ = ${f2(my)}</td><td>Σ(x−x̄)² = ${sxx.toFixed(1)}</td><td>Σ(y−ȳ)² = ${syy.toFixed(1)}</td><td><b>Σ = ${sxy.toFixed(1)}</b></td></tr>`+
+    `<tr><td colspan="6"><b>r = ${sxy.toFixed(1)} ÷ √(${sxx.toFixed(1)} × ${syy.toFixed(1)}) = ${f2(r)}</b></td></tr></tbody>`;
+}
+
+/* ---- 04 회귀 ---- */
+const YR=[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const annual=y=>sum(D.seoul[y]);
+["#rg-a","#rg-b"].forEach((id,k)=>{$(id).innerHTML=YR.map(y=>`<option value="${y}">${y}년</option>`).join("");$(id).value=k?2025:2016;
+  $(id).addEventListener("change",()=>{let a=+$("#rg-a").value,b=+$("#rg-b").value;if(b-a<1){if(id==="#rg-a"){b=Math.min(2025,a+1);a=b-1}else{a=Math.max(2016,b-1);b=a+1}$("#rg-a").value=a;$("#rg-b").value=b}drawReg()})});
+function regChart(box,a0,b0,h){
+  const xs=YR.filter(y=>y>=a0&&y<=b0),ys=xs.map(annual),lr=linreg(xs,ys);
+  scat(box,{pts:YR.map(y=>({x:y,y:annual(y),fade:y<a0||y>b0,label:String(annual(y)),tip:`<b>${y}년</b><br>서울 황사일 ${annual(y)}일`})),path:true,
+    xd:[2015.5,2025.5],yd:[0,20],xt:W2(box)<480?[2016,2019,2022,2025]:YR,xf:t=>W2(box)<480?"’"+String(t).slice(2):t,yt:[0,5,10,15,20],xl:"연도",yl:"일",h:h||260,line:{a:lr.a,b:lr.b},lx:[a0,b0]});
+  return{lr,n:xs.length};
+}
+const W2=box=>box.clientWidth||600;
+function drawReg(){
+  const a0=+$("#rg-a").value,b0=+$("#rg-b").value,{lr,n}=regChart($("#c-reg"),a0,b0);
+  stats($("#reg-stats"),[["기울기 a",sgn(lr.a)+"일/년"],["결정계수 R²",f2(lr.r2)],["점 개수",n+"개"],["구간",`${a0}~${b0}`]]);
+  const dir=lr.a>0.05?"늘어나는":lr.a<-0.05?"줄어드는":"평평한";
+  $("#reg-say").innerHTML=`${a0}~${b0}년에 맞춘 직선은 1년에 ${sgn(lr.a)}일씩 ${dir} 방향이다. 하지만 R² = ${f2(lr.r2)}로, 직선이 이 구간 변동의 ${Math.round(lr.r2*100)}%만 설명한다. `+
+    (n<=3?"점이 3개 이하라 직선 하나로 요약할 근거가 매우 약하다.":lr.r2<0.3?"직선보다 해마다 들쭉날쭉한 차이가 훨씬 커서, 추세라고 말하기 어렵다.":"이 구간에서는 직선이 꽤 맞지만, 구간을 바꾸면 방향이 달라지는지 ‘자주 하는 실수’의 구간 자르기에서 확인해 보자.");
+}
+
+/* ---- 05 자주 하는 실수 ---- */
+const TP=[{k:"out",n:"이상치"},{k:"axis",n:"축 왜곡"},{k:"cut",n:"구간 자르기"},{k:"gen",n:"과잉일반화"}];
+let tpKey="out",outDrop=false,axisCut=false,cutPreset=0,genYear=2023;
+$("#tp").innerHTML=TP.map(t=>`<button data-k="${t.k}" aria-pressed="${t.k===tpKey}">${t.n}</button>`).join("");
+$("#tp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tpKey=b.dataset.k;$("#tp").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.k===tpKey)));drawTrap()});
+const CUTS=[[2016,2025,"10년 전체"],[2019,2023,"2019~2023만"],[2023,2025,"2023~2025만"]];
+function seg(id,items,cur,fn){const ctl=$("#trap-ctl");ctl.innerHTML=`<span class="seg" id="${id}">${items.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${t}</button>`).join("")}</span>`;
+  $("#"+id).addEventListener("click",e=>{const b=e.target.closest("button");if(b)fn(+b.dataset.i)})}
+function drawTrap(){
+  const box=$("#c-trap"),say=$("#trap-say");
+  if(tpKey==="out"){
+    $("#trap-title").textContent="튀는 값 하나가 결과를 얼마나 흔드나";$("#trap-tag").textContent="2021년 3월 · PM10 99.2㎍/㎥";
+    seg("tc",["모두 넣기","2021년 3월 빼기"],outDrop?1:0,i=>{outDrop=!!i;drawTrap()});
+    const A=pmStats(pmBy(70)),B=pmStats(pmBy(70,["2021-03"])),P=pmBy(70,outDrop?["2021-03"]:[]);
+    scat(box,{pts:P.map(r=>({x:r.d,y:r.v,j:0,hl:r.m==="2021-03",label:r.m==="2021-03"?"2021년 3월":"",off:!(r.mo>=3&&r.mo<=5),tip:`<b>${r.m}</b><br>황사 ${r.d}일 · ${f1(r.v)}㎍/㎥`})),
+      xd:[-0.6,6.6],yd:[0,110],xt:[0,1,2,3,4,5,6],xf:t=>t+"일",yt:[0,20,40,60,80,100],xl:"그 달의 황사일수",yl:"㎍/㎥",h:260});
+    say.innerHTML=`넣었을 때 r = <b>${f2(A.r)}</b>, ρ = <b>${f2(A.rho)}</b>, 황사일 있는 달 평균 <b>${f1(A.my)}</b>. 뺐을 때 r = <b>${f2(B.r)}</b>, ρ = <b>${f2(B.rho)}</b>, 평균 <b>${f1(B.my)}</b>. 값 대신 순위를 쓰는 ρ가 덜 흔들린다. 이 달은 실제로 황사가 5일 관측된 달이라 측정 오류로 보기 어려워서, 웹앱에서는 빼지 않았다.`;
+  }else if(tpKey==="axis"){
+    $("#trap-title").textContent="y축을 어디서 시작하느냐";$("#trap-tag").textContent="같은 두 숫자, 다른 인상";
+    seg("tc",["0부터 (정직)","30부터 (왜곡)"],axisCut?1:0,i=>{axisCut=!!i;drawTrap()});
+    const base=axisCut?30:0,vals=[yesM,noM];
+    box.innerHTML="";const W=box.clientWidth||600,H=240,m={l:40,r:14,t:24,b:30},svg=el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`},box);
+    const ih=H-m.t-m.b,Yv=v=>m.t+ih-(v-base)/(60-base)*ih,ticks=axisCut?[30,40,50,60]:[0,20,40,60];
+    ticks.forEach(t=>{el("line",{x1:m.l,x2:W-m.r,y1:Yv(t),y2:Yv(t),stroke:"var(--grid)"},svg);txt(svg,m.l-6,Yv(t)+4,t,{"text-anchor":"end"})});
+    txt(svg,m.l-6,m.t-10,"㎍/㎥",{"text-anchor":"end"});
+    const bw=Math.min(90,(W-m.l-m.r)/5);["황사일 있는 달","없는 달"].forEach((n,i)=>{const cx=m.l+(W-m.l-m.r)*(i?0.68:0.32),v=vals[i];
+      el("path",{d:barPath(cx-bw/2,Yv(v),bw,Yv(base)-Yv(v),4),fill:i?"var(--mark-off)":"var(--dust)"},svg);
+      txt(svg,cx,Yv(v)-8,f1(v),{"text-anchor":"middle",fill:"var(--ink)","font-weight":700,"font-size":14});txt(svg,cx,H-m.b+18,n,{"text-anchor":"middle"})});
+    el("line",{x1:m.l,x2:W-m.r,y1:Yv(base),y2:Yv(base),stroke:"var(--ink-2)"},svg);
+    const real=yesM/noM,seen=(yesM-base)/(noM-base);
+    say.innerHTML=axisCut?`실제로는 ${f1(yesM)} ÷ ${f1(noM)} = <b>${real.toFixed(1)}배</b>인데, 축을 30부터 그리면 막대 길이가 <b>${seen.toFixed(1)}배</b>로 보인다. 작은 차이가 극적인 차이처럼 보이는 것이다. 웹앱의 막대그래프는 모두 0부터 그렸다.`
+      :`축을 0부터 그리면 막대 길이 비율이 실제 값의 비율(${real.toFixed(1)}배)과 같다. ‘30부터’를 눌러 인상이 어떻게 바뀌는지 보자.`;
+  }else if(tpKey==="cut"){
+    $("#trap-title").textContent="유리한 구간만 잘라서 보기";$("#trap-tag").textContent="서울 연간 황사일수";
+    seg("tc",CUTS.map(c=>c[2]),cutPreset,i=>{cutPreset=i;drawTrap()});
+    const [a0,b0]=CUTS[cutPreset],{lr}=regChart(box,a0,b0,250),all=linreg(YR,YR.map(annual));
+    say.innerHTML=(cutPreset===0?`10년 전체의 기울기는 <b>${sgn(all.a)}일/년</b>(R² ${f2(all.r2)})로 거의 평평하다. `:`${a0}~${b0}년만 보면 기울기 <b>${sgn(lr.a)}일/년</b>(R² ${f2(lr.r2)}). 10년 전체는 <b>${sgn(all.a)}일/년</b>(R² ${f2(all.r2)})다. `)+
+      (cutPreset===0?"다른 버튼을 눌러 보자. 어디를 자르느냐에 따라 ‘늘고 있다’도 ‘줄고 있다’도 만들 수 있다.":"같은 자료인데 구간만 바꿔서 정반대 주장을 만들 수 있다. 그래서 웹앱은 자료 전체를 보여주고 추세를 주장하지 않았다.");
+  }else{
+    $("#trap-title").textContent="서울 하나로 전국을 말하기";$("#trap-tag").textContent="23개 지점";
+    seg("tc",Y5.map(String),Y5.indexOf(genYear),i=>{genYear=Y5[i];drawTrap()});
+    const R=[...S].sort((a,b)=>b.y[genYear]-a.y[genYear]),avg=colMean[Y5.indexOf(genYear)];
+    barChart(box,{values:R.map(s=>s.y[genYear]),labels:R.map(s=>s.name),shortLabels:R.map(s=>s.name.slice(0,1)),max:20,ticks:[0,5,10,15,20],ref:avg,h:250,
+      color:i=>R[i].id===108?"var(--abyss)":"var(--dust-2)",show:i=>R[i].id===108||i===R.length-1,tip:i=>`<b>${R[i].name}(${R[i].id})</b><br>${genYear}년 ${R[i].y[genYear]}일`});
+    const se=S.find(s=>s.id===108).y[genYear],mn=R[R.length-1];
+    say.innerHTML=`${genYear}년 서울은 <b>${se}일</b>이었지만 23곳은 ${mn.y[genYear]}~${R[0].y[genYear]}일, 평균 <b>${f1(avg)}일</b>이었다. 서울 값만 보고 ‘${genYear}년 전국 황사 ${se}일’이라고 하면 틀린다. PM10 분석도 서울 한 곳 자료라서, 웹앱에서는 ‘서울에서는’이라고 범위를 밝혔다.`;
+    const sv=box.querySelector("svg");if(sv&&box.clientWidth<700)sv.querySelectorAll("text").forEach(t=>{if(t.getAttribute("y")>200&&t.textContent.length>1&&t.textContent!=="평균")t.setAttribute("font-size",9)});
+  }
+}
+
+/* ---- 06 해석하기 ---- */
+function drawCando(){
+  const all=linreg(YR,YR.map(annual));
+  const R=[[`2020~2025년 서울 황사일의 ${f1(spring/total*100)}%는 3~5월이었다.`,"앞으로도 황사는 대부분 봄에 온다. (6년치 관찰이지 예측이 아니다)"],
+    [`서울 연간 황사일수는 ${yMin}~${yMax}일로 해마다 크게 달랐다.`,`황사가 늘고 있다 / 줄고 있다. (10년 직선 R² = ${f2(all.r2)})`],
+    [`2021~2025년 23개 지점 황사일수 차이의 ${f1(pY)}%는 ‘해’로 설명된다.`,"지역은 상관없다. (지점 차이도 8% 있고, 5년 합계는 최대 약 2배 차이)"],
+    [`황사일이 있는 달의 서울 PM10 월평균이 더 높았다 (ρ = ${f2(rho)}).`,"황사가 PM10을 높였다. (봄이라는 제3의 원인이 섞여 있다)"],
+    [`북쪽 지점일수록 조금 많은 경향이 있다 (r = ${f2(latR)}).`,"북쪽이라서 황사가 많다. (23곳뿐이고 다른 조건을 통제하지 않았다)"]];
+  $("#cando").innerHTML=`<thead><tr><th>데이터로 말할 수 있다</th><th>데이터로 말할 수 없다</th></tr></thead><tbody>`+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</tbody>";
+}
+
+/* ---- 화면 전환 (웹앱 ↔ 분석실) ---- */
+let labDrawn=false;
+function drawLab(){drawCov();drawCorr();drawReg();drawTrap();if(!labDrawn){drawChecks();drawCando();labDrawn=true}}
+function route(){
+  const lab=location.hash.startsWith("#lab");
+  $("#view-main").hidden=lab;$("#view-lab").hidden=!lab;$("#toc-main").hidden=lab;$("#toc-lab").hidden=!lab;$("#years").hidden=lab;
+  $("#v-main").classList.toggle("on",!lab);$("#v-lab").classList.toggle("on",lab);
+  if(lab)drawLab();else drawAll();
+  const t=location.hash&&document.getElementById(location.hash.slice(1));
+  if(t&&t.id!=="lab"&&t.id!=="overview")requestAnimationFrame(()=>t.scrollIntoView());else scrollTo(0,0);
+  markToc();
+}
+addEventListener("hashchange",route);
+
+function drawAll(){drawMonth();drawYear();drawPM();drawStn();drawMap()}
+drawHeat();drawTables();drawYM();drawQuiz();setYear(null);route();
+let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if($("#view-lab").hidden)drawAll();else drawLab();markToc()},80)}).observe($("main"));
+</script>
+</body>
+</html>

@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 지역 황사 알리미</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #003366;
+      --primary-light: #0055a5;
+      --accent: #0078d4;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #5a6a7a;
+      --border: #d0d7de;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .top-bar {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 6px 0;
+    }
+    .top-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header.main-header {
+      background: #fff;
+      border-bottom: 3px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .logo-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.03em; }
+    .logo-sub { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+    nav ul { display: flex; list-style: none; gap: 2px; }
+    nav a {
+      display: block;
+      padding: 8px 16px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover, nav a.active { background: #e8f1fa; color: var(--primary); }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    @media (max-width: 760px) {
+      .menu-toggle { display: block; }
+      nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--border); }
+      nav.open { display: block; }
+      nav ul { flex-direction: column; padding: 8px; }
+      nav a { padding: 12px 16px; }
+    }
+    .hero {
+      background: linear-gradient(135deg, #003366 0%, #0055a5 60%, #0078d4 100%);
+      color: #fff;
+      padding: 40px 16px 48px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 1.85rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .hero p { font-size: 1rem; opacity: 0.92; max-width: 560px; margin: 0 auto 20px; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+    .section { margin-bottom: 36px; scroll-margin-top: 80px; }
+    .section-title {
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h3 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .control-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.92rem;
+      min-width: 150px;
+      background: #fff;
+    }
+    .insight {
+      background: #e8f1fa;
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: #003366;
+      border-radius: 0 4px 4px 0;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+    .stat-box {
+      background: #f7fafc;
+      border: 1px solid #e8eef4;
+      border-radius: 6px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-box .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .stat-box .value { font-size: 1.35rem; font-weight: 700; }
+    .stat-box .unit { font-size: 0.72rem; color: var(--muted); }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1.1fr 1fr; }
+      .map-layout { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-wrap { position: relative; height: 260px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; }
+    .map-layout { display: grid; gap: 20px; }
+    .map-box { display: flex; flex-direction: column; align-items: center; }
+    .korea-map { width: 100%; max-width: 360px; height: auto; }
+    .region-path { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: opacity 0.2s, filter 0.2s; }
+    .region-path:hover { filter: brightness(1.1); }
+    .region-path.dimmed { opacity: 0.3; }
+    .region-path.highlight { stroke: #003366; stroke-width: 2.5; filter: drop-shadow(0 0 3px rgba(0,51,102,0.5)); }
+    .map-label { font-size: 11px; font-weight: 700; fill: #003366; pointer-events: none; text-anchor: middle; }
+    .map-value { font-size: 14px; font-weight: 700; fill: #1a1a1a; pointer-events: none; text-anchor: middle; }
+    .map-legend-bar { display: flex; width: 100%; max-width: 260px; height: 10px; border-radius: 4px; overflow: hidden; margin: 10px 0 4px; }
+    .map-legend-bar span { flex: 1; }
+    .flow-note { font-size: 0.82rem; color: var(--muted); text-align: center; margin-top: 6px; }
+    .flow-note strong { color: #c0392b; }
+    .manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .manual-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.15s;
+    }
+    .manual-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .manual-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .manual-card h4 { font-size: 0.95rem; color: var(--primary); font-weight: 600; }
+    .manual-card p { font-size: 0.85rem; color: var(--muted); flex: 1; }
+    .manual-level {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .level-basic { background: #e6f4ea; color: #0d7a4f; }
+    .level-mid { background: #fff4e0; color: #c47a00; }
+    .level-high { background: #fde8e8; color: #c0392b; }
+    .level-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    .level-table th, .level-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    .level-table th { background: #f0f4f8; color: var(--primary); font-weight: 600; }
+    .level-table tr:nth-child(even) { background: #fafbfc; }
+    footer {
+      background: #1a2a3a;
+      color: #a0b0c0;
+      padding: 28px 16px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    footer strong { color: #d0e0f0; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <span>2026 지구과학 · 대기와 해양의 상호작용</span>
+      <span>데이터 출처: 기상자료개방포털</span>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="header-inner">
+      <a href="#home" class="logo">
+        <div class="logo-icon">황</div>
+        <div>
+          <div class="logo-text">내 지역 황사 알리미</div>
+          <div class="logo-sub">지역별 황사 영향 한눈에 보기</div>
+        </div>
+      </a>
+      <button class="menu-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
+      <nav id="mainNav">
+        <ul>
+          <li><a href="#home" class="nav-link active">홈</a></li>
+          <li><a href="#mapdata" class="nav-link">지도·데이터</a></li>
+          <li><a href="#manual" class="nav-link">황사 대응 매뉴얼</a></li>
+          <li><a href="#about" class="nav-link">데이터 안내</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>내 지역 황사 알리미</h1>
+    <p>봄철 황사가 서부·동부·남부 지역에 어떻게 다르게 영향을 주는지<br>데이터를 통해 한눈에 비교하고, 올바른 대응 방법을 확인하세요.</p>
+    <span class="hero-badge">실제 관측 자료 · 2015~2025년 봄철 PM10</span>
+  </section>
+
+  <div class="container">
+    <section class="section" id="mapdata">
+      <h2 class="section-title">📍 지도 · 데이터 분석</h2>
+      <p class="section-desc">연도와 지역을 선택하면 지도 색상과 그래프가 함께 업데이트됩니다. 지도를 클릭해도 지역을 선택할 수 있습니다.</p>
+
+      <div class="card">
+        <div class="controls">
+          <div class="control-group">
+            <label for="yearSelect">연도 선택</label>
+            <select id="yearSelect">
+              <option value="2015">2015년</option>
+              <option value="2016">2016년</option>
+              <option value="2017">2017년</option>
+              <option value="2018">2018년</option>
+              <option value="2019">2019년</option>
+              <option value="2020">2020년</option>
+              <option value="2021">2021년</option>
+              <option value="2022">2022년</option>
+              <option value="2023" selected>2023년</option>
+              <option value="2024">2024년</option>
+              <option value="2025">2025년</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="regionSelect">지역 그룹</label>
+            <select id="regionSelect">
+              <option value="all" selected>전체 비교</option>
+              <option value="west">서부 (백령도·안면도·서울 등)</option>
+              <option value="east">동부 (울진·울릉도 등)</option>
+              <option value="south">남부 (광주·여수 등)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="insight" id="insightBox">연도와 지역을 선택하면 핵심 관찰 내용이 표시됩니다.</div>
+      </div>
+
+      <div class="card">
+        <h3>지역별 황사 영향 지도 (봄철 평균 PM10)</h3>
+        <div class="map-layout charts-grid">
+          <div class="map-box">
+            <svg class="korea-map" viewBox="0 0 420 560" xmlns="http://www.w3.org/2000/svg">
+              <!-- 실제 남한 윤곽에 가까운 외곽선 -->
+              <path d="M 145 30
+                       C 160 22, 180 20, 200 25
+                       C 225 32, 245 50, 258 75
+                       C 270 100, 278 130, 280 160
+                       C 282 190, 280 220, 274 250
+                       C 268 280, 258 310, 244 338
+                       C 230 366, 210 390, 188 408
+                       C 166 426, 142 438, 120 442
+                       C 98 446, 78 442, 65 428
+                       C 52 414, 48 390, 50 365
+                       C 52 340, 58 315, 65 290
+                       C 72 265, 78 240, 80 215
+                       C 82 190, 80 165, 78 140
+                       C 76 115, 78 90, 90 70
+                       C 102 50, 122 38, 145 30 Z"
+                    fill="#e8eef4" stroke="#94a3b8" stroke-width="1.5" opacity="0.6"/>
+
+              <!-- 서부 (서해안: 인천·서울·경기·충남·전북 서부) -->
+              <path id="region-west" class="region-path"
+                d="M 100 55
+                   C 88 75, 78 100, 72 130
+                   C 66 160, 64 190, 68 220
+                   C 72 250, 82 280, 95 305
+                   C 108 330, 125 350, 145 365
+                   L 158 348
+                   C 140 330, 122 305, 110 278
+                   C 98 251, 90 222, 88 192
+                   C 86 162, 92 132, 105 108
+                   C 118 84, 138 65, 160 55
+                   L 148 40
+                   C 130 45, 115 50, 100 55 Z"
+                fill="#93c5fd"/>
+
+              <!-- 동부 (동해안: 강원·경북 동부) -->
+              <path id="region-east" class="region-path"
+                d="M 205 40
+                   C 230 48, 252 70, 265 100
+                   C 278 130, 282 165, 282 200
+                   C 282 235, 276 270, 264 302
+                   C 252 334, 232 360, 208 380
+                   L 192 362
+                   C 212 342, 232 316, 242 285
+                   C 252 254, 254 222, 250 190
+                   C 246 158, 234 128, 215 108
+                   L 205 70
+                   C 205 55, 205 45, 205 40 Z"
+                fill="#6ee7b7"/>
+
+              <!-- 남부 (전남·경남·제주 방향) -->
+              <path id="region-south" class="region-path"
+                d="M 145 365
+                   C 170 385, 200 400, 235 398
+                   C 260 396, 280 380, 288 358
+                   L 268 345
+                   C 255 365, 230 375, 200 375
+                   C 170 375, 150 365, 145 365 Z
+                   M 165 415
+                   C 190 438, 235 442, 270 420
+                   C 285 410, 290 392, 280 380
+                   L 255 402
+                   C 225 422, 188 418, 170 398
+                   L 165 415 Z"
+                fill="#fcd34d"/>
+
+              <!-- 중부 연결 (시각적) -->
+              <path d="M 160 55
+                       C 180 62, 195 82, 200 108
+                       C 205 134, 200 162, 190 190
+                       C 180 218, 165 246, 150 274
+                       C 140 294, 135 320, 142 348
+                       L 145 365
+                       C 128 335, 132 305, 145 275
+                       C 162 240, 182 205, 190 168
+                       C 196 132, 188 95, 172 70
+                       L 160 55 Z"
+                    fill="#cbd5e1" opacity="0.4" style="pointer-events:none"/>
+
+              <!-- 라벨 -->
+              <text x="105" y="190" class="map-label">서부</text>
+              <text x="105" y="210" class="map-value" id="label-west">—</text>
+
+              <text x="240" y="190" class="map-label">동부</text>
+              <text x="240" y="210" class="map-value" id="label-east">—</text>
+
+              <text x="200" y="380" class="map-label">남부</text>
+              <text x="200" y="400" class="map-value" id="label-south">—</text>
+
+              <!-- 주요 관측 지점 -->
+              <circle cx="85" cy="100" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="85" y="92" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">백령</text>
+
+              <circle cx="125" cy="125" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="125" y="117" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">서울</text>
+
+              <circle cx="100" cy="210" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="100" y="230" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">안면도</text>
+
+              <circle cx="255" cy="145" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="255" y="137" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">울진</text>
+
+              <circle cx="285" cy="95" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="300" y="98" font-size="10" fill="#1e3a5f" text-anchor="start" font-weight="700">울릉</text>
+
+              <circle cx="180" cy="390" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.3"/>
+              <text x="180" y="410" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">광주</text>
+
+              <!-- 황사 유입 화살표 -->
+              <defs>
+                <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon points="0 0, 8 3, 0 6" fill="#c0392b"/>
+                </marker>
+              </defs>
+              <line x1="25" y1="80" x2="95" y2="100" stroke="#c0392b" stroke-width="2.8" marker-end="url(#arr)" opacity="0.9"/>
+              <text x="28" y="70" font-size="13" fill="#c0392b" font-weight="700">황사 유입</text>
+            </svg>
+            <div class="map-legend-bar">
+              <span style="background:#3b82f6"></span>
+              <span style="background:#eab308"></span>
+              <span style="background:#f97316"></span>
+              <span style="background:#ef4444"></span>
+            </div>
+            <div class="legend" style="justify-content:center;">
+              <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span> 낮음(~50)</div>
+              <div class="legend-item"><span class="swatch" style="background:#eab308"></span> 보통(51~100)</div>
+              <div class="legend-item"><span class="swatch" style="background:#f97316"></span> 높음(101~150)</div>
+              <div class="legend-item"><span class="swatch" style="background:#ef4444"></span> 매우 높음(151~)</div>
+            </div>
+            <p class="flow-note">서쪽에서 유입되는 황사가 <strong>서부 지역</strong>에 먼저, 더 강하게 영향을 줍니다</p>
+          </div>
+          <div>
+            <h3 style="margin-bottom:10px;">지역 그룹 평균 비교</h3>
+            <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>선택한 연도 · 봄철(3~5월) 요약</h3>
+        <div class="stat-row" id="statRow"></div>
+      </div>
+
+      <div class="card">
+        <h3>월별 PM10 농도 추이 (μg/m³)</h3>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span> 서부</div>
+          <div class="legend-item"><span class="swatch" style="background:#10b981"></span> 동부</div>
+          <div class="legend-item"><span class="swatch" style="background:#f59e0b"></span> 남부</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>최고 농도 발생 시기</h3>
+        <div id="peakInfo" style="font-size:0.95rem; color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <section class="section" id="manual">
+      <h2 class="section-title">🛡️ 황사 대응 매뉴얼</h2>
+      <p class="section-desc">황사 농도 수준에 따라 실천할 수 있는 대응 방법을 정리했습니다. 내 지역 농도를 확인한 뒤 알맞은 행동을 선택하세요.</p>
+
+      <div class="card">
+        <h3>PM10 농도 단계와 행동 요령</h3>
+        <table class="level-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>농도 (μg/m³)</th>
+              <th>상태</th>
+              <th>권장 행동</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="manual-level level-basic">좋음~보통</span></td>
+              <td>0 ~ 80</td>
+              <td>일반적인 야외활동 가능</td>
+              <td>평소처럼 활동하되, 민감군은 장시간 실외 활동을 줄이세요</td>
+            </tr>
+            <tr>
+              <td><span class="manual-level level-mid">나쁨</span></td>
+              <td>81 ~ 150</td>
+              <td>호흡기·안구 자극 가능</td>
+              <td>장시간·무리한 실외활동 자제, 마스크 착용 권장</td>
+            </tr>
+            <tr>
+              <td><span class="manual-level level-high">매우 나쁨</span></td>
+              <td>151 이상</td>
+              <td>건강 영향이 클 수 있음</td>
+              <td>가급적 실내 활동, KF94 이상 마스크 필수, 창문 닫기</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">※ 기상청·환경부 미세먼지 기준을 참고한 일반적인 안내입니다.</p>
+      </div>
+
+      <div class="manual-grid">
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e8f1fa;">😷</div>
+          <h4>마스크 올바르게 착용하기</h4>
+          <p>황사·미세먼지가 심할 때는 KF94 이상 마스크를 코와 입을 완전히 가리도록 착용하세요. 착용 후 양쪽으로 공기가 새지 않는지 확인하는 것이 중요합니다.</p>
+          <span class="manual-level level-high">매우 나쁨 시 필수</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e6f4ea;">🏠</div>
+          <h4>실내 활동 늘리기</h4>
+          <p>농도가 높은 날에는 야외 운동·나들이를 줄이고 실내에서 시간을 보내세요. 환기는 농도가 낮아진 짧은 시간에만 하는 것이 좋습니다.</p>
+          <span class="manual-level level-mid">나쁨 이상 권장</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#fff4e0;">🪟</div>
+          <h4>창문·출입문 관리</h4>
+          <p>황사 경보 시 창문을 닫아 실내로 먼지가 들어오는 것을 막으세요. 외출 후 옷과 신발을 털고 들어오면 실내 오염을 줄일 수 있습니다.</p>
+          <span class="manual-level level-high">매우 나쁨 시 필수</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#fde8e8;">💧</div>
+          <h4>수분 섭취와 위생</h4>
+          <p>물을 자주 마시고, 외출 후 손·얼굴·코 안쪽을 깨끗이 씻어주세요. 렌즈 대신 안경을 쓰면 안구 자극을 줄일 수 있습니다.</p>
+          <span class="manual-level level-basic">기본 수칙</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e8f1fa;">📱</div>
+          <h4>예보 미리 확인하기</h4>
+          <p>기상청 또는 에어코리아 앱에서 황사·미세먼지 예보를 확인하세요. 특히 서쪽 지역은 황사가 먼저 도착하는 경우가 많으니 아침에 확인하는 습관을 들이면 좋습니다.</p>
+          <span class="manual-level level-basic">매일 권장</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e6f4ea;">👶</div>
+          <h4>민감군 특별 관리</h4>
+          <p>어린이, 노인, 호흡기·심혈관 질환자는 황사에 더 취약합니다. 농도가 높은 날에는 실외 활동을 최대한 피하고, 증상(기침·호흡 곤란)이 있으면 즉시 휴식을 취하세요.</p>
+          <span class="manual-level level-high">민감군 주의</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px; background:#fff8f0; border-color:#f5d0a9;">
+        <h3 style="color:#9a3412;">과학자로서의 요청</h3>
+        <p style="font-size:0.92rem; color:#7c2d12;">
+          황사 예보를 확인하고, 농도가 높은 날에는 마스크 착용과 실내 활동을 늘리는 등
+          <strong>내 지역 상황에 맞는 대기오염 대응 습관</strong>을 실천해 건강을 지켜 주세요.
+          서쪽 지역일수록 황사 영향이 먼저, 더 강하게 나타날 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h2 class="section-title">📊 데이터 안내</h2>
+      <p class="section-desc">이 웹앱에서 사용한 자료와 분석 방법을 투명하게 공개합니다.</p>
+      <div class="card">
+        <h3>데이터 출처</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">
+          <strong>기상자료개방포털</strong> — 부유분진(PM10) 관측자료<br>
+          기간: 2015년 ~ 2025년 봄철(3~5월)<br>
+          지역 구분: 서부(백령도·안면도·서울), 동부(울진·울릉도·속초), 남부(광주·울산·고산)
+        </p>
+        <p class="note">기상자료개방포털에서 내려받은 실제 월별 PM10 관측자료(2015~2026) 중 2015~2025년 봄철(3~5월) 자료를 사용했습니다.</p>
+      </div>
+      <div class="card">
+        <h3>처리 과정</h3>
+        <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px;">
+          <li>월별·지역 그룹별 평균 농도 계산</li>
+          <li>결측값이 있는 월은 평균 계산에서 제외</li>
+          <li>극단적으로 높은 이상치(기기 오류 의심)는 원본과 비교 후 제거</li>
+          <li>최고 농도 발생 월과 지역을 별도로 표시</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>한계점</h3>
+        <p style="font-size:0.9rem; color:var(--muted);">
+          관측소 수와 위치가 지역마다 다르고, 국지적 배출원 영향이 섞여 있을 수 있어
+          단순 비교에는 한계가 있습니다. 이 웹앱의 결과는 “황사가 서쪽에서 유입되어 서부 지역에
+          상대적으로 더 큰 영향을 준다”는 경향을 보여주는 수준으로 이해해 주세요.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <strong>내 지역 황사 알리미</strong><br>
+    2026 지구과학 · 대기와 해양의 상호작용 &nbsp;|&nbsp; 데이터 출처: 기상자료개방포털<br>
+    이 웹앱은 수행평가용으로 제작되었습니다. 실제 기상청 공식 서비스가 아닙니다.
+  </footer>
+
+  <script>
+    const DATA = {
+      2015: {
+        months: ["3월", "4월", "5월"],
+        west:  [62.0, 42.0, 37.7],
+        east:  [44.7, 36.0, 34.3],
+        south: [47.0, 35.3, 35.0],
+        peakMonth: "3월",
+        peakValue: 62,
+        peakGroup: "서부"
+      },
+      2016: {
+        months: ["3월", "4월", "5월"],
+        west:  [52.7, 60.3, 43.3],
+        east:  [33.7, 41.0, 35.7],
+        south: [40.3, 51.7, 44.3],
+        peakMonth: "4월",
+        peakValue: 60,
+        peakGroup: "서부"
+      },
+      2017: {
+        months: ["3월", "4월", "5월"],
+        west:  [45.0, 47.7, 52.3],
+        east:  [29.3, 30.3, 34.7],
+        south: [33.7, 39.3, 43.3],
+        peakMonth: "5월",
+        peakValue: 52,
+        peakGroup: "서부"
+      },
+      2018: {
+        months: ["3월", "4월", "5월"],
+        west:  [35.7, 40.7, 36.7],
+        east:  [26.3, 35.0, 28.0],
+        south: [32.0, 45.7, 30.3],
+        peakMonth: "4월",
+        peakValue: 46,
+        peakGroup: "남부"
+      },
+      2019: {
+        months: ["3월", "4월", "5월"],
+        west:  [61.7, 39.3, 48.7],
+        east:  [36.0, 34.7, 34.3],
+        south: [37.0, 26.3, 35.0],
+        peakMonth: "3월",
+        peakValue: 62,
+        peakGroup: "서부"
+      },
+      2020: {
+        months: ["3월", "4월", "5월"],
+        west:  [40.7, 40.7, 30.0],
+        east:  [26.7, 28.3, 25.3],
+        south: [25.3, 28.7, 25.7],
+        peakMonth: "4월",
+        peakValue: 41,
+        peakGroup: "서부"
+      },
+      2021: {
+        months: ["3월", "4월", "5월"],
+        west:  [72.7, 43.3, 56.3],
+        east:  [45.3, 34.5, 38.3],
+        south: [62.7, 37.7, 46.0],
+        peakMonth: "3월",
+        peakValue: 73,
+        peakGroup: "서부"
+      },
+      2022: {
+        months: ["3월", "4월", "5월"],
+        west:  [36.7, 37.7, 29.0],
+        east:  [33.3, 30.0, 25.7],
+        south: [30.3, 27.0, 25.7],
+        peakMonth: "4월",
+        peakValue: 38,
+        peakGroup: "서부"
+      },
+      2023: {
+        months: ["3월", "4월", "5월"],
+        west:  [53.3, 67.3, 38.3],
+        east:  [45.0, 54.3, 28.7],
+        south: [46.7, 49.3, 30.3],
+        peakMonth: "4월",
+        peakValue: 67,
+        peakGroup: "서부"
+      },
+      2024: {
+        months: ["3월", "4월", "5월"],
+        west:  [44.7, 45.3, 26.3],
+        east:  [33.0, 55.3, 24.0],
+        south: [29.0, 52.0, 31.0],
+        peakMonth: "4월",
+        peakValue: 55,
+        peakGroup: "동부"
+      },
+      2025: {
+        months: ["3월", "4월", "5월"],
+        west:  [44.7, 33.7, 27.3],
+        east:  [30.3, 28.0, 22.7],
+        south: [39.0, 39.0, 28.7],
+        peakMonth: "3월",
+        peakValue: 45,
+        peakGroup: "서부"
+      }
+    }!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 지역 황사 알리미</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #003366;
+      --primary-light: #0055a5;
+      --accent: #0078d4;
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --muted: #5a6a7a;
+      --border: #d0d7de;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .top-bar {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 6px 0;
+    }
+    .top-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header.main-header {
+      background: #fff;
+      border-bottom: 3px solid var(--primary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--primary);
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .logo-text { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.03em; }
+    .logo-sub { font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+    nav ul { display: flex; list-style: none; gap: 2px; }
+    nav a {
+      display: block;
+      padding: 8px 16px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover, nav a.active { background: #e8f1fa; color: var(--primary); }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    @media (max-width: 760px) {
+      .menu-toggle { display: block; }
+      nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--border); }
+      nav.open { display: block; }
+      nav ul { flex-direction: column; padding: 8px; }
+      nav a { padding: 12px 16px; }
+    }
+    .hero {
+      background: linear-gradient(135deg, #003366 0%, #0055a5 60%, #0078d4 100%);
+      color: #fff;
+      padding: 40px 16px 48px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 1.85rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .hero p { font-size: 1rem; opacity: 0.92; max-width: 560px; margin: 0 auto 20px; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+    .section { margin-bottom: 36px; scroll-margin-top: 80px; }
+    .section-title {
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h3 { font-size: 1rem; color: var(--primary); margin-bottom: 12px; font-weight: 600; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .control-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.92rem;
+      min-width: 150px;
+      background: #fff;
+    }
+    .insight {
+      background: #e8f1fa;
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      color: #003366;
+      border-radius: 0 4px 4px 0;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+    .stat-box {
+      background: #f7fafc;
+      border: 1px solid #e8eef4;
+      border-radius: 6px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-box .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .stat-box .value { font-size: 1.35rem; font-weight: 700; }
+    .stat-box .unit { font-size: 0.72rem; color: var(--muted); }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 820px) {
+      .charts-grid { grid-template-columns: 1.1fr 1fr; }
+      .map-layout { grid-template-columns: 1fr 1fr; }
+    }
+    .chart-wrap { position: relative; height: 260px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; }
+    .map-layout { display: grid; gap: 20px; }
+    .map-box { display: flex; flex-direction: column; align-items: center; }
+    .korea-map { width: 100%; max-width: 360px; height: auto; }
+    .region-path { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: opacity 0.2s, filter 0.2s; }
+    .region-path:hover { filter: brightness(1.1); }
+    .region-path.dimmed { opacity: 0.3; }
+    .region-path.highlight { stroke: #003366; stroke-width: 2.5; filter: drop-shadow(0 0 3px rgba(0,51,102,0.5)); }
+    .map-label { font-size: 11px; font-weight: 700; fill: #003366; pointer-events: none; text-anchor: middle; }
+    .map-value { font-size: 14px; font-weight: 700; fill: #1a1a1a; pointer-events: none; text-anchor: middle; }
+    .map-legend-bar { display: flex; width: 100%; max-width: 260px; height: 10px; border-radius: 4px; overflow: hidden; margin: 10px 0 4px; }
+    .map-legend-bar span { flex: 1; }
+    .flow-note { font-size: 0.82rem; color: var(--muted); text-align: center; margin-top: 6px; }
+    .flow-note strong { color: #c0392b; }
+    .manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .manual-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.15s;
+    }
+    .manual-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .manual-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 24px;
+    }
+    .manual-card h4 { font-size: 0.95rem; color: var(--primary); font-weight: 600; }
+    .manual-card p { font-size: 0.85rem; color: var(--muted); flex: 1; }
+    .manual-level {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .level-basic { background: #e6f4ea; color: #0d7a4f; }
+    .level-mid { background: #fff4e0; color: #c47a00; }
+    .level-high { background: #fde8e8; color: #c0392b; }
+    .level-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    .level-table th, .level-table td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    .level-table th { background: #f0f4f8; color: var(--primary); font-weight: 600; }
+    .level-table tr:nth-child(even) { background: #fafbfc; }
+    footer {
+      background: #1a2a3a;
+      color: #a0b0c0;
+      padding: 28px 16px;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    footer strong { color: #d0e0f0; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <span>2026 지구과학 · 대기와 해양의 상호작용</span>
+      <span>데이터 출처: 기상자료개방포털</span>
+    </div>
+  </div>
+
+  <header class="main-header">
+    <div class="header-inner">
+      <a href="#home" class="logo">
+        <div class="logo-icon">황</div>
+        <div>
+          <div class="logo-text">내 지역 황사 알리미</div>
+          <div class="logo-sub">지역별 황사 영향 한눈에 보기</div>
+        </div>
+      </a>
+      <button class="menu-toggle" onclick="document.getElementById('mainNav').classList.toggle('open')">☰</button>
+      <nav id="mainNav">
+        <ul>
+          <li><a href="#home" class="nav-link active">홈</a></li>
+          <li><a href="#mapdata" class="nav-link">지도·데이터</a></li>
+          <li><a href="#manual" class="nav-link">황사 대응 매뉴얼</a></li>
+          <li><a href="#about" class="nav-link">데이터 안내</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>내 지역 황사 알리미</h1>
+    <p>봄철 황사가 서부·동부·남부 지역에 어떻게 다르게 영향을 주는지<br>데이터를 통해 한눈에 비교하고, 올바른 대응 방법을 확인하세요.</p>
+    <span class="hero-badge">실제 관측 자료 · 2015~2025년 봄철 PM10</span>
+  </section>
+
+  <div class="container">
+    <section class="section" id="mapdata">
+      <h2 class="section-title">📍 지도 · 데이터 분석</h2>
+      <p class="section-desc">연도와 지역을 선택하면 지도 색상과 그래프가 함께 업데이트됩니다. 지도를 클릭해도 지역을 선택할 수 있습니다.</p>
+
+      <div class="card">
+        <div class="controls">
+          <div class="control-group">
+            <label for="yearSelect">연도 선택</label>
+            <select id="yearSelect">
+              <option value="2015">2015년</option>
+              <option value="2016">2016년</option>
+              <option value="2017">2017년</option>
+              <option value="2018">2018년</option>
+              <option value="2019">2019년</option>
+              <option value="2020">2020년</option>
+              <option value="2021">2021년</option>
+              <option value="2022">2022년</option>
+              <option value="2023" selected>2023년</option>
+              <option value="2024">2024년</option>
+              <option value="2025">2025년</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="regionSelect">지역 그룹</label>
+            <select id="regionSelect">
+              <option value="all" selected>전체 비교</option>
+              <option value="west">서부 (백령도·안면도·서울 등)</option>
+              <option value="east">동부 (울진·울릉도 등)</option>
+              <option value="south">남부 (광주·여수 등)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="insight" id="insightBox">연도와 지역을 선택하면 핵심 관찰 내용이 표시됩니다.</div>
+      </div>
+
+      <div class="card">
+        <h3>지역별 황사 영향 지도 (봄철 평균 PM10)</h3>
+        <div class="map-layout charts-grid">
+          <div class="map-box">
+            <svg class="korea-map" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+              <!-- 실제 한반도 윤곽에 가까운 형태 -->
+              <!-- 서부 (서해안: 인천·서울·경기서부·충남·전북) -->
+              <path id="region-west" class="region-path"
+                d="M 100 50
+                   C 88 68, 78 95, 72 125
+                   C 66 155, 64 185, 68 215
+                   C 72 245, 82 275, 95 300
+                   C 108 325, 125 345, 145 360
+                   L 160 340
+                   C 140 320, 120 290, 108 260
+                   C 96 230, 90 200, 90 170
+                   C 90 140, 98 110, 112 90
+                   C 126 70, 145 55, 165 48
+                   L 150 32
+                   C 130 38, 115 44, 100 50 Z"
+                fill="#93c5fd"/>
+
+              <!-- 동부 (동해안: 강원·경북 동부) -->
+              <path id="region-east" class="region-path"
+                d="M 210 40
+                   C 235 48, 255 70, 268 100
+                   C 280 130, 285 165, 285 200
+                   C 285 235, 278 270, 265 300
+                   C 252 330, 230 355, 205 375
+                   L 190 355
+                   C 210 335, 230 310, 240 280
+                   C 250 250, 252 220, 248 190
+                   C 244 160, 232 130, 215 110
+                   L 205 70
+                   C 205 55, 207 45, 210 40 Z"
+                fill="#6ee7b7"/>
+
+              <!-- 남부 (전남·경남·제주 방향) -->
+              <path id="region-south" class="region-path"
+                d="M 145 360
+                   C 170 380, 200 395, 235 395
+                   C 260 395, 280 380, 290 360
+                   L 270 345
+                   C 255 365, 230 375, 200 375
+                   C 170 375, 150 365, 145 360 Z
+                   M 170 410
+                   C 195 430, 235 435, 270 415
+                   C 285 405, 290 390, 280 380
+                   L 255 400
+                   C 225 420, 190 415, 175 395
+                   L 170 410 Z"
+                fill="#fcd34d"/>
+
+              <!-- 중부 연결 (시각적) -->
+              <path d="M 165 48
+                       C 185 55, 200 75, 205 100
+                       C 210 125, 205 155, 195 185
+                       C 185 215, 170 245, 155 275
+                       C 145 295, 140 320, 145 345
+                       L 145 360
+                       C 130 330, 135 300, 148 270
+                       C 165 235, 185 200, 192 165
+                       C 198 130, 190 95, 175 70
+                       L 165 48 Z"
+                    fill="#c8d0d8" opacity="0.35" style="pointer-events:none"/>
+
+              <!-- 라벨 -->
+              <text x="105" y="185" class="map-label">서부</text>
+              <text x="105" y="205" class="map-value" id="label-west">—</text>
+
+              <text x="240" y="185" class="map-label">동부</text>
+              <text x="240" y="205" class="map-value" id="label-east">—</text>
+
+              <text x="200" y="375" class="map-label">남부</text>
+              <text x="200" y="395" class="map-value" id="label-south">—</text>
+
+              <!-- 황사 유입 화살표 -->
+              <defs>
+                <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                  <polygon points="0 0, 8 3, 0 6" fill="#c0392b"/>
+                </marker>
+              </defs>
+              <line x1="20" y1="75" x2="95" y2="95" stroke="#c0392b" stroke-width="2.5" marker-end="url(#arr)" opacity="0.9"/>
+              <text x="25" y="65" font-size="12" fill="#c0392b" font-weight="700">황사 유입</text>
+
+              <!-- 주요 관측 지점 표시 -->
+              <circle cx="78" cy="95" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="78" y="88" font-size="9" fill="#1e3a5f" text-anchor="middle" font-weight="600">백령</text>
+
+              <circle cx="120" cy="120" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="120" y="113" font-size="9" fill="#1e3a5f" text-anchor="middle" font-weight="600">서울</text>
+
+              <circle cx="95" cy="200" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="95" y="220" font-size="9" fill="#1e3a5f" text-anchor="middle" font-weight="600">안면도</text>
+
+              <circle cx="250" cy="140" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="250" y="133" font-size="9" fill="#1e3a5f" text-anchor="middle" font-weight="600">울진</text>
+
+              <circle cx="270" cy="95" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="285" y="98" font-size="9" fill="#1e3a5f" text-anchor="start" font-weight="600">울릉</text>
+
+              <circle cx="175" cy="380" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="1.2"/>
+              <text x="175" y="400" font-size="9" fill="#1e3a5f" text-anchor="middle" font-weight="600">광주</text>
+            </svg>
+            <div class="map-legend-bar">
+              <span style="background:#3b82f6"></span>
+              <span style="background:#eab308"></span>
+              <span style="background:#f97316"></span>
+              <span style="background:#ef4444"></span>
+            </div>
+            <div class="legend" style="justify-content:center;">
+              <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span> 낮음(~50)</div>
+              <div class="legend-item"><span class="swatch" style="background:#eab308"></span> 보통(51~100)</div>
+              <div class="legend-item"><span class="swatch" style="background:#f97316"></span> 높음(101~150)</div>
+              <div class="legend-item"><span class="swatch" style="background:#ef4444"></span> 매우 높음(151~)</div>
+            </div>
+            <p class="flow-note">서쪽에서 유입되는 황사가 <strong>서부 지역</strong>에 먼저, 더 강하게 영향을 줍니다</p>
+          </div>
+          <div>
+            <h3 style="margin-bottom:10px;">지역 그룹 평균 비교</h3>
+            <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>선택한 연도 · 봄철(3~5월) 요약</h3>
+        <div class="stat-row" id="statRow"></div>
+      </div>
+
+      <div class="card">
+        <h3>월별 PM10 농도 추이 (μg/m³)</h3>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span> 서부</div>
+          <div class="legend-item"><span class="swatch" style="background:#10b981"></span> 동부</div>
+          <div class="legend-item"><span class="swatch" style="background:#f59e0b"></span> 남부</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>최고 농도 발생 시기</h3>
+        <div id="peakInfo" style="font-size:0.95rem; color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <section class="section" id="manual">
+      <h2 class="section-title">🛡️ 황사 대응 매뉴얼</h2>
+      <p class="section-desc">황사 농도 수준에 따라 실천할 수 있는 대응 방법을 정리했습니다. 내 지역 농도를 확인한 뒤 알맞은 행동을 선택하세요.</p>
+
+      <div class="card">
+        <h3>PM10 농도 단계와 행동 요령</h3>
+        <table class="level-table">
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>농도 (μg/m³)</th>
+              <th>상태</th>
+              <th>권장 행동</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="manual-level level-basic">좋음~보통</span></td>
+              <td>0 ~ 80</td>
+              <td>일반적인 야외활동 가능</td>
+              <td>평소처럼 활동하되, 민감군은 장시간 실외 활동을 줄이세요</td>
+            </tr>
+            <tr>
+              <td><span class="manual-level level-mid">나쁨</span></td>
+              <td>81 ~ 150</td>
+              <td>호흡기·안구 자극 가능</td>
+              <td>장시간·무리한 실외활동 자제, 마스크 착용 권장</td>
+            </tr>
+            <tr>
+              <td><span class="manual-level level-high">매우 나쁨</span></td>
+              <td>151 이상</td>
+              <td>건강 영향이 클 수 있음</td>
+              <td>가급적 실내 활동, KF94 이상 마스크 필수, 창문 닫기</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">※ 기상청·환경부 미세먼지 기준을 참고한 일반적인 안내입니다.</p>
+      </div>
+
+      <div class="manual-grid">
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e8f1fa;">😷</div>
+          <h4>마스크 올바르게 착용하기</h4>
+          <p>황사·미세먼지가 심할 때는 KF94 이상 마스크를 코와 입을 완전히 가리도록 착용하세요. 착용 후 양쪽으로 공기가 새지 않는지 확인하는 것이 중요합니다.</p>
+          <span class="manual-level level-high">매우 나쁨 시 필수</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e6f4ea;">🏠</div>
+          <h4>실내 활동 늘리기</h4>
+          <p>농도가 높은 날에는 야외 운동·나들이를 줄이고 실내에서 시간을 보내세요. 환기는 농도가 낮아진 짧은 시간에만 하는 것이 좋습니다.</p>
+          <span class="manual-level level-mid">나쁨 이상 권장</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#fff4e0;">🪟</div>
+          <h4>창문·출입문 관리</h4>
+          <p>황사 경보 시 창문을 닫아 실내로 먼지가 들어오는 것을 막으세요. 외출 후 옷과 신발을 털고 들어오면 실내 오염을 줄일 수 있습니다.</p>
+          <span class="manual-level level-high">매우 나쁨 시 필수</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#fde8e8;">💧</div>
+          <h4>수분 섭취와 위생</h4>
+          <p>물을 자주 마시고, 외출 후 손·얼굴·코 안쪽을 깨끗이 씻어주세요. 렌즈 대신 안경을 쓰면 안구 자극을 줄일 수 있습니다.</p>
+          <span class="manual-level level-basic">기본 수칙</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e8f1fa;">📱</div>
+          <h4>예보 미리 확인하기</h4>
+          <p>기상청 또는 에어코리아 앱에서 황사·미세먼지 예보를 확인하세요. 특히 서쪽 지역은 황사가 먼저 도착하는 경우가 많으니 아침에 확인하는 습관을 들이면 좋습니다.</p>
+          <span class="manual-level level-basic">매일 권장</span>
+        </div>
+        <div class="manual-card">
+          <div class="manual-icon" style="background:#e6f4ea;">👶</div>
+          <h4>민감군 특별 관리</h4>
+          <p>어린이, 노인, 호흡기·심혈관 질환자는 황사에 더 취약합니다. 농도가 높은 날에는 실외 활동을 최대한 피하고, 증상(기침·호흡 곤란)이 있으면 즉시 휴식을 취하세요.</p>
+          <span class="manual-level level-high">민감군 주의</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px; background:#fff8f0; border-color:#f5d0a9;">
+        <h3 style="color:#9a3412;">과학자로서의 요청</h3>
+        <p style="font-size:0.92rem; color:#7c2d12;">
+          황사 예보를 확인하고, 농도가 높은 날에는 마스크 착용과 실내 활동을 늘리는 등
+          <strong>내 지역 상황에 맞는 대기오염 대응 습관</strong>을 실천해 건강을 지켜 주세요.
+          서쪽 지역일수록 황사 영향이 먼저, 더 강하게 나타날 수 있습니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <h2 class="section-title">📊 데이터 안내</h2>
+      <p class="section-desc">이 웹앱에서 사용한 자료와 분석 방법을 투명하게 공개합니다.</p>
+      <div class="card">
+        <h3>데이터 출처</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">
+          <strong>기상자료개방포털</strong> — 부유분진(PM10) 관측자료<br>
+          기간: 2015년 ~ 2025년 봄철(3~5월)<br>
+          지역 구분: 서부(백령도·안면도·서울), 동부(울진·울릉도·속초), 남부(광주·울산·고산)
+        </p>
+        <p class="note">기상자료개방포털에서 내려받은 실제 월별 PM10 관측자료(2015~2026) 중 2015~2025년 봄철(3~5월) 자료를 사용했습니다.</p>
+      </div>
+      <div class="card">
+        <h3>처리 과정</h3>
+        <ul style="font-size:0.9rem; color:var(--muted); padding-left:18px;">
+          <li>월별·지역 그룹별 평균 농도 계산</li>
+          <li>결측값이 있는 월은 평균 계산에서 제외</li>
+          <li>극단적으로 높은 이상치(기기 오류 의심)는 원본과 비교 후 제거</li>
+          <li>최고 농도 발생 월과 지역을 별도로 표시</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>한계점</h3>
+        <p style="font-size:0.9rem; color:var(--muted);">
+          관측소 수와 위치가 지역마다 다르고, 국지적 배출원 영향이 섞여 있을 수 있어
+          단순 비교에는 한계가 있습니다. 이 웹앱의 결과는 “황사가 서쪽에서 유입되어 서부 지역에
+          상대적으로 더 큰 영향을 준다”는 경향을 보여주는 수준으로 이해해 주세요.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <strong>내 지역 황사 알리미</strong><br>
+    2026 지구과학 · 대기와 해양의 상호작용 &nbsp;|&nbsp; 데이터 출처: 기상자료개방포털<br>
+    이 웹앱은 수행평가용으로 제작되었습니다. 실제 기상청 공식 서비스가 아닙니다.
+  </footer>
+
+  <script>
+    const DATA = {
+      2021: {
+        months: ["3월", "4월", "5월"],
+        west:  [72.7, 43.3, 56.3],
+        east:  [45.3, 34.5, 38.3],
+        south: [62.7, 37.7, 46.0],
+        peakMonth: "3월",
+        peakValue: 73,
+        peakGroup: "서부"
+      },
+      2022: {
+        months: ["3월", "4월", "5월"],
+        west:  [36.7, 37.7, 29.0],
+        east:  [33.3, 30.0, 25.7],
+        south: [30.3, 27.0, 25.7],
+        peakMonth: "4월",
+        peakValue: 38,
+        peakGroup: "서부"
+      },
+      2023: {
+        months: ["3월", "4월", "5월"],
+        west:  [53.3, 67.3, 38.3],
+        east:  [45.0, 54.3, 28.7],
+        south: [46.7, 49.3, 30.3],
+        peakMonth: "4월",
+        peakValue: 67,
+        peakGroup: "서부"
+      },
+      2024: {
+        months: ["3월", "4월", "5월"],
+        west:  [44.7, 45.3, 26.3],
+        east:  [33.0, 55.3, 24.0],
+        south: [29.0, 52.0, 31.0],
+        peakMonth: "4월",
+        peakValue: 55,
+        peakGroup: "동부"
+      },
+      2025: {
+        months: ["3월", "4월", "5월"],
+        west:  [44.7, 33.7, 27.3],
+        east:  [30.3, 28.0, 22.7],
+        south: [39.0, 39.0, 28.7],
+        peakMonth: "3월",
+        peakValue: 45,
+        peakGroup: "서부"
+      }
+    }
+    let trendChart = null, barChart = null;
+    function getColorByValue(v) {
+      if (v <= 50) return "#3b82f6";
+      if (v <= 100) return "#eab308";
+      if (v <= 150) return "#f97316";
+      return "#ef4444";
+    }
+    function avg(arr) { return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+    function updateInsight(year, region) {
+      const d = DATA[year];
+      const w = avg(d.west).toFixed(0), e = avg(d.east).toFixed(0), diff = (w-e).toFixed(0);
+      let text = "";
+      if (region === "all") {
+        text = `<strong>${year}년 봄철</strong> 데이터를 보면, 서부 평균 PM10(<strong>${w} μg/m³</strong>)이 동부(<strong>${e} μg/m³</strong>)보다 약 <strong>${diff} μg/m³</strong> 높습니다. 황사가 서쪽에서 유입되는 경향이 지도와 수치로 확인됩니다.`;
+      } else if (region === "west") {
+        text = `<strong>${year}년 서부</strong> 봄철 평균 농도는 약 <strong>${w} μg/m³</strong>입니다. ${d.peakMonth}에 가장 높았으며, 황사 영향이 상대적으로 강하게 나타납니다.`;
+      } else if (region === "east") {
+        text = `<strong>${year}년 동부</strong> 봄철 평균 농도는 약 <strong>${e} μg/m³</strong>입니다. 서부보다 전반적으로 낮지만 황사 발생 시에는 상승합니다.`;
+      } else {
+        const s = avg(d.south).toFixed(0);
+        text = `<strong>${year}년 남부</strong> 봄철 평균 농도는 약 <strong>${s} μg/m³</strong>입니다. 서부와 동부의 중간 정도 영향을 받는 경향이 있습니다.`;
+      }
+      document.getElementById("insightBox").innerHTML = text;
+    }
+    function updateStats(year) {
+      const d = DATA[year];
+      const w = avg(d.west).toFixed(0), e = avg(d.east).toFixed(0), s = avg(d.south).toFixed(0);
+      const maxVal = Math.max(...d.west, ...d.east, ...d.south);
+      document.getElementById("statRow").innerHTML = `
+        <div class="stat-box"><div class="label">서부 평균</div><div class="value" style="color:${getColorByValue(w)}">${w}</div><div class="unit">μg/m³</div></div>
+        <div class="stat-box"><div class="label">동부 평균</div><div class="value" style="color:${getColorByValue(e)}">${e}</div><div class="unit">μg/m³</div></div>
+        <div class="stat-box"><div class="label">남부 평균</div><div class="value" style="color:${getColorByValue(s)}">${s}</div><div class="unit">μg/m³</div></div>
+        <div class="stat-box"><div class="label">기간 최고값</div><div class="value" style="color:${getColorByValue(maxVal)}">${maxVal}</div><div class="unit">μg/m³</div></div>`;
+    }
+    function updatePeak(year) {
+      const d = DATA[year];
+      document.getElementById("peakInfo").innerHTML = `<strong>${year}년</strong> 봄철 중 가장 높은 농도는 <strong>${d.peakMonth}</strong>에 <strong>${d.peakGroup}</strong> 지역에서 <strong>${d.peakValue} μg/m³</strong>로 나타났습니다. 대체로 4월에 황사 영향이 집중되는 경향이 있습니다.`;
+    }
+    function updateMap(year, region) {
+      const d = DATA[year];
+      const w = Math.round(avg(d.west)), e = Math.round(avg(d.east)), s = Math.round(avg(d.south));
+      document.getElementById("region-west").setAttribute("fill", getColorByValue(w));
+      document.getElementById("region-east").setAttribute("fill", getColorByValue(e));
+      document.getElementById("region-south").setAttribute("fill", getColorByValue(s));
+      document.getElementById("label-west").textContent = w;
+      document.getElementById("label-east").textContent = e;
+      document.getElementById("label-south").textContent = s;
+      ["west","east","south"].forEach(r => {
+        const el = document.getElementById("region-"+r);
+        el.classList.remove("dimmed","highlight");
+        if (region !== "all" && region !== r) el.classList.add("dimmed");
+        if (region === r) el.classList.add("highlight");
+      });
+    }
+    function renderTrendChart(year, region) {
+      const d = DATA[year];
+      const ctx = document.getElementById("trendChart").getContext("2d");
+      const datasets = [];
+      if (region==="all"||region==="west") datasets.push({ label:"서부", data:d.west, borderColor:"#3b82f6", backgroundColor:"rgba(59,130,246,0.1)", tension:0.3, fill:true, pointRadius:5 });
+      if (region==="all"||region==="east") datasets.push({ label:"동부", data:d.east, borderColor:"#10b981", backgroundColor:"rgba(16,185,129,0.1)", tension:0.3, fill:true, pointRadius:5 });
+      if (region==="all"||region==="south") datasets.push({ label:"남부", data:d.south, borderColor:"#f59e0b", backgroundColor:"rgba(245,158,11,0.1)", tension:0.3, fill:true, pointRadius:5 });
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(ctx, {
+        type:"line", data:{ labels:d.months, datasets },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${c.dataset.label}: ${c.raw} μg/m³` } } },
+          scales:{ y:{ beginAtZero:true, title:{display:true, text:"PM10 (μg/m³)"}, grid:{color:"#f1f5f9"} }, x:{ grid:{display:false} } }
+        }
+      });
+    }
+    function renderBarChart(year) {
+      const d = DATA[year];
+      const ctx = document.getElementById("barChart").getContext("2d");
+      const w=avg(d.west), e=avg(d.east), s=avg(d.south);
+      if (barChart) barChart.destroy();
+      barChart = new Chart(ctx, {
+        type:"bar",
+        data:{ labels:["서부","동부","남부"], datasets:[{ data:[w,e,s], backgroundColor:[getColorByValue(w),getColorByValue(e),getColorByValue(s)], borderRadius:4, maxBarThickness:52 }] },
+        options:{ responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:c=>`${c.raw.toFixed(0)} μg/m³` } } },
+          scales:{ y:{ beginAtZero:true, title:{display:true, text:"평균 PM10 (μg/m³)"}, grid:{color:"#f1f5f9"} }, x:{ grid:{display:false} } }
+        }
+      });
+    }
+    function refresh() {
+      const year = document.getElementById("yearSelect").value;
+      const region = document.getElementById("regionSelect").value;
+      updateInsight(year, region);
+      updateStats(year);
+      updatePeak(year);
+      updateMap(year, region);
+      renderTrendChart(year, region);
+      renderBarChart(year);
+    }
+    document.getElementById("region-west").addEventListener("click", ()=>{ document.getElementById("regionSelect").value="west"; refresh(); });
+    document.getElementById("region-east").addEventListener("click", ()=>{ document.getElementById("regionSelect").value="east"; refresh(); });
+    document.getElementById("region-south").addEventListener("click", ()=>{ document.getElementById("regionSelect").value="south"; refresh(); });
+    document.getElementById("yearSelect").addEventListener("change", refresh);
+    document.getElementById("regionSelect").addEventListener("change", refresh);
+
+    document.querySelectorAll(".nav-link").forEach(a => {
+      a.addEventListener("click", function(e) {
+        document.querySelectorAll(".nav-link").forEach(x => x.classList.remove("active"));
+        this.classList.add("active");
+        document.getElementById("mainNav").classList.remove("open");
+      });
+    });
+
+    window.addEventListener("scroll", () => {
+      const sections = ["home","mapdata","manual","about"];
+      let current = "home";
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 100) current = id;
+      });
+      document.querySelectorAll(".nav-link").forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#"+current);
+      });
+    });
+
+    refresh();
+  </script>
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>황사는 해마다 얼마나 달라질까?</title>
+<style>
+  /* ===== 색과 글꼴 (기획안 7번: 밝은 회색 배경, 진한 회색 글자, 황토색은 봄·강조에만) ===== */
+  :root {
+    --bg: #F2F2EF;          /* 밝은 회색 배경 */
+    --surface: #FFFFFF;     /* 카드 배경 */
+    --ink: #2A2A28;         /* 진한 회색 글자 */
+    --ink-2: #55554F;       /* 보조 글자 */
+    --ink-3: #75756E;       /* 흐린 글자 */
+    --rule: #DCDCD6;        /* 구분선 */
+    --grid: #E8E8E3;        /* 그래프 눈금선 */
+    --bar: #B9B9B2;         /* 회색 막대 */
+    --bar-hover: #96968F;
+    --ochre: #A87420;       /* 황토색: 봄철 막대·강조 */
+    --ochre-hover: #87590F;
+    --ochre-soft: #F6ECDA;
+    --line-dark: #3B3B38;   /* 평균선·이동평균선 (진한 회색) */
+    --reg: #6E4510;         /* 회귀직선 (진한 황토색 = 강조) */
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+  a { color: var(--ink); text-decoration-color: var(--ochre); text-underline-offset: 3px; }
+  b, strong { font-weight: 700; }
+
+  /* ===== 머리말 ===== */
+  header { padding: 64px 0 24px; }
+  .kicker { font-size: 14px; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 12px; }
+  h1 { font-size: 46px; line-height: 1.25; margin: 0 0 20px; letter-spacing: -0.02em; }
+  h1::after { content: ""; display: block; width: 72px; height: 5px; background: var(--ochre); border-radius: 3px; margin-top: 22px; }
+  .lead { font-size: 20px; color: var(--ink-2); max-width: 820px; margin: 0; }
+  .notice {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin: 28px 0 0; padding: 16px 20px;
+    background: var(--ochre-soft); border: 1.5px solid var(--ochre); border-radius: 12px;
+    font-size: 16px;
+  }
+  .notice svg { flex: 0 0 auto; margin-top: 3px; }
+
+  /* ===== 카드(섹션) ===== */
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 40px 44px;
+    margin: 24px 0;
+  }
+  .sec-no { font-size: 14px; color: var(--ink-3); letter-spacing: .06em; margin: 0 0 6px; }
+  h2 { font-size: 30px; line-height: 1.35; margin: 0 0 16px; letter-spacing: -0.015em; }
+  h3 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--ink-2); }
+  .small { font-size: 15px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ===== 핵심 숫자 타일 ===== */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 8px 0 18px; }
+  .tile { border: 1px solid var(--rule); border-top: 4px solid var(--ochre); border-radius: 12px; padding: 18px 20px 16px; background: var(--surface); }
+  .tile .label { font-size: 15px; color: var(--ink-2); margin: 0 0 4px; }
+  .tile .value { font-size: 38px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tile .value small { font-size: 18px; font-weight: 600; margin-left: 2px; }
+  .tile .sub { font-size: 14px; color: var(--ink-3); margin-top: 4px; }
+  .substats { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 14px 20px; background: var(--bg); border-radius: 10px; font-size: 16px; }
+  .substats b { font-variant-numeric: tabular-nums; }
+
+  /* ===== 개념 카드 ===== */
+  .concepts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
+  .concept { border: 1px solid var(--rule); border-radius: 12px; padding: 22px 22px 18px; }
+  .concept h3 { display: flex; align-items: center; gap: 8px; }
+  .concept p { font-size: 16px; }
+  .tag { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--bg); color: var(--ink-2); border: 1px solid var(--rule); }
+
+  /* 일수 ≠ 세기 예시 그림 */
+  .example { margin-top: 22px; border: 1px dashed var(--ink-3); border-radius: 12px; padding: 20px 24px; }
+  .example .ex-title { font-weight: 700; margin-bottom: 10px; }
+  .ex-row { display: grid; grid-template-columns: 90px 1fr 150px; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid var(--grid); }
+  .ex-row:first-of-type { border-top: 0; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; }
+  .dot.light { background: #E7D3AC; border: 1px solid #CDB07A; }
+  .dot.heavy { background: #6E4510; }
+  .ex-count { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ===== 그래프 ===== */
+  .chart-desc { font-size: 18px; font-weight: 600; margin: 0 0 14px; padding-left: 14px; border-left: 4px solid var(--ochre); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; color: var(--ink-2); margin: 0 0 10px; }
+  .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .chart-box { position: relative; }
+  .chart-box svg { display: block; width: 100%; height: auto; }
+  .tip {
+    position: absolute; pointer-events: none; z-index: 5;
+    background: var(--ink); color: #fff; border-radius: 8px;
+    padding: 9px 13px; font-size: 14px; line-height: 1.55; white-space: nowrap;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .tip.show { opacity: 1; transform: translateY(0); }
+  .tip b { font-size: 15px; }
+  .tip .t-flag { display: inline-block; margin-top: 3px; padding: 0 7px; border-radius: 99px; background: var(--ochre); font-size: 12.5px; font-weight: 700; }
+  .hint { font-size: 14px; color: var(--ink-3); margin: 6px 0 0; }
+
+  .howto { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+  .howto > div { background: var(--bg); border-radius: 12px; padding: 18px 22px; }
+  .howto h3 { font-size: 17px; }
+  .howto p, .howto li { font-size: 15.5px; }
+  .howto ul { margin: 0; padding-left: 20px; }
+  .formula { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+
+  details { margin-top: 18px; border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 15.5px; color: var(--ink-2); }
+  .table-scroll { overflow-x: auto; margin-top: 12px; }
+  table.raw { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  table.raw th, table.raw td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.raw th { background: var(--bg); color: var(--ink-2); font-weight: 600; position: sticky; top: 0; }
+  table.raw td:first-child, table.raw th:first-child { text-align: left; }
+  table.raw td.total { font-weight: 700; }
+  table.raw td.spring { background: #FBF5EA; }
+
+  /* ===== 회귀 결과 ===== */
+  .reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0 20px; }
+  .reg-card { border: 1px solid var(--rule); border-radius: 12px; padding: 20px 24px; }
+  .reg-card .reg-head { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 10px; }
+  .reg-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--grid); }
+  .reg-row .k { color: var(--ink-2); font-size: 15.5px; }
+  .reg-row .v { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .reg-row .v small { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+  .reg-note { font-size: 14.5px; color: var(--ink-3); margin: 6px 0 0; }
+  .verdict { background: var(--ochre-soft); border-left: 5px solid var(--ochre); border-radius: 0 12px 12px 0; padding: 18px 24px; }
+  .verdict p:last-child { margin-bottom: 0; }
+
+  /* ===== 결과 요약 / 한계 ===== */
+  .summary-list { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .summary-list li { position: relative; padding: 16px 0 16px 56px; border-top: 1px solid var(--grid); counter-increment: s; }
+  .summary-list li:first-child { border-top: 0; }
+  .summary-list li::before {
+    content: counter(s); position: absolute; left: 0; top: 16px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center;
+  }
+  .summary-list h3 { margin-bottom: 4px; }
+  .summary-list p { margin: 0; color: var(--ink-2); }
+
+  section.limits { border: 2.5px solid var(--ochre); background: var(--ochre-soft); }
+  .limits h2 { display: flex; align-items: center; gap: 12px; }
+  .limit-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; }
+  .limit-item { background: var(--surface); border-radius: 12px; padding: 18px 22px; border: 1px solid #E3CFA6; }
+  .limit-item h3 { font-size: 18px; }
+  .limit-item p { font-size: 15.5px; margin: 0; }
+
+  .asks { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; }
+  .asks li { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--rule); border-radius: 12px; padding: 16px 20px; }
+  .asks .check { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--ochre); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; margin-top: 2px; }
+
+  dl.meta { display: grid; grid-template-columns: 150px 1fr; gap: 10px 20px; margin: 0; }
+  dl.meta dt { color: var(--ink-2); font-weight: 600; }
+  dl.meta dd { margin: 0; }
+  ol.method { margin: 0; padding-left: 22px; }
+  ol.method li { margin-bottom: 6px; }
+
+  footer { padding: 28px 0 56px; font-size: 14px; color: var(--ink-3); }
+
+  /* 좁은 화면에서도 깨지지 않도록 (기준은 노트북 화면) */
+  @media (max-width: 820px) {
+    .wrap { padding: 0 16px; }
+    h1 { font-size: 34px; }
+    section.card { padding: 28px 22px; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .concepts, .howto, .reg-grid, .limit-list { grid-template-columns: 1fr; }
+    dl.meta { grid-template-columns: 1fr; gap: 2px 0; }
+    dl.meta dd { margin-bottom: 10px; }
+    .ex-row { grid-template-columns: 70px 1fr 110px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ================= 머리말 ================= -->
+  <header>
+    <p class="kicker">기상청 관측 기록 · 서울 · 2000~2025년(26년)</p>
+    <h1>황사는 해마다 얼마나 달라질까?</h1>
+    <p class="lead">
+      서울에서 황사가 관측된 날은 <b id="hMinYear"></b>년에 <b id="hMin"></b>일, <b id="hMaxYear"></b>년에는 <b id="hMax"></b>일이었습니다.
+      26년 동안의 관측 기록으로 황사가 <b>해마다 얼마나 다른지</b>, <b>1년 중 언제 몰리는지</b>,
+      <b>길게 보면 늘거나 줄고 있는지</b> 숫자로 확인해 봅니다.
+    </p>
+    <div class="notice" role="note">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.8 20.5h20.4L12 2.5Z" fill="#A87420"/><rect x="11" y="9" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="12" cy="17.8" r="1.2" fill="#fff"/></svg>
+      <div>
+        이 페이지의 <b>황사일수</b>는 황사가 나타난 <b>날짜의 수</b>입니다. 그날 황사가 얼마나 짙었는지(<b>세기</b>)는 담겨 있지 않습니다.
+        서울 한 지점의 기록이라는 점도 함께 기억해 주세요. <a href="#limits">자료의 한계 자세히 보기</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 핵심 숫자 ================= -->
+  <section class="card" aria-labelledby="keyTitle">
+    <p class="sec-no">한눈에 보기</p>
+    <h2 id="keyTitle">26년 기록의 핵심 숫자</h2>
+    <div class="tiles">
+      <div class="tile">
+        <p class="label">1년 평균 황사일수</p>
+        <div class="value"><span id="tMean"></span><small>일</small></div>
+        <div class="sub">2000~2025년 26년 평균</div>
+      </div>
+      <div class="tile">
+        <p class="label">가장 많았던 해</p>
+        <div class="value"><span id="tMax"></span><small>일</small></div>
+        <div class="sub"><span id="tMaxYear"></span>년</div>
+      </div>
+      <div class="tile">
+        <p class="label">가장 적었던 해</p>
+        <div class="value"><span id="tMin"></span><small>일</small></div>
+        <div class="sub"><span id="tMinYear"></span>년</div>
+      </div>
+      <div class="tile">
+        <p class="label">봄(3~5월)에 관측된 비율</p>
+        <div class="value"><span id="tSpring"></span><small>%</small></div>
+        <div class="sub">26년 전체 <span id="tAllDays"></span>일 중 <span id="tSpringDays"></span>일</div>
+      </div>
+    </div>
+    <div class="substats">
+      <span>중앙값 <b id="sMedian"></b>일</span>
+      <span>표준편차 <b id="sSD"></b>일</span>
+      <span>가장 많은 해와 적은 해의 차이 <b id="sRange"></b>일</span>
+      <span class="muted">최근 10년(2016~2025)만 봐도 <b id="sRecentMin"></b>~<b id="sRecentMax"></b>일</span>
+    </div>
+  </section>
+
+  <!-- ================= 01 개념 ================= -->
+  <section class="card" aria-labelledby="c1">
+    <p class="sec-no">01 · 먼저 알아두기</p>
+    <h2 id="c1">황사, 그리고 ‘황사일수’란?</h2>
+    <p class="muted">
+      황사가 봄에 온다는 것은 많은 사람이 알고 있습니다. 그런데 서울의 황사일수는 최근 10년에도 해마다 크게 달랐습니다.
+      이렇게 변동이 큰 자료에서 몇 해의 경험만으로 “황사가 늘었다” 또는 “줄었다”고 말하면 오해하기 쉽습니다.
+      그래서 긴 기간의 기록을 숫자로 확인해 보려고 합니다. 그 전에 세 가지를 먼저 짚어 둡니다.
+    </p>
+    <div class="concepts">
+      <div class="concept">
+        <h3><span class="tag">개념</span> 황사</h3>
+        <p>중국·몽골의 사막과 황토 지대에서 <b>강한 바람</b>에 날려 하늘 높이 떠오른 아주 작은 모래먼지가, 높은 하늘의 <b>편서풍</b>(서쪽에서 동쪽으로 부는 바람)을 타고 한반도까지 와서 하늘을 덮었다가 서서히 가라앉는 현상입니다.</p>
+        <p>발원지에 <b>저기압</b>이 지나갈 때 강한 바람과 <b>상승기류</b>(위로 올라가는 공기 흐름)가 먼지를 높이 띄웁니다.</p>
+      </div>
+      <div class="concept">
+        <h3><span class="tag">개념</span> 왜 봄에 많을까?</h3>
+        <p>봄에는 겨우내 얼어 있던 땅이 녹으면서 <b>메마른 흙</b>이 드러나고, 아직 <b>식물이 자라지 않아</b> 흙먼지가 쉽게 날립니다.</p>
+        <p>또 이 시기에는 <b>저기압이 자주 지나가</b> 먼지를 띄우는 바람이 자주 붑니다. 그래서 봄철에 황사가 자주 발생합니다.</p>
+      </div>
+      <div class="concept">
+        <h3><span class="tag">자료</span> 황사일수</h3>
+        <p>기상관측소에서 <b>관측자가 직접 눈으로 보고</b>(목측) 황사가 나타난 <b>날을 센 값</b>입니다.</p>
+        <p>하루 중 잠깐 옅게 나타나도, 하루 종일 짙게 덮여도 똑같이 <b>1일</b>로 셉니다. 즉 황사일수는 “며칠 왔는가”를 알려 줄 뿐 “얼마나 심했는가”는 알려 주지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="example" aria-label="황사일수와 황사 세기의 차이를 보여주는 가상의 예시">
+      <div class="ex-title">예시로 보는 ‘일수 ≠ 세기’ <span class="tag">가상의 예시</span></div>
+      <div class="ex-row">
+        <div><b>A 해</b></div>
+        <div class="dots" aria-hidden="true">
+          <span class="dot light"></span><span class="dot light"></span><span class="dot light"></span><span class="dot light"></span><span class="dot light"></span>
+          <span class="dot light"></span><span class="dot light"></span><span class="dot light"></span><span class="dot light"></span><span class="dot light"></span>
+        </div>
+        <div class="ex-count">옅은 황사 · 10일</div>
+      </div>
+      <div class="ex-row">
+        <div><b>B 해</b></div>
+        <div class="dots" aria-hidden="true">
+          <span class="dot heavy"></span><span class="dot heavy"></span><span class="dot heavy"></span>
+        </div>
+        <div class="ex-count">매우 짙은 황사 · 3일</div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">
+        황사일수만 보면 A 해(10일)가 B 해(3일)보다 ‘황사가 심한 해’처럼 보입니다. 하지만 더 짙은 황사는 B 해에 있었을 수도 있습니다.
+        <b>황사일수는 날짜를 셀 뿐, 얼마나 짙었는지는 담고 있지 않습니다.</b> 이 페이지는 황사의 세기를 다루지 않습니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 02 그래프 1: 연도별 ================= -->
+  <section class="card" aria-labelledby="c2">
+    <p class="sec-no">02 · 해마다 얼마나 다를까?</p>
+    <h2 id="c2">연도별 황사일수</h2>
+    <p class="chart-desc">이 그래프는 2000~2025년 서울에서 황사가 관측된 날의 수를 해마다 막대로 나타내고, 그 위에 평균선·5년 이동평균선·회귀직선을 겹쳐 그린 것입니다.</p>
+
+    <div class="legend" aria-label="그래프 범례">
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#B9B9B2"/></svg>연간 황사일수</span>
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#A87420"/></svg>가장 많은 해·가장 적은 해</span>
+      <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#3B3B38" stroke-width="2" stroke-dasharray="3 3"/></svg>26년 평균</span>
+      <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#3B3B38" stroke-width="2.5"/><circle cx="15" cy="5" r="3" fill="#3B3B38"/></svg>5년 이동평균</span>
+      <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#6E4510" stroke-width="3"/></svg><span>회귀직선 (26년 전체, 기울기 <b id="lgSlope"></b>일/년)</span></span>
+      <span><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#6E4510" stroke-width="2.5" stroke-dasharray="7 4"/></svg><span>회귀직선 (이상치 <span id="lgOutYear"></span>년 제외, 기울기 <b id="lgSlope2"></b>일/년)</span></span>
+    </div>
+
+    <div class="chart-box" id="annualBox">
+      <svg id="annualChart" role="img" aria-label="2000년부터 2025년까지 서울의 연도별 황사일수 막대그래프"></svg>
+      <div class="tip" id="annualTip"></div>
+    </div>
+    <p class="hint">막대 위에 마우스를 올리면 그해의 황사일수와 5년 이동평균 값을 볼 수 있습니다.</p>
+    <p class="hint" id="missingNote"></p>
+
+    <div class="howto">
+      <div>
+        <h3>막대와 평균선 읽는 법</h3>
+        <ul>
+          <li>막대 하나가 1년입니다. 막대가 높을수록 그해 황사가 관측된 날이 많았습니다.</li>
+          <li>점선은 26년 <b>평균</b> <b id="howMean"></b>일입니다. 막대들이 이 선 위아래로 크게 오르내리는 모습이 곧 ‘해마다 편차가 크다’는 뜻입니다.</li>
+          <li><b>표준편차</b> <b id="howSD"></b>일은 각 해의 값이 평균에서 보통 얼마나 떨어져 있는지를 나타냅니다. 평균의 절반이 넘는 크기여서, 해마다 차이가 크다고 볼 수 있습니다.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>5년 이동평균이란?</h3>
+        <p>어떤 해와 그 앞뒤 2년씩, 모두 <b>5년의 값을 평균</b>한 것입니다. 해마다 들쭉날쭉한 값을 부드럽게 만들어 큰 흐름을 보기 위해 씁니다.</p>
+        <p>예) <span class="formula" id="maExample"></span></p>
+        <p>이동평균선은 가장 높을 때 <b id="maMax"></b>, 가장 낮을 때 <b id="maMin"></b>였고, 가장 최근 값은 <b id="maLast"></b>입니다. 한 방향으로 꾸준히 움직이기보다 <b>오르내림</b>을 보입니다.
+          <span class="muted small">(처음 두 해와 마지막 두 해는 앞뒤 자료가 부족해 계산하지 않았습니다.)</span></p>
+      </div>
+    </div>
+
+    <details>
+      <summary>그래프에 쓴 원자료 표로 보기 (기상자료개방포털 표와 같은 형식)</summary>
+      <div class="table-scroll"><table class="raw" id="rawTable"></table></div>
+      <p class="small muted" style="margin:8px 0 0">‘―’는 관측을 하지 않은 기간(결측)을 뜻합니다. 황토색 칸은 봄(3~5월)입니다.</p>
+    </details>
+  </section>
+
+  <!-- ================= 03 회귀 ================= -->
+  <section class="card" aria-labelledby="c3">
+    <p class="sec-no">03 · 길게 보면 늘고 있을까, 줄고 있을까?</p>
+    <h2 id="c3">회귀직선으로 본 장기 추세</h2>
+    <p>
+      <b>회귀직선</b>은 26개 막대의 꼭대기 점들 사이를 <b>가장 잘 지나가도록 그은 직선</b>입니다
+      (각 점과 직선 사이 세로 거리를 제곱해 더한 값이 가장 작아지게 긋습니다. 이를 ‘단순선형회귀’라고 합니다).
+      직선이 오른쪽으로 갈수록 내려가면 감소, 올라가면 증가하는 경향을 뜻합니다.
+    </p>
+
+    <div class="reg-grid">
+      <div class="reg-card">
+        <div class="reg-head"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#6E4510" stroke-width="3"/></svg>26년 전체로 계산</div>
+        <div class="reg-row"><span class="k">기울기 (1년마다 변하는 일수)</span><span class="v" id="rSlope"></span></div>
+        <div class="reg-row"><span class="k">결정계수 R²</span><span class="v" id="rR2"></span></div>
+        <p class="reg-note" id="rNote"></p>
+      </div>
+      <div class="reg-card">
+        <div class="reg-head"><svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="#6E4510" stroke-width="2.5" stroke-dasharray="7 4"/></svg><span>이상치(<span id="rOutYear"></span>년)를 빼고 계산</span></div>
+        <div class="reg-row"><span class="k">기울기 (1년마다 변하는 일수)</span><span class="v" id="rSlope2"></span></div>
+        <div class="reg-row"><span class="k">결정계수 R²</span><span class="v" id="rR22"></span></div>
+        <p class="reg-note" id="rNote2"></p>
+      </div>
+    </div>
+
+    <div class="howto" style="margin-top:0; margin-bottom:20px">
+      <div>
+        <h3>결정계수 R²란?</h3>
+        <p>0에서 1 사이의 값으로, 해마다 들쭉날쭉한 황사일수의 변화 중 <b>직선 하나로 설명되는 비율</b>입니다. 1에 가까우면 점들이 직선 위에 가지런히 놓이고, 0에 가까우면 직선과 상관없이 흩어져 있다는 뜻입니다.</p>
+      </div>
+      <div>
+        <h3>이상치는 어떻게 골랐나?</h3>
+        <p>값을 크기순으로 세웠을 때 가운데 50%가 놓인 범위는 <b id="iqrRange"></b>일입니다(사분위범위). 이 범위의 폭(<b id="iqrWidth"></b>일)의 1.5배보다 더 벗어난 값, 즉 <b id="iqrFence"></b>을 다른 해들과 동떨어진 <b>이상치</b>로 보았습니다. 그 결과 <b id="iqrList"></b>이 이상치로 골라졌습니다.</p>
+        <p><b>이상치는 잘못 잰 값이라는 뜻이 아닙니다.</b> <span id="iqrNoteYear"></span>년은 실제로 황사가 유난히 많이 관측된 해이므로 자료에서 지우지 않았고, 모든 그래프와 통계에 그대로 넣었습니다. 이 해를 뺀 계산은 “한 해의 값이 회귀 결과를 얼마나 바꾸는지” 비교하는 데에만 썼습니다.</p>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <p><b>해석</b> — 26년 전체로 그은 회귀직선의 기울기는 <b id="vSlope"></b>일/년으로 조금 내려가는 방향입니다.
+      하지만 R²가 <b id="vR2"></b>로 0에 가까워, 해마다 달라지는 황사일수의 약 <b id="vUnexpl"></b>%는 이 직선으로 설명되지 않습니다.
+      또 <b id="vOutYear"></b>년 한 해를 빼고 다시 계산하면 기울기가 <b id="vSlope2"></b>일/년으로 크기가 약 <b id="vShrink"></b>% 작아집니다. 기울기가 이 한 해의 값에 크게 좌우된다는 뜻입니다.</p>
+      <p>따라서 <b>“서울의 황사일수가 줄어들고 있다(또는 늘어나고 있다)”고 단정할 수 없으며, 이 26년 자료로는 뚜렷한 장기 추세를 확인하기 어렵다</b>고 보는 것이 데이터에 맞는 해석입니다.</p>
+      <p class="small muted">이 직선은 2000~2025년의 기록을 요약한 선일 뿐, 앞으로의 황사일수를 예측하는 선이 아닙니다. 황사일수가 왜 해마다 달라지는지(원인)도 이 분석으로는 알 수 없습니다.</p>
+    </div>
+  </section>
+
+  <!-- ================= 04 그래프 2: 월별 ================= -->
+  <section class="card" aria-labelledby="c4">
+    <p class="sec-no">04 · 1년 중 언제 올까?</p>
+    <h2 id="c4">월별 황사일수 (26년 합계)</h2>
+    <p class="chart-desc">이 그래프는 2000~2025년 26년 동안 서울에서 황사가 관측된 날을 1월부터 12월까지 달별로 모두 더한 값입니다.</p>
+
+    <div class="legend" aria-label="그래프 범례">
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#A87420"/></svg>봄(3~5월)</span>
+      <span><svg width="16" height="16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2" fill="#B9B9B2"/></svg>그 외의 달</span>
+    </div>
+
+    <div class="chart-box" id="monthlyBox">
+      <svg id="monthlyChart" role="img" aria-label="1월부터 12월까지 26년 합계 황사일수 막대그래프"></svg>
+      <div class="tip" id="monthlyTip"></div>
+    </div>
+
+    <div class="howto">
+      <div>
+        <h3>봄에 몰려 있다</h3>
+        <p>26년 동안 관측된 황사일수 <b id="mAll"></b>일 가운데 <b id="mSpring"></b>일, 약 <b id="mRatio"></b>%가 3~5월에 관측되었습니다. 가장 많은 달은 <b id="mTop"></b>입니다.</p>
+      </div>
+      <div>
+        <h3>하지만 봄에만 오지는 않는다</h3>
+        <p>나머지 <b id="mOther"></b>일은 <b id="mOtherList"></b>에 관측되었습니다. 늦가을부터 겨울(11~2월)에도 황사가 있었고, 여름(6~8월)에는 한 번도 없었습니다.
+          26년 중 <b id="mYearsNonSpring"></b>개 해는 봄이 아닌 달에도 황사가 하루 이상 관측되었습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 결과 요약 ================= -->
+  <section class="card" aria-labelledby="c5">
+    <p class="sec-no">05 · 결과 요약</p>
+    <h2 id="c5">데이터가 말해 주는 것</h2>
+    <ol class="summary-list">
+      <li>
+        <h3>황사일수는 해마다 크게 다르다</h3>
+        <p>26년 동안 적게는 <b id="s1Min"></b>, 많게는 <b id="s1Max"></b>까지 차이가 났습니다. 표준편차(<b id="s1SD"></b>일)가 평균(<b id="s1Mean"></b>일)의 절반을 넘습니다. 지난해 황사가 적었다고 올해도 적으리라 볼 수 없습니다.</p>
+      </li>
+      <li>
+        <h3>황사는 주로 봄에 오지만, 다른 계절에도 온다</h3>
+        <p>전체의 약 <b id="s2Ratio"></b>%가 3~5월에 관측되었지만, 11~2월에도 <b id="s2Winter"></b>일이 관측되었습니다.</p>
+      </li>
+      <li>
+        <h3>26년 기록으로는 뚜렷한 증가·감소 추세를 말하기 어렵다</h3>
+        <p>회귀직선의 기울기는 <b id="s3Slope"></b>일/년이지만 R²가 <b id="s3R2"></b>로 매우 작고, <b id="s3Out"></b>년 한 해를 빼면 기울기가 <b id="s3Slope2"></b>일/년으로 크게 줄어듭니다. 한 해의 값만 빼도 결과가 이만큼 달라지므로, 몇 해의 변화만 보고 “늘었다·줄었다”고 단정하면 안 됩니다.</p>
+      </li>
+      <li>
+        <h3>황사일수는 ‘며칠’이지 ‘얼마나 심했나’가 아니다</h3>
+        <p>황사일수가 많은 해가 꼭 황사가 더 심했던 해라는 뜻은 아닙니다. 이 자료로는 황사의 세기를 알 수 없습니다.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ================= 자료의 한계 (눈에 띄게) ================= -->
+  <section class="card limits" id="limits" aria-labelledby="cLim">
+    <p class="sec-no">꼭 알아 둘 점</p>
+    <h2 id="cLim">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.8 20.5h20.4L12 2.5Z" fill="#A87420"/><rect x="11" y="9" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="12" cy="17.8" r="1.2" fill="#fff"/></svg>
+      자료의 한계
+    </h2>
+    <div class="limit-list">
+      <div class="limit-item">
+        <h3>1. 황사일수는 세기를 알려 주지 않습니다</h3>
+        <p>황사가 나타난 날을 센 값이라, 옅은 황사 하루와 아주 짙은 황사 하루가 똑같이 1일입니다. 어느 해 황사가 “더 심했는지”는 이 자료로 판단할 수 없습니다.</p>
+      </div>
+      <div class="limit-item">
+        <h3>2. 서울 한 지점의 자료입니다</h3>
+        <p>서울 관측소(지점번호 108) 한 곳의 기록입니다. 다른 지역이나 우리나라 전체의 황사일수와는 다를 수 있습니다.</p>
+      </div>
+      <div class="limit-item">
+        <h3>3. 관측하지 않은 기간은 결측입니다</h3>
+        <p>관측(목측)을 하지 않은 기간은 값이 비어 있으며(‘―’), 그 기간에도 황사가 있었을 수 있습니다. <b id="limMissing"></b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 06 일상과 연결 ================= -->
+  <section class="card" aria-labelledby="c6">
+    <p class="sec-no">06 · 우리 생활과 연결하기</p>
+    <h2 id="c6">그래서, 우리는 무엇을 하면 좋을까?</h2>
+    <p>황사가 오면 공기 중 <b>미세먼지(PM10, 지름 10㎛ 이하의 먼지)</b> 농도가 높아져 호흡기와 눈이 불편해질 수 있고, 야외 활동 계획이나 마스크 착용 같은 일상의 선택에 영향을 줍니다. 황사 경보도 이 미세먼지(PM10) 농도를 기준으로 발표됩니다.</p>
+    <ul class="asks">
+      <li><span class="check">1</span><div><b>지난해 황사가 적었더라도, 매년 봄에는 기상청의 황사 예보와 미세먼지 농도를 확인해 주세요.</b><br><span class="muted small">황사일수는 해마다 편차가 커서, 작년이 올해를 알려 주지 않습니다.</span></div></li>
+      <li><span class="check">2</span><div><b>황사 예보가 있는 날에는 계절과 관계없이 외출 전에 대비해 주세요.</b><br><span class="muted small">황사는 봄에 가장 많지만 늦가을과 겨울에도 관측되었습니다.</span></div></li>
+      <li><span class="check">3</span><div><b>황사 통계를 볼 때는 몇 년 동안의 자료인지, 발생일수와 세기 중 무엇을 나타내는지 확인해 주세요.</b><br><span class="muted small">짧은 기간의 자료나 ‘일수’만으로는 황사가 늘었는지, 심해졌는지 단정할 수 없습니다.</span></div></li>
+    </ul>
+  </section>
+
+  <!-- ================= 07 데이터 출처 ================= -->
+  <section class="card" aria-labelledby="c7">
+    <p class="sec-no">07 · 데이터 출처와 처리 방법</p>
+    <h2 id="c7">어떤 자료를, 어떻게 계산했나</h2>
+    <dl class="meta">
+      <dt>데이터 출처</dt>
+      <dd>기상청 기상자료개방포털(data.kma.go.kr) › 기후통계분석 › 기상현상일수 › 황사일수</dd>
+      <dt>관측 지점</dt>
+      <dd>서울(지점번호 108) — 관측자가 눈으로 직접 관측(목측)하는 지점</dd>
+      <dt>기간</dt>
+      <dd>2000년 1월 ~ 2025년 12월 (26년). 2026년은 아직 한 해가 끝나지 않아 제외했습니다.</dd>
+      <dt>자료 형태</dt>
+      <dd>연별 황사일수(연합계), 월별 황사일수 — 이 페이지 안에 그대로 넣어 두었습니다(내장 데이터, 외부 접속 없음).</dd>
+      <dt>결측</dt>
+      <dd id="metaMissing"></dd>
+      <dt>처리 방법</dt>
+      <dd>
+        <ol class="method">
+          <li><b>변동의 크기</b>: 26개 연간 황사일수의 평균, 중앙값, 표준편차(표본표준편차, n−1로 나눔), 최댓값, 최솟값을 계산했습니다.</li>
+          <li><b>흐름</b>: 각 해를 가운데 두고 앞뒤 2년씩 포함한 <b>5년 이동평균</b>을 계산했습니다.</li>
+          <li><b>장기 추세</b>: 연도(독립변수)에 대한 연간 황사일수(종속변수)의 <b>단순선형회귀</b>(최소제곱법)로 기울기와 결정계수 R²를 구했습니다.</li>
+          <li><b>이상치 확인</b>: 사분위범위(IQR) 기준(1사분위수−1.5×IQR 미만 또는 3사분위수+1.5×IQR 초과)으로 이상치를 고르고, 이를 뺀 뒤 회귀를 다시 계산해 기울기를 비교했습니다.</li>
+          <li><b>계절 집중</b>: 26년 동안의 월별 황사일수를 달마다 더하고, 전체 중 3~5월이 차지하는 비율을 계산했습니다.</li>
+        </ol>
+        <p class="small muted" style="margin-top:8px">모든 숫자는 이 페이지의 JavaScript 코드가 내장 데이터로 직접 계산해 화면에 표시합니다.</p>
+      </dd>
+    </dl>
+  </section>
+
+  <footer>
+    자료: 기상청 기상자료개방포털, 서울(108) 지점 황사일수 2000~2025년.
+  </footer>
+</div>
+
+<script>
+/* =====================================================================
+   1. 원자료 (기상청 기상자료개방포털 › 황사일수 › 서울(108) 지점)
+   ---------------------------------------------------------------------
+   한 줄 = 한 해: [연도, 1월, 2월, 3월, ... 12월, 연합계]
+   관측을 하지 않은 달·해(결측, 포털에서 '―'로 표시)는 null 로 적는다.
+   ===================================================================== */
+const RAW = [
+  [2000, 0, 0,  5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 10],
+  [2001, 1, 0, 11, 9, 4, 0, 0, 0, 0, 0, 0, 2, 27],
+  [2002, 2, 0,  6, 6, 0, 0, 0, 0, 0, 0, 2, 0, 16],
+  [2003, 0, 0,  1, 2, 0, 0, 0, 0, 0, 0, 0, 0,  3],
+  [2004, 0, 1,  4, 1, 0, 0, 0, 0, 0, 0, 0, 0,  6],
+  [2005, 0, 0,  1, 9, 0, 0, 0, 0, 0, 0, 2, 0, 12],
+  [2006, 0, 0,  3, 7, 1, 0, 0, 0, 0, 0, 0, 0, 11],
+  [2007, 0, 1,  4, 2, 4, 0, 0, 0, 0, 0, 0, 1, 12],
+  [2008, 0, 1,  3, 2, 2, 0, 0, 0, 0, 0, 0, 3, 11],
+  [2009, 0, 1,  3, 0, 0, 0, 0, 0, 1, 1, 0, 3,  9],
+  [2010, 1, 0,  4, 1, 2, 0, 0, 0, 0, 0, 3, 4, 15],
+  [2011, 0, 0,  3, 0, 6, 0, 0, 0, 0, 0, 0, 0,  9],
+  [2012, 0, 0,  0, 0, 0, 0, 0, 0, 0, 0, 1, 0,  1],
+  [2013, 0, 0,  3, 0, 0, 0, 0, 0, 0, 0, 0, 0,  3],
+  [2014, 1, 1,  2, 0, 4, 0, 0, 0, 0, 0, 1, 1, 10],
+  [2015, 1, 4,  8, 2, 0, 0, 0, 0, 0, 0, 0, 0, 15],
+  [2016, 0, 0,  2, 4, 1, 0, 0, 0, 0, 0, 0, 0,  7],
+  [2017, 1, 0,  0, 1, 5, 0, 0, 0, 0, 0, 3, 0, 10],
+  [2018, 0, 0,  0, 2, 1, 0, 0, 0, 0, 0, 2, 0,  5],
+  [2019, 0, 0,  0, 0, 0, 0, 0, 0, 0, 1, 2, 0,  3],
+  [2020, 0, 1,  0, 1, 1, 0, 0, 0, 0, 1, 2, 0,  6],
+  [2021, 2, 0,  5, 2, 5, 0, 0, 0, 0, 0, 0, 0, 14],
+  [2022, 0, 0,  2, 2, 0, 0, 0, 0, 0, 0, 0, 1,  5],
+  [2023, 4, 0,  6, 6, 3, 0, 0, 0, 0, 0, 0, 0, 19],
+  [2024, 0, 0,  4, 4, 1, 0, 0, 0, 0, 0, 0, 0,  9],
+  [2025, 0, 0,  4, 1, 1, 0, 0, 0, 0, 0, 0, 0,  6],
+];
+const SPRING = [3, 4, 5];   // 봄 = 3~5월
+
+/* 원자료를 다루기 쉬운 모양으로 정리 */
+const rows = RAW.map(r => ({ year: r[0], months: r.slice(1, 13), total: r[13] }));
+
+/* =====================================================================
+   2. 통계 계산 함수
+   ===================================================================== */
+const sum = arr => arr.reduce((a, b) => a + b, 0);
+const mean = arr => sum(arr) / arr.length;
+
+// 중앙값: 크기순으로 세웠을 때 가운데 값 (개수가 짝수면 가운데 두 값의 평균)
+function median(arr) {
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+// 표본표준편차: 평균에서 떨어진 정도를 제곱해 더하고 (n-1)로 나눈 뒤 제곱근
+function sampleSD(arr) {
+  const m = mean(arr);
+  return Math.sqrt(sum(arr.map(v => (v - m) ** 2)) / (arr.length - 1));
+}
+
+// 사분위수: 정렬한 값에서 p(0~1) 위치의 값 (사이 값은 직선으로 보간, 엑셀 QUARTILE.INC와 같은 방식)
+function quantile(arr, p) {
+  const s = [...arr].sort((a, b) => a - b);
+  const pos = (s.length - 1) * p;
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (pos - lo) * (s[hi] - s[lo]);
+}
+
+// 단순선형회귀 (최소제곱법): y = a + b·x
+//   기울기 b = Σ(x-x̄)(y-ȳ) / Σ(x-x̄)²,  절편 a = ȳ - b·x̄
+//   결정계수 R² = 1 - (잔차 제곱합 / 전체 제곱합)
+function linearRegression(xs, ys) {
+  const mx = mean(xs), my = mean(ys);
+  let sxy = 0, sxx = 0;
+  for (let i = 0; i < xs.length; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+  }
+  const slope = sxy / sxx;
+  const intercept = my - slope * mx;
+  let ssRes = 0, ssTot = 0;
+  for (let i = 0; i < xs.length; i++) {
+    ssRes += (ys[i] - (intercept + slope * xs[i])) ** 2;
+    ssTot += (ys[i] - my) ** 2;
+  }
+  return { slope, intercept, r2: 1 - ssRes / ssTot, predict: x => intercept + slope * x };
+}
+
+// 5년 이동평균 (가운데 정렬): 그해와 앞뒤 2년씩, 5개 값이 모두 있을 때만 계산
+function movingAverage5(values) {
+  return values.map((_, i) => {
+    if (i < 2 || i > values.length - 3) return null;
+    const win = values.slice(i - 2, i + 3);
+    return win.includes(null) ? null : mean(win);
+  });
+}
+
+/* =====================================================================
+   3. 실제 계산
+   ===================================================================== */
+// 결측 확인
+const missingYears = rows.filter(r => r.total === null).map(r => r.year);
+const missingMonthCount = sum(rows.map(r => r.months.filter(v => v === null).length));
+
+// 결측이 아닌 해만 통계에 사용
+const valid = rows.filter(r => r.total !== null);
+const xs = valid.map(r => r.year);
+const ys = valid.map(r => r.total);
+
+const st = {
+  mean: mean(ys),
+  median: median(ys),
+  sd: sampleSD(ys),
+  max: Math.max(...ys),
+  min: Math.min(...ys),
+};
+st.maxYears = valid.filter(r => r.total === st.max).map(r => r.year);
+st.minYears = valid.filter(r => r.total === st.min).map(r => r.year);
+
+// 최근 10년(2016~2025) 범위 — 배경 설명용
+const recent = valid.filter(r => r.year >= 2016).map(r => r.total);
+
+// 이상치 (IQR 기준)
+const q1 = quantile(ys, 0.25), q3 = quantile(ys, 0.75), iqr = q3 - q1;
+const lowFence = q1 - 1.5 * iqr, highFence = q3 + 1.5 * iqr;
+const outliers = valid.filter(r => r.total < lowFence || r.total > highFence);
+
+// 회귀: 전체 / 이상치 제외
+const regAll = linearRegression(xs, ys);
+const noOut = valid.filter(r => !outliers.includes(r));
+const regNoOut = linearRegression(noOut.map(r => r.year), noOut.map(r => r.total));
+
+// 5년 이동평균 (결측인 해는 null 로 들어가 계산에서 빠짐)
+const ma = movingAverage5(rows.map(r => r.total));
+
+// 월별 26년 합계 (결측인 달은 더하지 않음)
+const monthTotals = Array.from({ length: 12 }, (_, m) =>
+  sum(rows.map(r => r.months[m]).filter(v => v !== null)));
+const allDays = sum(monthTotals);
+const springDays = sum(SPRING.map(m => monthTotals[m - 1]));
+const springRatio = springDays / allDays * 100;
+const yearsWithNonSpring = rows.filter(r =>
+  r.months.some((v, i) => v && !SPRING.includes(i + 1))).length;
+
+/* =====================================================================
+   4. 계산 결과를 글 속에 채워 넣기
+   ===================================================================== */
+const f1 = v => v.toFixed(1);                 // 소수 첫째 자리
+const f2 = v => v.toFixed(2);
+const signed = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const join = arr => arr.join("·");
+const fill = (id, text) => { const e = document.getElementById(id); if (e) e.textContent = text; };
+const outYearsText = outliers.length ? join(outliers.map(r => r.year)) : "없음";
+
+// 머리말
+fill("hMinYear", join(st.minYears)); fill("hMin", st.min);
+fill("hMaxYear", join(st.maxYears)); fill("hMax", st.max);
+
+// 핵심 숫자
+fill("tMean", f1(st.mean));
+fill("tMax", st.max); fill("tMaxYear", join(st.maxYears));
+fill("tMin", st.min); fill("tMinYear", join(st.minYears));
+fill("tSpring", f1(springRatio)); fill("tAllDays", allDays); fill("tSpringDays", springDays);
+fill("sMedian", f1(st.median)); fill("sSD", f1(st.sd)); fill("sRange", st.max - st.min);
+fill("sRecentMin", Math.min(...recent)); fill("sRecentMax", Math.max(...recent));
+
+// 그래프 1 설명 (범례에 회귀직선 기울기도 함께 표시)
+fill("lgOutYear", outYearsText);
+fill("lgSlope", signed(regAll.slope));
+fill("lgSlope2", signed(regNoOut.slope));
+fill("iqrNoteYear", outYearsText);
+fill("howMean", f1(st.mean)); fill("howSD", f1(st.sd));
+(function maText() {
+  const i = rows.findIndex(r => r.year === 2003);           // 예시로 쓸 해
+  const win = rows.slice(i - 2, i + 3).map(r => r.total);
+  fill("maExample", `2003년 = ${rows[i - 2].year}~${rows[i + 2].year}년의 평균 = (${win.join("+")}) ÷ 5 = ${f1(ma[i])}일`);
+  const pts = rows.map((r, k) => ({ year: r.year, v: ma[k] })).filter(p => p.v !== null);
+  const hi = pts.reduce((a, b) => (b.v > a.v ? b : a));
+  const lo = pts.reduce((a, b) => (b.v < a.v ? b : a));
+  const last = pts[pts.length - 1];
+  fill("maMax", `${f1(hi.v)}일(${hi.year}년)`);
+  fill("maMin", `${f1(lo.v)}일(${lo.year}년)`);
+  fill("maLast", `${f1(last.v)}일(${last.year}년)`);
+})();
+
+// 결측 안내
+const missingText = (missingYears.length === 0 && missingMonthCount === 0)
+  ? "2000~2025년 서울 지점은 전 기간 관측이 수행되어 결측(―)으로 표시된 달이 없습니다."
+  : `결측(―)이 ${missingYears.length}개 해(${join(missingYears) || "없음"}), ${missingMonthCount}개 달 있습니다. 이 값들은 통계와 회귀 계산에서 제외했습니다.`;
+fill("missingNote", "결측 확인: " + missingText);
+fill("metaMissing", missingText);
+fill("limMissing", missingText);
+
+// 회귀 결과
+const shrink = (1 - Math.abs(regNoOut.slope) / Math.abs(regAll.slope)) * 100;
+document.getElementById("rSlope").innerHTML  = `${signed(regAll.slope)}<small> 일/년</small>`;
+document.getElementById("rR2").innerHTML     = `${regAll.r2.toFixed(3)}<small> (약 ${f1(regAll.r2 * 100)}%)</small>`;
+document.getElementById("rSlope2").innerHTML = `${signed(regNoOut.slope)}<small> 일/년</small>`;
+document.getElementById("rR22").innerHTML    = `${regNoOut.r2.toFixed(3)}<small> (약 ${f1(regNoOut.r2 * 100)}%)</small>`;
+fill("rNote",  `자료 ${valid.length}개 · 10년으로 환산하면 약 ${signed(regAll.slope * 10, 1)}일`);
+fill("rNote2", `자료 ${noOut.length}개 · 10년으로 환산하면 약 ${signed(regNoOut.slope * 10, 1)}일`);
+fill("rOutYear", outYearsText);
+fill("iqrRange", `${f1(q1)}~${f1(q3)}`);
+fill("iqrWidth", f1(iqr));
+// 황사일수는 0보다 작을 수 없으므로, 아래 경계가 0 이하이면 위 경계만 안내
+fill("iqrFence", lowFence > 0
+  ? `${f1(lowFence)}일보다 작거나 ${f1(highFence)}일보다 큰 값`
+  : `${f1(highFence)}일보다 큰 값`);
+fill("iqrList", outliers.length ? outliers.map(r => `${r.year}년(${r.total}일)`).join(", ") : "없음");
+fill("vSlope", signed(regAll.slope));
+fill("vR2", regAll.r2.toFixed(3));
+fill("vUnexpl", Math.round((1 - regAll.r2) * 100));
+fill("vOutYear", outYearsText);
+fill("vSlope2", signed(regNoOut.slope));
+fill("vShrink", Math.round(shrink));
+
+// 그래프 2 설명
+fill("mAll", allDays); fill("mSpring", springDays); fill("mRatio", f1(springRatio));
+const topMonth = monthTotals.indexOf(Math.max(...monthTotals)) + 1;
+fill("mTop", `${topMonth}월(${monthTotals[topMonth - 1]}일)`);
+fill("mOther", allDays - springDays);
+fill("mOtherList", monthTotals
+  .map((v, i) => ({ m: i + 1, v }))
+  .filter(o => o.v > 0 && !SPRING.includes(o.m))
+  .sort((a, b) => b.v - a.v)
+  .map(o => `${o.m}월 ${o.v}일`).join(", "));
+fill("mYearsNonSpring", yearsWithNonSpring);
+
+// 결과 요약
+fill("s1Min", `${st.min}일(${join(st.minYears)}년)`);
+fill("s1Max", `${st.max}일(${join(st.maxYears)}년)`);
+fill("s1SD", f1(st.sd)); fill("s1Mean", f1(st.mean));
+fill("s2Ratio", f1(springRatio));
+fill("s2Winter", sum([11, 12, 1, 2].map(m => monthTotals[m - 1])));
+fill("s3Slope", signed(regAll.slope)); fill("s3R2", regAll.r2.toFixed(3));
+fill("s3Out", outYearsText); fill("s3Slope2", signed(regNoOut.slope));
+
+/* =====================================================================
+   5. 그래프 그리기 (라이브러리 없이 SVG로 직접 그림)
+   ---------------------------------------------------------------------
+   SVG는 점·선·사각형을 좌표로 그리는 웹 그림 형식이다.
+   데이터 값(연도, 일수)을 화면 좌표(x, y 픽셀)로 바꾸는 함수 X(), Y()를 만든 뒤
+   막대(path), 선(polyline/line), 글자(text)를 하나씩 추가한다.
+   ===================================================================== */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, str, attrs = {}) {
+  const t = el("text", Object.assign({ x, y, fill: "#55554F", "font-size": 14 }, attrs), parent);
+  t.textContent = str;
+  return t;
+}
+// 눈금 간격을 보기 좋은 수(1, 2, 5, 10, 20 ...)로 정하기
+function niceAxis(maxVal) {
+  for (const step of [1, 2, 5, 10, 20, 50, 100]) {
+    const top = Math.ceil(maxVal / step) * step;
+    if (top / step <= 6) return { max: top === maxVal ? top + step : top, step };
+  }
+}
+// 위쪽 모서리만 둥근 막대 모양
+function barPath(x, y, w, h, r = 4) {
+  if (h <= 0) return "";
+  r = Math.min(r, h, w / 2);
+  return `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
+}
+// 말풍선(툴팁) 보이기/숨기기
+function showTip(tip, box, evt, html) {
+  tip.innerHTML = html;
+  tip.classList.add("show");
+  const b = box.getBoundingClientRect();
+  let x = evt.clientX - b.left + 14, y = evt.clientY - b.top - 14 - tip.offsetHeight;
+  if (x + tip.offsetWidth > b.width) x = evt.clientX - b.left - tip.offsetWidth - 14;
+  if (y < 0) y = evt.clientY - b.top + 18;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = tip => tip.classList.remove("show");
+
+/* ---------- 그래프 1: 연도별 황사일수 ---------- */
+function drawAnnualChart() {
+  const svg = document.getElementById("annualChart");
+  const box = document.getElementById("annualBox");
+  const tip = document.getElementById("annualTip");
+  const W = 960, H = 440, m = { top: 44, right: 92, bottom: 62, left: 66 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pw = W - m.left - m.right, ph = H - m.top - m.bottom;
+  const n = rows.length, band = pw / n, barW = Math.min(band * 0.64, 26);
+  const axis = niceAxis(st.max);
+
+  const X = year => m.left + band * (year - rows[0].year) + band / 2;   // 연도 → 가로 좌표(막대 가운데)
+  const Y = v => m.top + ph - (v / axis.max) * ph;                       // 일수 → 세로 좌표
+
+  // 눈금선과 세로축 숫자
+  for (let v = 0; v <= axis.max; v += axis.step) {
+    el("line", { x1: m.left, x2: m.left + pw, y1: Y(v), y2: Y(v), stroke: v === 0 ? "#9A9A93" : "#E8E8E3", "stroke-width": 1 }, svg);
+    txt(svg, m.left - 10, Y(v) + 4, v, { "text-anchor": "end" });
+  }
+  // 축 이름 (단위 포함)
+  txt(svg, 18, m.top + ph / 2, "황사일수 (일)", { "text-anchor": "middle", transform: `rotate(-90 18 ${m.top + ph / 2})`, "font-size": 15, fill: "#2A2A28", "font-weight": 600 });
+  txt(svg, m.left + pw / 2, H - 12, "연도", { "text-anchor": "middle", "font-size": 15, fill: "#2A2A28", "font-weight": 600 });
+
+  // 가로축: 모든 해에 작은 눈금, 5년마다 숫자
+  rows.forEach(r => {
+    const big = r.year % 5 === 0;
+    el("line", { x1: X(r.year), x2: X(r.year), y1: Y(0), y2: Y(0) + (big ? 7 : 4), stroke: "#9A9A93" }, svg);
+    if (big) txt(svg, X(r.year), Y(0) + 23, r.year, { "text-anchor": "middle" });
+  });
+
+  // 막대 (최댓값·최솟값 해는 황토색으로 강조, 결측은 점선 상자로 표시)
+  const bars = {};
+  rows.forEach(r => {
+    const x = X(r.year) - barW / 2;
+    if (r.total === null) {
+      el("rect", { x, y: Y(0) - 22, width: barW, height: 22, fill: "none", stroke: "#75756E", "stroke-dasharray": "3 2" }, svg);
+      txt(svg, X(r.year), Y(0) - 28, "결측", { "text-anchor": "middle", "font-size": 11 });
+      return;
+    }
+    const strong = st.maxYears.includes(r.year) || st.minYears.includes(r.year);
+    bars[r.year] = el("path", { d: barPath(x, Y(r.total), barW, Y(0) - Y(r.total)), fill: strong ? "#A87420" : "#B9B9B2" }, svg);
+    bars[r.year].dataset.base = strong ? "#A87420" : "#B9B9B2";
+    bars[r.year].dataset.hover = strong ? "#87590F" : "#96968F";
+  });
+
+  // 선 그리기 도우미 (선 아래에 흰 테두리를 깔아 막대 위에서도 잘 보이게)
+  function drawLine(points, style) {
+    const d = points.map(p => p.join(",")).join(" ");
+    el("polyline", { points: d, fill: "none", stroke: "#FFFFFF", "stroke-width": style.w + 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    el("polyline", { points: d, fill: "none", stroke: style.color, "stroke-width": style.w, "stroke-dasharray": style.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  }
+  const first = rows[0].year, last = rows[rows.length - 1].year;
+
+  // 평균선 + 이름표
+  drawLine([[m.left, Y(st.mean)], [m.left + pw, Y(st.mean)]], { color: "#3B3B38", w: 2, dash: "3 3" });
+  txt(svg, m.left + pw + 8, Y(st.mean) + 4, `평균 ${f1(st.mean)}일`, { fill: "#2A2A28", "font-size": 14, "font-weight": 700 });
+
+  // 5년 이동평균선 (+ 작은 점). 값이 없는 해(null)에서는 선을 끊는다.
+  const maSegments = [[]];
+  rows.forEach((r, i) => {
+    if (ma[i] === null) { if (maSegments[maSegments.length - 1].length) maSegments.push([]); return; }
+    maSegments[maSegments.length - 1].push([X(r.year), Y(ma[i])]);
+  });
+  maSegments.filter(seg => seg.length).forEach(seg => {
+    drawLine(seg, { color: "#3B3B38", w: 2.5 });
+    seg.forEach(p => el("circle", { cx: p[0], cy: p[1], r: 3, fill: "#3B3B38", stroke: "#fff", "stroke-width": 1.5 }, svg));
+  });
+
+  // 회귀직선 2개 (자료가 있는 2000~2025년 범위 안에서만 그림 — 미래로 늘리지 않음)
+  drawLine([[X(first), Y(regAll.predict(first))], [X(last), Y(regAll.predict(last))]], { color: "#6E4510", w: 3 });
+  drawLine([[X(first), Y(regNoOut.predict(first))], [X(last), Y(regNoOut.predict(last))]], { color: "#6E4510", w: 2.5, dash: "7 4" });
+
+  // 최댓값·최솟값 이름표
+  st.maxYears.forEach(y => {
+    txt(svg, X(y), Y(st.max) - 24, `최댓값 ${st.max}일`, { "text-anchor": "middle", fill: "#2A2A28", "font-weight": 700 });
+    if (outliers.some(r => r.year === y)) txt(svg, X(y), Y(st.max) - 8, "(이상치)", { "text-anchor": "middle", "font-size": 13 });
+  });
+  st.minYears.forEach(y => {
+    txt(svg, X(y), Y(st.min) - 10, `최솟값 ${st.min}일`, { "text-anchor": "middle", fill: "#2A2A28", "font-weight": 700 });
+  });
+
+  // 마우스를 올릴 투명한 영역 (막대보다 넓게 잡아 쉽게 가리킬 수 있게)
+  rows.forEach((r, i) => {
+    const hit = el("rect", { x: m.left + band * i, y: m.top, width: band, height: ph, fill: "transparent", style: "cursor:pointer" }, svg);
+    hit.addEventListener("mousemove", e => {
+      if (bars[r.year]) bars[r.year].setAttribute("fill", bars[r.year].dataset.hover);
+      const isOut = outliers.some(o => o.year === r.year);
+      const maTxt = ma[i] === null ? "5년 이동평균: 계산 안 함(앞뒤 자료 부족)" : `5년 이동평균 ${f1(ma[i])}일`;
+      const main = r.total === null ? "결측(관측하지 않음)" : `황사일수 <b>${r.total}일</b>`;
+      showTip(tip, box, e, `<b>${r.year}년</b><br>${main}<br>${maTxt}${isOut ? '<br><span class="t-flag">이상치 · 실제 관측값</span>' : ""}`);
+    });
+    hit.addEventListener("mouseleave", () => {
+      if (bars[r.year]) bars[r.year].setAttribute("fill", bars[r.year].dataset.base);
+      hideTip(tip);
+    });
+  });
+}
+
+/* ---------- 그래프 2: 월별 황사일수 (26년 합계) ---------- */
+function drawMonthlyChart() {
+  const svg = document.getElementById("monthlyChart");
+  const box = document.getElementById("monthlyBox");
+  const tip = document.getElementById("monthlyTip");
+  const W = 960, H = 400, m = { top: 64, right: 30, bottom: 62, left: 66 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const pw = W - m.left - m.right, ph = H - m.top - m.bottom;
+  const band = pw / 12, barW = Math.min(band * 0.6, 48);
+  const axis = niceAxis(Math.max(...monthTotals));
+  const X = month => m.left + band * (month - 1) + band / 2;
+  const Y = v => m.top + ph - (v / axis.max) * ph;
+
+  for (let v = 0; v <= axis.max; v += axis.step) {
+    el("line", { x1: m.left, x2: m.left + pw, y1: Y(v), y2: Y(v), stroke: v === 0 ? "#9A9A93" : "#E8E8E3" }, svg);
+    txt(svg, m.left - 10, Y(v) + 4, v, { "text-anchor": "end" });
+  }
+  txt(svg, 18, m.top + ph / 2, "26년 합계 황사일수 (일)", { "text-anchor": "middle", transform: `rotate(-90 18 ${m.top + ph / 2})`, "font-size": 15, fill: "#2A2A28", "font-weight": 600 });
+  txt(svg, m.left + pw / 2, H - 12, "월", { "text-anchor": "middle", "font-size": 15, fill: "#2A2A28", "font-weight": 600 });
+
+  monthTotals.forEach((v, i) => {
+    const month = i + 1, spring = SPRING.includes(month);
+    const base = spring ? "#A87420" : "#B9B9B2", hover = spring ? "#87590F" : "#96968F";
+    const bar = el("path", { d: barPath(X(month) - barW / 2, Y(v), barW, Y(0) - Y(v)), fill: base }, svg);
+    txt(svg, X(month), Y(0) + 23, `${month}월`, { "text-anchor": "middle" });
+    txt(svg, X(month), Y(v) - 8, v, { "text-anchor": "middle", fill: "#2A2A28", "font-weight": 700, "font-size": 15 });
+
+    const hit = el("rect", { x: m.left + band * i, y: m.top, width: band, height: ph, fill: "transparent", style: "cursor:pointer" }, svg);
+    hit.addEventListener("mousemove", e => {
+      bar.setAttribute("fill", hover);
+      showTip(tip, box, e, `<b>${month}월</b>${spring ? " (봄)" : ""}<br>26년 합계 <b>${v}일</b><br>전체 ${allDays}일 중 ${f1(v / allDays * 100)}%`);
+    });
+    hit.addEventListener("mouseleave", () => { bar.setAttribute("fill", base); hideTip(tip); });
+  });
+
+  // 봄(3~5월) 묶음 표시
+  const sx1 = X(3) - barW / 2 - 6, sx2 = X(5) + barW / 2 + 6;
+  const sy = Y(Math.max(...SPRING.map(mm => monthTotals[mm - 1]))) - 30;
+  el("path", { d: `M${sx1},${sy + 8} L${sx1},${sy} L${sx2},${sy} L${sx2},${sy + 8}`, fill: "none", stroke: "#2A2A28", "stroke-width": 1.5 }, svg);
+  txt(svg, (sx1 + sx2) / 2, sy - 10, `봄(3~5월) ${springDays}일 · 전체의 ${f1(springRatio)}%`, { "text-anchor": "middle", fill: "#2A2A28", "font-weight": 700, "font-size": 15 });
+}
+
+/* ---------- 원자료 표 ---------- */
+function buildRawTable() {
+  const t = document.getElementById("rawTable");
+  const show = v => (v === null ? "―" : v);
+  let html = "<thead><tr><th>연도</th>";
+  for (let mm = 1; mm <= 12; mm++) html += `<th>${mm}월</th>`;
+  html += "<th>연합계</th><th>5년 이동평균</th></tr></thead><tbody>";
+  rows.forEach((r, i) => {
+    html += `<tr><td>${r.year}</td>`;
+    r.months.forEach((v, k) => { html += `<td class="${SPRING.includes(k + 1) ? "spring" : ""}">${show(v)}</td>`; });
+    html += `<td class="total">${show(r.total)}</td><td>${ma[i] === null ? "" : f1(ma[i])}</td></tr>`;
+  });
+  html += `<tr><td><b>26년 합계</b></td>${monthTotals.map((v, k) => `<td class="total ${SPRING.includes(k + 1) ? "spring" : ""}">${v}</td>`).join("")}<td class="total">${allDays}</td><td></td></tr>`;
+  t.innerHTML = html + "</tbody>";
+}
+
+drawAnnualChart();
+drawMonthlyChart();
+buildRawTable();
+</script>
+</body>
+</html>
