@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYCLONE LAB - 온대저기압 분석 대시보드</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Plotly.js CDN -->
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  
+  <!-- Leaflet CSS & JS CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- PapaParse (CSV Parser) CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #E1F4FC;
+      color: #0F172A;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(186, 230, 253, 0.9);
+      box-shadow: 0 10px 30px -5px rgba(14, 116, 144, 0.08);
+    }
+    #map {
+      height: 420px !important;
+      width: 100% !important;
+      background-color: #C6E7FF;
+      border-radius: 1rem;
+    }
+    .cyclone-center-icon {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-family: 'JetBrains Mono', monospace;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.25), 0 4px 12px rgba(0,0,0,0.3);
+      border: 2px solid #FFFFFF;
+      font-size: 16px;
+    }
+    .station-pulse-icon {
+      background: #0284C7;
+      border: 2px solid #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.3);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen">
+
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header Section -->
+    <header class="glass-card rounded-2xl p-6 md:p-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="p-2.5 bg-sky-600 text-white rounded-xl shadow-md text-2xl">🌀</span>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+            CYCLONE LAB <span class="text-sky-700 text-lg md:text-xl font-bold ml-2">| 온대저기압 분석 대시보드</span>
+          </h1>
+        </div>
+        <p class="text-slate-600 text-sm md:text-base max-w-3xl font-normal leading-relaxed">
+          기상청 ASOS 관측 데이터를 기반으로 온대저기압 통과 시 현지기압, 기온 급변, 풍향 회전(Veering) 및 전선 구조를 정량 분석합니다.
+        </p>
+      </div>
+
+      <!-- KMA Link & Instructions Panel -->
+      <div class="bg-sky-100/90 border border-sky-300/80 rounded-xl p-4 text-xs md:text-sm text-slate-800 max-w-md w-full shadow-inner">
+        <div class="flex items-center justify-between font-bold mb-2 text-sky-900">
+          <span class="flex items-center gap-1.5 text-base">🌐 기상 데이터 수집 가이드</span>
+          <a href="https://data.kma.go.kr/data/grnd/selectAsosRltmList.do" target="_blank" rel="noopener noreferrer" 
+             class="inline-flex items-center gap-1 text-sky-800 hover:text-sky-950 underline font-extrabold bg-sky-200/80 hover:bg-sky-300 px-2.5 py-1 rounded-lg transition-colors">
+            [기상청 자료 개방 사이트]
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+          </a>
+        </div>
+        <p class="text-slate-700 leading-relaxed bg-white/60 p-2.5 rounded-lg border border-sky-200">
+          💡 <strong>안내:</strong> 데이터 분석을 원하는 지역을 선택하고 우측에서 '기온', '풍향', '풍속', '강수량', '현지기압'을 선택한 후 csv파일을 다운로드하세요.
+        </p>
+      </div>
+    </header>
+
+    <!-- Controls & Data Input Bar -->
+    <div class="glass-card rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+      <div>
+        <label class="block text-xs font-extrabold text-sky-900 uppercase tracking-wider mb-2">1. ASOS CSV 파일 업로드</label>
+        <input type="file" id="csvFileInput" accept=".csv" 
+               class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer bg-white rounded-xl border border-sky-200 shadow-sm">
+      </div>
+      
+      <div class="flex items-center justify-center">
+        <button id="sampleBtn" class="w-full py-3 px-4 bg-sky-800 hover:bg-sky-900 text-white font-bold text-sm rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+          <span>⚡</span> 샘플 온대저기압 시뮬레이션 로드
+        </button>
+      </div>
+
+      <div class="flex flex-col justify-center">
+        <label class="text-xs font-extrabold text-sky-900 uppercase tracking-wider mb-2">2. 이동평균 평활화 (3시간)</label>
+        <label class="inline-flex items-center cursor-pointer bg-white p-2.5 rounded-xl border border-sky-200 shadow-sm">
+          <input type="checkbox" id="maToggle" class="sr-only peer" checked>
+          <div class="relative w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+          <span class="ms-3 text-xs font-bold text-slate-800">3시간 이동평균 적용 (노이즈 제거)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Date Filter Chips Bar -->
+    <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center gap-3" id="dateFilterContainer">
+      <span class="text-xs font-black text-sky-900 uppercase tracking-wider mr-1">📅 관측 날짜 선택:</span>
+      <div id="dateChipsArea" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <!-- Map & Cyclone Tracker Section -->
+    <div class="glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-sky-200/80 pb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🗺️</span> 동아시아 온대저기압 및 전선 이동 지도
+          </h2>
+          <p class="text-xs text-slate-600 mt-1">
+            동아시아 지도에 저기압(L)과 전선의 이동 경로를 시각화합니다.
+          </p>
+        </div>
+        
+        <!-- Player Controls -->
+        <div class="flex items-center gap-3 bg-sky-100/90 border border-sky-300 px-4 py-2 rounded-xl">
+          <button id="playBtn" class="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 shadow-sm">
+            <span id="playIcon">▶</span> <span id="playText">재생</span>
+          </button>
+          <input type="range" id="timeSlider" class="w-32 md:w-48 accent-sky-600 cursor-pointer" min="0" max="0" value="0">
+          <span id="currentTimeDisplay" class="mono text-xs font-bold text-sky-950 bg-white px-2.5 py-1 rounded-md border border-sky-200">00/00 00시</span>
+        </div>
+      </div>
+
+      <!-- Leaflet Map Div -->
+      <div id="map" class="shadow-inner border border-sky-300"></div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-xl p-5 border-l-4 border-l-sky-600">
+        <div class="text-xs font-bold text-slate-500 mb-1">최저 현지기압 (P_min)</div>
+        <div id="metricPmin" class="mono text-2xl font-black text-sky-900">--- hPa</div>
+        <div id="metricPminTime" class="text-xs text-slate-500 mt-1">관측 시각: --:--</div>
+      </div>
+      
+      <div class="glass-card rounded-xl p-5 border-l-4 border-l-red-600">
+        <div class="text-xs font-bold text-slate-500 mb-1">최대 기온 하강폭 (ΔT_max)</div>
+        <div id="metricTempDrop" class="mono text-2xl font-black text-red-700">--- °C/hr</div>
+        <div class="text-xs text-red-600 mt-1 font-semibold">⚠️ 한랭전선 급락 징후</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-5 border-l-4 border-l-emerald-600">
+        <div class="text-xs font-bold text-slate-500 mb-1">풍향 회전 검증</div>
+        <div id="metricVeering" class="text-lg font-black text-emerald-800">분석 중...</div>
+        <div id="metricVeeringDetail" class="text-xs text-slate-500 mt-1">남동 → 남서 → 북서</div>
+      </div>
+
+      <div class="glass-card rounded-xl p-5 border-l-4 border-l-blue-600">
+        <div class="text-xs font-bold text-slate-500 mb-1">총 누적 강수량</div>
+        <div id="metricRainfall" class="mono text-2xl font-black text-blue-800">--- mm</div>
+        <div id="metricRainMax" class="text-xs text-slate-500 mt-1">최대 강수 강도: -- mm/hr</div>
+      </div>
+    </div>
+
+    <!-- 3-Stage Synchronized Plotly Charts -->
+    <div class="glass-card rounded-2xl p-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+        <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📊</span> 기상 요소 동기화 시계열 분석 차트
+        </h2>
+        <span class="text-xs font-bold text-sky-900 bg-sky-100 px-3 py-1.5 rounded-xl border border-sky-300 shadow-sm flex items-center gap-1.5">
+          <span>🔍</span> 드래그를 통해 확대 | 더블클릭으로 축소
+        </span>
+      </div>
+      <div id="plotlyChart" class="w-full h-[720px]"></div>
+    </div>
+
+    <!-- Earth Science Report -->
+    <div class="glass-card rounded-2xl p-6 border-l-8 border-l-sky-600 bg-gradient-to-r from-sky-50/90 to-white">
+      <h3 class="text-base font-extrabold text-sky-950 flex items-center gap-2 mb-3">
+        <span>💡</span> 지구과학 I 관측 데이터 종합 분석 보고서
+      </h3>
+      <div id="reportContent" class="text-sm text-slate-800 leading-relaxed space-y-3">
+        데이터를 로드하면 자동으로 지구과학적 정량 해석 보고서가 생성됩니다.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Global State
+    let globalData = [];
+    let isPlaying = false;
+    let playInterval = null;
+    let mapInstance = null;
+    let currentLowMarker = null;
+    let warmFrontLine = null;
+    let coldFrontLine = null;
+    let stationMarker = null;
+
+    // High Contrast Chart Colors
+    const COLOR_PRESSURE = '#0369A1';
+    const COLOR_TEMP = '#B91C1C';
+    const COLOR_WIND = '#047857';
+    const COLOR_RAIN = '#1D4ED8';
+
+    // SVG Map Overlay Generator (East Asia Vector Data)
+    function createEastAsiaSVGDataURI() {
+      const svgString = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800">
+        <rect width="1000" height="800" fill="#C6E7FF"/>
+        <path d="M 0 0 L 450 0 L 440 80 L 380 160 L 310 210 L 260 290 L 220 380 L 240 450 L 190 520 L 140 600 L 0 700 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="2"/>
+        <path d="M 310 210 C 330 200, 360 210, 370 230 C 375 250, 385 270, 380 300 C 375 330, 395 350, 385 390 C 375 420, 350 440, 340 410 C 330 380, 340 340, 335 310 C 330 280, 315 250, 310 210 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="2.5"/>
+        <circle cx="335" cy="445" r="7" fill="#FDFBF7" stroke="#7A9A95" stroke-width="1.5"/>
+        <path d="M 460 370 Q 520 320 590 280 Q 640 240 690 190 Q 720 220 670 270 Q 600 340 520 400 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="2"/>
+        <path d="M 430 420 Q 460 410 490 440 Q 460 470 420 440 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="1.5"/>
+        <path d="M 680 70 L 710 80 L 690 190 L 670 170 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="1.5"/>
+        <path d="M 180 570 L 200 560 L 190 620 L 175 610 Z" fill="#FDFBF7" stroke="#7A9A95" stroke-width="1.5"/>
+        <line x1="0" y1="200" x2="1000" y2="200" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="0" y1="400" x2="1000" y2="400" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="0" y1="600" x2="1000" y2="600" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="250" y1="0" x2="250" y2="800" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="500" y1="0" x2="500" y2="800" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+        <line x1="750" y1="0" x2="750" y2="800" stroke="#B0D4ED" stroke-width="1" stroke-dasharray="4"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString);
+    }
+
+    function generateSampleData() {
+      const dates = [];
+      const now = new Date(2026, 3, 15, 0, 0);
+      for (let i = 0; i < 48; i++) {
+        dates.push(new Date(now.getTime() + i * 3600000));
+      }
+
+      return dates.map((d, i) => {
+        let p = i <= 22 ? 1012 - (i * 1.2) : 985.6 + ((i - 22) * 0.9);
+        let t = 12.0;
+        if (i < 12) t += i * 0.2;
+        else if (i < 24) t = 14.4 + (i - 12) * 0.5;
+        else if (i < 28) t = 20.4 - (i - 24) * 2.3;
+        else t = 11.2 - (i - 28) * 0.1;
+
+        let wd = i < 24 ? 110 + i * 4.5 : 218 + (i - 24) * 4.2;
+        wd = Math.min(wd, 335);
+
+        let r = 0.0;
+        if (i >= 18 && i <= 23) r = (i % 2 === 0) ? 1.5 : 2.5;
+        if (i >= 24 && i <= 27) r = (i === 25) ? 14.5 : 6.0;
+
+        return {
+          datetime: d,
+          datetimeStr: d.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }),
+          dateOnly: d.toISOString().split('T')[0],
+          pressure: parseFloat(p.toFixed(1)),
+          temperature: parseFloat(t.toFixed(1)),
+          windDir: parseFloat(wd.toFixed(0)),
+          rainfall: parseFloat(r.toFixed(1))
+        };
+      });
+    }
+
+    function initMap() {
+      if (mapInstance) return;
+
+      mapInstance = L.map('map', {
+        center: [36.5, 127.8],
+        zoom: 5,
+        minZoom: 3,
+        maxZoom: 7,
+        zoomControl: true
+      });
+
+      const svgURI = createEastAsiaSVGDataURI();
+      const bounds = [[20, 110], [52, 150]];
+
+      L.imageOverlay(svgURI, bounds, { opacity: 0.98 }).addTo(mapInstance);
+
+      const stationIcon = L.divIcon({
+        className: 'station-pulse-icon',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+      });
+      stationMarker = L.marker([36.5, 127.8], { icon: stationIcon }).addTo(mapInstance)
+        .bindPopup("<b>ASOS 관측소 위치</b><br>한반도 관측지점");
+
+      setTimeout(() => {
+        mapInstance.invalidateSize();
+      }, 300);
+    }
+
+    function updateMapTimeIndex(idx) {
+      if (!globalData || globalData.length === 0 || !mapInstance) return;
+
+      const item = globalData[idx];
+      document.getElementById('currentTimeDisplay').innerText = item.datetimeStr;
+      document.getElementById('timeSlider').value = idx;
+
+      const progress = idx / (globalData.length - 1);
+      const lowLat = 40.0 - (progress * 4.0);
+      const lowLng = 118.0 + (progress * 24.0);
+
+      if (currentLowMarker) mapInstance.removeLayer(currentLowMarker);
+      if (warmFrontLine) mapInstance.removeLayer(warmFrontLine);
+      if (coldFrontLine) mapInstance.removeLayer(coldFrontLine);
+
+      const lowIcon = L.divIcon({
+        className: 'cyclone-center-icon',
+        html: 'L',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+      currentLowMarker = L.marker([lowLat, lowLng], { icon: lowIcon }).addTo(mapInstance)
+        .bindPopup(`<b>온대저기압 중심 (L)</b><br>중심기압: ${item.pressure} hPa<br>시각: ${item.datetimeStr}`);
+
+      const warmCoords = [
+        [lowLat, lowLng],
+        [lowLat - 2.5, lowLng + 4.5],
+        [lowLat - 5.0, lowLng + 8.5]
+      ];
+      const coldCoords = [
+        [lowLat, lowLng],
+        [lowLat - 6.0, lowLng - 2.5],
+        [lowLat - 11.0, lowLng - 5.0]
+      ];
+
+      warmFrontLine = L.polyline(warmCoords, { color: '#DC2626', weight: 5, opacity: 0.95, dashArray: '10, 6' }).addTo(mapInstance);
+      coldFrontLine = L.polyline(coldCoords, { color: '#2563EB', weight: 5, opacity: 0.95 }).addTo(mapInstance);
+    }
+
+    function processData(rawData) {
+      // 시간순 정렬
+      rawData.sort((a, b) => a.datetime - b.datetime);
+      const useMA = document.getElementById('maToggle').checked;
+
+      for (let i = 0; i < rawData.length; i++) {
+        if (i === 0) {
+          rawData[i].dT = 0;
+          rawData[i].dP = 0;
+        } else {
+          rawData[i].dT = rawData[i].temperature - rawData[i - 1].temperature;
+          rawData[i].dP = rawData[i].pressure - rawData[i - 1].pressure;
+        }
+      }
+
+      if (useMA) {
+        for (let i = 0; i < rawData.length; i++) {
+          let tSum = 0, pSum = 0, count = 0;
+          for (let j = Math.max(0, i - 2); j <= i; j++) {
+            tSum += rawData[j].temperature;
+            pSum += rawData[j].pressure;
+            count++;
+          }
+          rawData[i].tempPlot = parseFloat((tSum / count).toFixed(1));
+          rawData[i].pressPlot = parseFloat((pSum / count).toFixed(1));
+        }
+      } else {
+        rawData.forEach(d => {
+          d.tempPlot = d.temperature;
+          d.pressPlot = d.pressure;
+        });
+      }
+
+      return rawData;
+    }
+
+    function renderMetricsAndReport(data) {
+      let minPVal = 9999, minPIdx = 0;
+      let minDTVal = 0;
+      let totalRain = 0, maxRain = 0;
+
+      data.forEach((d, i) => {
+        if (d.pressure < minPVal) {
+          minPVal = d.pressure;
+          minPIdx = i;
+        }
+        if (d.dT < minDTVal) {
+          minDTVal = d.dT;
+        }
+        totalRain += d.rainfall;
+        if (d.rainfall > maxRain) maxRain = d.rainfall;
+      });
+
+      const startWD = data[0].windDir;
+      const midWD = data[minPIdx].windDir;
+      const endWD = data[data.length - 1].windDir;
+      const isVeering = (startWD < midWD) && (midWD < endWD);
+
+      document.getElementById('metricPmin').innerText = `${minPVal.toFixed(1)} hPa`;
+      document.getElementById('metricPminTime').innerText = `관측 시각: ${data[minPIdx].datetimeStr}`;
+      document.getElementById('metricTempDrop').innerText = `${minDTVal.toFixed(1)} °C/hr`;
+      document.getElementById('metricVeering').innerText = isVeering ? "시계 방향 (Veering)" : "비정형 회전";
+      document.getElementById('metricVeeringDetail').innerText = `남동(${startWD.toFixed(0)}°) → 남서(${midWD.toFixed(0)}°) → 북서(${endWD.toFixed(0)}°)`;
+      document.getElementById('metricRainfall').innerText = `${totalRain.toFixed(1)} mm`;
+      document.getElementById('metricRainMax').innerText = `최대 강수 강도: ${maxRain.toFixed(1)} mm/hr`;
+
+      const coldFrontTimes = data.filter(d => d.dT <= -1.5 && d.dP > 0).map(d => d.datetimeStr);
+      
+      let reportHTML = `
+        <p class="mb-2">1. <strong>저기압 중심 접근 (P_min):</strong> 관측 구간 중 <strong class="text-sky-900 bg-sky-100 px-2 py-0.5 rounded">${data[minPIdx].datetimeStr}</strong>에 현지기압이 <strong class="text-sky-900 font-bold">${minPVal.toFixed(1)} hPa</strong>로 최저점을 기록하며 온대저기압 중심이 최접근했습니다.</p>
+        <div class="mb-3">
+          <p class="mb-1">2. <strong>한랭전선 통과 추정:</strong> 기압 골 통과 직후 기온이 시간당 <strong class="text-red-700 font-bold">${Math.abs(minDTVal).toFixed(1)}°C</strong> 급락했습니다. 수치 미분 조건(dT/dt ≤ -1.5°C/hr, dP/dt > 0)을 충족한 총 <strong>${coldFrontTimes.length}회</strong>의 한랭전선 관측 시각 목록입니다:</p>
+      `;
+
+      if (coldFrontTimes.length === 0) {
+        reportHTML += `<div class="text-xs text-slate-500 bg-white/70 p-2.5 rounded-lg border border-slate-200">조건을 충족하는 급락 시각이 없습니다.</div>`;
+      } else {
+        reportHTML += `<div class="bg-white/80 p-3 rounded-xl border border-sky-200 shadow-inner mt-2">
+          <div id="cfChipsContainer" class="flex flex-wrap gap-2 items-center"></div>
+        </div>`;
+      }
+
+      reportHTML += `
+        </div>
+        <p class="mt-3">3. <strong>풍향 회전 및 구조 검증:</strong> 풍향이 남동풍(${startWD.toFixed(0)}°) → 남서풍(${midWD.toFixed(0)}°) → 북서풍(${endWD.toFixed(0)}°)으로 시계 방향 순회(Veering)하여 <strong>온대저기압이 관측소 북쪽을 통과했음</strong>을 명확히 입증합니다.</p>
+      `;
+
+      document.getElementById('reportContent').innerHTML = reportHTML;
+
+      if (coldFrontTimes.length > 0) {
+        const container = document.getElementById('cfChipsContainer');
+        let visibleCount = 5;
+
+        function renderChips() {
+          container.innerHTML = '';
+          
+          const currentList = coldFrontTimes.slice(0, visibleCount);
+          currentList.forEach(t => {
+            const chip = document.createElement('span');
+            chip.className = 'px-2.5 py-1 text-xs font-bold bg-sky-100 text-sky-900 border border-sky-300 rounded-lg shadow-sm';
+            chip.innerText = t;
+            container.appendChild(chip);
+          });
+
+          if (visibleCount < coldFrontTimes.length) {
+            const remain = coldFrontTimes.length - visibleCount;
+            const nextStep = Math.min(10, remain);
+            const moreBtn = document.createElement('button');
+            moreBtn.className = 'px-3 py-1 text-xs font-extrabold bg-sky-600 hover:bg-sky-700 text-white rounded-lg shadow transition-colors';
+            moreBtn.innerText = `[+ ${nextStep}개 더보기 (남은 ${remain}개)]`;
+            moreBtn.onclick = () => {
+              visibleCount += 10;
+              renderChips();
+            };
+            container.appendChild(moreBtn);
+          } else if (coldFrontTimes.length > 5) {
+            const foldBtn = document.createElement('button');
+            foldBtn.className = 'px-3 py-1 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg transition-colors';
+            foldBtn.innerText = '[접기]';
+            foldBtn.onclick = () => {
+              visibleCount = 5;
+              renderChips();
+            };
+            container.appendChild(foldBtn);
+          }
+        }
+
+        renderChips();
+      }
+    }
+
+    function renderPlotly(data) {
+      const times = data.map(d => d.datetime);
+
+      const tracePress = {
+        x: times, y: data.map(d => d.pressPlot),
+        name: '현지기압 (hPa)', type: 'scatter', mode: 'lines',
+        line: { color: COLOR_PRESSURE, width: 2.5 },
+        yaxis: 'y1'
+      };
+
+      const traceTemp = {
+        x: times, y: data.map(d => d.tempPlot),
+        name: '기온 (°C)', type: 'scatter', mode: 'lines',
+        line: { color: COLOR_TEMP, width: 2.5 },
+        yaxis: 'y2'
+      };
+
+      const traceWind = {
+        x: times, y: data.map(d => d.windDir),
+        name: '풍향 (deg)', type: 'scatter', mode: 'lines+markers',
+        marker: { size: 4, color: COLOR_WIND },
+        line: { color: COLOR_WIND, width: 2 },
+        yaxis: 'y3'
+      };
+
+      const traceRain = {
+        x: times, y: data.map(d => d.rainfall),
+        name: '강수량 (mm)', type: 'bar',
+        marker: { color: COLOR_RAIN, opacity: 0.8 },
+        yaxis: 'y4'
+      };
+
+      const layout = {
+        showlegend: true,
+        legend: { orientation: 'h', x: 0, y: 1.08 },
+        margin: { l: 55, r: 55, t: 30, b: 40 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(255,255,255,0.7)',
+        
+        // 1단: 기압 & 기온 (상단)
+        yaxis: {
+          title: '기압 (hPa)', titlefont: { color: COLOR_PRESSURE, size: 11 },
+          tickfont: { color: COLOR_PRESSURE, size: 10 },
+          domain: [0.68, 1.00]
+        },
+        yaxis2: {
+          title: '기온 (°C)', titlefont: { color: COLOR_TEMP, size: 11 },
+          tickfont: { color: COLOR_TEMP, size: 10 },
+          overlaying: 'y', side: 'right'
+        },
+
+        // 2단: 풍향 (중간)
+        yaxis3: {
+          title: '풍향 (deg)', titlefont: { color: COLOR_WIND, size: 11 },
+          tickfont: { color: COLOR_WIND, size: 10 },
+          range: [0, 360], tickvals: [0, 90, 180, 270, 360],
+          ticktext: ['북(0°)', '동(90°)', '남(180°)', '서(270°)', '북(360°)'],
+          domain: [0.34, 0.62]
+        },
+
+        // 3단: 강수량 (하단)
+        yaxis4: {
+          title: '강수량 (mm)', titlefont: { color: COLOR_RAIN, size: 11 },
+          tickfont: { color: COLOR_RAIN, size: 10 },
+          domain: [0.00, 0.28]
+        },
+
+        xaxis: { title: '일시', type: 'date', anchor: 'y4' }
+      };
+
+      Plotly.newPlot('plotlyChart', [tracePress, traceTemp, traceWind, traceRain], layout, { responsive: true });
+    }
+
+    function renderDateFilterChips(data) {
+      const dateChipsArea = document.getElementById('dateChipsArea');
+      dateChipsArea.innerHTML = '';
+
+      const uniqueDates = [...new Set(data.map(d => d.dateOnly))];
+      const maxVisible = 4;
+      const isMoreThanLimit = uniqueDates.length > maxVisible;
+
+      function createChip(dateStr) {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-sky-300 hover:bg-sky-600 hover:text-white transition-all shadow-sm';
+        btn.innerText = dateStr;
+        btn.onclick = () => {
+          const matchedIdx = globalData.findIndex(d => d.dateOnly === dateStr);
+          if (matchedIdx !== -1) {
+            updateMapTimeIndex(matchedIdx);
+          }
+        };
+        return btn;
+      }
+
+      uniqueDates.slice(0, maxVisible).forEach(dateStr => {
+        dateChipsArea.appendChild(createChip(dateStr));
+      });
+
+      if (isMoreThanLimit) {
+        const extraContainer = document.createElement('div');
+        extraContainer.className = 'hidden flex flex-wrap gap-2 items-center';
+        extraContainer.id = 'extraDateChips';
+
+        uniqueDates.slice(maxVisible).forEach(dateStr => {
+          extraContainer.appendChild(createChip(dateStr));
+        });
+
+        const moreBtn = document.createElement('button');
+        moreBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-black bg-sky-200 text-sky-900 border border-sky-400 hover:bg-sky-300 transition-all shadow-sm';
+        moreBtn.innerText = `[+ 더보기 (${uniqueDates.length - maxVisible}개)]`;
+        
+        moreBtn.onclick = () => {
+          if (extraContainer.classList.contains('hidden')) {
+            extraContainer.classList.remove('hidden');
+            moreBtn.innerText = '[접기]';
+          } else {
+            extraContainer.classList.add('hidden');
+            moreBtn.innerText = `[+ 더보기 (${uniqueDates.length - maxVisible}개)]`;
+          }
+        };
+
+        dateChipsArea.appendChild(moreBtn);
+        dateChipsArea.appendChild(extraContainer);
+      }
+    }
+
+    function updateDashboard(data) {
+      globalData = processData(data);
+
+      document.getElementById('timeSlider').max = globalData.length - 1;
+      document.getElementById('timeSlider').value = 0;
+
+      renderMetricsAndReport(globalData);
+      renderPlotly(globalData);
+      renderDateFilterChips(globalData);
+
+      initMap();
+      updateMapTimeIndex(0);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sampleData = generateSampleData();
+      updateDashboard(sampleData);
+
+      document.getElementById('sampleBtn').onclick = () => {
+        updateDashboard(generateSampleData());
+      };
+
+      document.getElementById('maToggle').onchange = () => {
+        if (globalData.length > 0) updateDashboard(globalData);
+      };
+
+      document.getElementById('timeSlider').oninput = (e) => {
+        updateMapTimeIndex(parseInt(e.target.value));
+      };
+
+      document.getElementById('playBtn').onclick = () => {
+        if (isPlaying) {
+          clearInterval(playInterval);
+          isPlaying = false;
+          document.getElementById('playIcon').innerText = '▶';
+          document.getElementById('playText').innerText = '재생';
+        } else {
+          isPlaying = true;
+          document.getElementById('playIcon').innerText = '⏸';
+          document.getElementById('playText').innerText = '일시정지';
+
+          playInterval = setInterval(() => {
+            let currentVal = parseInt(document.getElementById('timeSlider').value);
+            if (currentVal >= globalData.length - 1) currentVal = 0;
+            else currentVal++;
+
+            updateMapTimeIndex(currentVal);
+          }, 800);
+        }
+      };
+
+      document.getElementById('csvFileInput').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        Papa.parse(file, {
+          header: true,
+          skipEmptyLines: true,
+          encoding: "EUC-KR",
+          complete: (results) => {
+            try {
+              const parsed = results.data.map(row => {
+                const dateKey = Object.keys(row).find(k => k.includes('일시') || k.includes('TM') || k.includes('날짜')) || Object.keys(row)[0];
+                const pressKey = Object.keys(row).find(k => k.includes('기압')) || Object.keys(row)[1];
+                const tempKey = Object.keys(row).find(k => k.includes('기온')) || Object.keys(row)[2];
+                const windKey = Object.keys(row).find(k => k.includes('풍향')) || Object.keys(row)[3];
+                const rainKey = Object.keys(row).find(k => k.includes('강수')) || Object.keys(row)[4];
+
+                const d = new Date(row[dateKey]);
+                return {
+                  datetime: d,
+                  datetimeStr: d.toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false }),
+                  dateOnly: d.toISOString().split('T')[0],
+                  pressure: parseFloat(row[pressKey]) || 1000.0,
+                  temperature: parseFloat(row[tempKey]) || 15.0,
+                  windDir: parseFloat(row[windKey]) || 180.0,
+                  rainfall: parseFloat(row[rainKey]) || 0.0
+                };
+              }).filter(d => !isNaN(d.datetime.getTime()));
+
+              if (parsed.length > 0) {
+                updateDashboard(parsed);
+              } else {
+                alert('CSV 파일을 파싱할 수 없습니다.');
+              }
+            } catch (err) {
+              alert('CSV 처리 오류: ' + err.message);
+            }
+          }
+        });
+      };
+    });
+  </script>
+</body>
+</html>

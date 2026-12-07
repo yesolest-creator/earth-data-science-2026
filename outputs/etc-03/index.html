@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing Caution</title>
+<style>
+:root{--blue:#0b5fa5;--ink:#12324a;--mut:#5b7488;--line:#d3e5f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#e8f4fb,#fff 460px);line-height:1.6}
+header{background:linear-gradient(135deg,#0b5fa5,#2a9bd6);color:#fff;padding:30px 20px 60px;position:relative}
+header h1{margin:0;font-size:clamp(30px,7vw,46px)}
+header p{margin:6px 0 0;font-size:clamp(15px,3.6vw,19px)}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:34px}
+main{max-width:860px;margin:-26px auto 40px;padding:0 14px;position:relative}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(11,95,165,.08)}
+.card h2{margin:0 0 10px;font-size:19px}
+.warn{background:#fff4cc;border:2px solid #e3b400;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+label,.lb{display:block;font-weight:700;font-size:14px;margin-bottom:4px;color:var(--mut)}
+select{width:100%;font:inherit;padding:10px;border:1px solid #9db6c8;border-radius:10px;background:#fff;color:var(--ink)}
+.segs{display:flex;gap:6px}
+button{font:inherit;cursor:pointer}
+.seg{flex:1;padding:10px 6px;border:1px solid #9db6c8;background:#fff;border-radius:10px;color:var(--ink);font-weight:700}
+.seg[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctx{margin:0;font-weight:700;color:var(--mut)}
+.gwrap{max-width:340px;margin:0 auto}
+.msg{text-align:center;font-weight:700;font-size:17px;margin:2px 0 14px}
+.vr{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr 52px;gap:10px;align-items:center;margin:8px 0}
+.vn small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+.track{height:14px;background:#e3edf4;border-radius:8px;overflow:hidden}
+.fill{height:100%;border-radius:8px}
+.vs{font-weight:800;text-align:right}
+.why{background:#f1f8fd;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-size:15px}
+.fine{font-size:13px;color:var(--mut);margin:10px 0 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns button{flex:1;min-width:130px;padding:12px;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-weight:800;font-size:16px}
+.btns button:hover{background:var(--blue);color:#fff}
+#ans{margin:12px 0 0;font-weight:600}
+svg text{font-family:inherit}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px;border:1px solid #9db6c8;background:#fff;border-radius:10px;font-weight:700;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+details summary{cursor:pointer;font-weight:800;font-size:17px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{background:#eaf4fb}
+.note{font-size:13px;color:var(--mut);text-align:center;padding:0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fishing Caution</h1>
+  <p>낚시 가기 전, 이 달의 바다는 얼마나 잔잔할까?</p>
+  <svg viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 Q150 0 300 18 T600 18 T900 18 T1200 18 V34 H0Z" fill="#eaf4fb"/></svg>
+</header>
+<main>
+  <noscript><div class="warn">이 웹앱은 JavaScript가 필요해요.</div></noscript>
+  <div id="sample" class="warn" hidden>⚠ 지금은 <b>예시 데이터</b>로 작동 중이에요. 화면의 숫자는 실제 관측값이 아닙니다.</div>
+
+  <section class="card">
+    <div class="grid">
+      <div id="regwrap"><label for="reg">지역</label><select id="reg"></select></div>
+      <div><span class="lb">낚시 종류</span><div class="segs"><button type="button" class="seg" data-t="pier">방파제</button><button type="button" class="seg" data-t="boat">선상</button></div></div>
+      <div><label for="mon">월</label><select id="mon"></select></div>
+    </div>
+  </section>
+
+  <section class="card" id="result" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>이 점수를 보고, 낚시를 갈 것입니까?</h2>
+    <div class="btns"><button type="button" id="go">갈래요</button><button type="button" id="nogo">안 갈래요</button></div>
+    <p id="ans"></p>
+  </section>
+
+  <section class="card">
+    <h2>어느 달이 좋을까요?</h2>
+    <div id="bars"></div>
+    <p id="best" class="msg" style="margin-bottom:0"></p>
+  </section>
+
+  <section class="card">
+    <h2>최근 10년 흐름</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="trendbox"></div>
+    <p id="trendtxt" class="fine"></p>
+  </section>
+
+  <details class="card">
+    <summary>계산 과정 보기</summary>
+    <div id="calc"></div>
+  </details>
+
+  <p class="note">이 점수는 <b>최근 10년 평균 기상 상태</b>를 기준으로 한 참고용이며 안전을 보장하지 않아요. 출조 전에는 반드시 기상청 해상예보·특보를 확인하세요.</p>
+  <p class="note" id="src"></p>
+</main>
+
+<script>
+/*DATA-START*/const DATA = {"years":[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"target":2026,"source":"기상청 기상자료개방포털 ASOS 일자료(서산 129), 파고부이 일자료(22488), 2016~2025","regions":[{"name":"안면도 일대","yearly":{"rain":[[0.7065,0.6871,0.7,0.0355,1.4839,0.8161,0.2774,0.9839,1.1097,1.2548],[2.1276,1.1214,1.4464,1.0786,2.4931,0.3429,0.1679,0.0036,2.9793,0.3643],[0.7839,0.1548,2.471,1.4097,0.7419,3.6387,2.3258,0.2065,0.8419,1.2806],[2.9,1.2967,4.4267,1.4633,0.69,3.6867,1.74,1.82,1.5,2.1967],[4.9581,0.9,4.7645,0.67,3.2677,4.2677,0.0935,4.2871,5.0774,2.3774],[1.2267,0.7767,5.41,1.9414,4.8,2.3633,11.7467,4.6033,4.0133,3.33],[9.5355,10.5742,4.9323,5.8167,10.6258,3.9226,5.7548,16.3548,17.9387,19.2677],[1.0968,7.4613,5.0581,4.0367,12.9032,7.0258,15.1194,7.2581,6.3742,4.7467],[1.77,1.2533,2.7567,6.0367,8.59,6.8667,5.53,5.5367,11.8067,13.0833],[2.3806,0.8226,4.9419,2.6129,0.4065,1.8032,5.1613,1.2774,4.8484,5.7871],[0.5833,0.8233,2.4633,4.1533,2.4,4.2067,2.43,4.0967,2.07,0.56],[2.0226,1.1581,0.8645,1.2065,0.3129,0.5903,1.029,3.4355,0.5194,1.3194]],"wind":[[1.7714,1.7429,1.755,1.4905,1.519,1.7143,1.5143,1.7429,1.6571,1.5905],[2.0526,2.0389,2.1278,1.4333,1.6421,2.4278,2.2,1.65,1.9263,2.2056],[2.0714,1.7857,2.0667,2.1048,2.4048,1.8476,2.0619,2.1333,2.2619,2.5714],[2.13,2.47,2.11,1.845,2.535,2.165,2.15,2.355,1.775,2.34],[2.1048,2.1857,2.1429,2.06,1.981,2.2524,2.4952,1.9381,2.0762,2.1333],[1.91,1.83,1.63,1.5947,1.825,1.805,2.58,1.995,1.755,2.225],[1.8048,1.8667,1.7143,2.155,1.4619,1.6714,1.8,2.1143,2.8333,1.9571],[1.3238,1.4048,1.7952,1.5,2.2714,1.681,1.9714,1.6429,1.4714,1.7211],[1.295,1.485,1.6,1.485,1.58,1.865,1.84,1.51,1.505,1.42],[1.6143,1.619,1.481,1.519,1.319,1.2952,1.4571,1.4286,1.4,1.7143],[1.7,1.945,1.085,1.525,1.43,1.475,1.405,2.36,1.585,1.68],[1.7524,1.9238,1.7524,1.5619,1.5095,1.7524,1.5381,1.9952,1.6762,1.9381]],"wave":[[0.381,0.3238,0.3429,0.3095,0.2476,0.3095,0.2313,0.36,0.3143,0.3381],[0.3947,0.3857,0.3278,0.2778,0.2789,0.3056,0.2778,0.2333,0.3,0.3722],[0.2381,0.219,0.2,0.3286,0.3353,0.1429,0.2143,0.281,0.319,0.2524],[0.15,0.245,0.185,0.165,0.2364,0.15,0.13,0.255,0.135,0.265],[0.2095,0.2,0.1619,0.2143,0.1667,0.1905,0.1952,0.1857,0.2048,0.181],[0.1526,0.145,0.13,0.135,0.125,0.12,0.1579,0.18,0.165,0.185],[0.2238,0.219,0.1524,0.2,0.1143,0.1381,0.1667,0.2714,0.4,0.1952],[0.1095,0.2048,0.1938,0.181,0.2333,0.125,0.3,0.2,0.1952,0.2714],[0.11,0.155,0.1737,0.175,0.135,0.13,0.235,0.155,0.205,0.1789],[0.1619,0.1722,0.2389,0.2105,0.1667,0.17,0.2429,0.2762,0.2238,0.2095],[0.3,0.385,0.19,0.3158,0.2222,0.2632,0.255,0.445,0.29,0.3167],[0.3619,0.4286,0.319,0.3667,0.2524,0.3524,0.4095,0.3905,0.4,0.39]]}}]};/*DATA-END*/
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const VARS=[
+ {k:'rain',name:'비',label:'강수량',unit:'mm/일',d:2,why:'비가 오면 배가 흔들리고 발판과 시야가 나빠져요.'},
+ {k:'wind',name:'바람',label:'풍속',unit:'m/s',d:1,why:'바람이 강하면 배가 흔들리고 낚싯대를 다루기 어려워요.'},
+ {k:'wave',name:'파도',label:'파고(파도 높이)',unit:'m',d:2,why:'파도가 높을수록 직접적인 위험이 커져요.'}];
+const TYPES={pier:{name:'방파제 낚시',w:{rain:.25,wind:.35,wave:.45}},boat:{name:'선상 낚시',w:{rain:.20,wind:.20,wave:.60}}};
+const st={r:0,type:'pier',m:new Date().getMonth(),tv:'wind'};
+
+function nw(t){const w=TYPES[t].w,s=w.rain+w.wind+w.wave;return {rain:w.rain/s,wind:w.wind/s,wave:w.wave/s};}
+function cdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+function band(s){return s>=70?{t:'안전',c:'#2e9e5b',tc:'#1b7a45'}:s>=50?{t:'조금 주의',c:'#e3b400',tc:'#7d6200'}:s>=20?{t:'주의',c:'#f08a24',tc:'#a85200'}:{t:'위험',c:'#d6343a',tc:'#b3262c'};}
+function ols(xs,ys){const p=[];xs.forEach((x,i)=>{if(ys[i]!=null&&isFinite(ys[i]))p.push([x,ys[i]]);});const n=p.length;if(n<5)return null;
+ const mx=p.reduce((a,q)=>a+q[0],0)/n,my=p.reduce((a,q)=>a+q[1],0)/n;let sxx=0,sxy=0,syy=0;
+ p.forEach(q=>{sxx+=(q[0]-mx)**2;sxy+=(q[0]-mx)*(q[1]-my);syy+=(q[1]-my)**2;});
+ const slope=sxy/sxx;return {slope:slope,icpt:my-slope*mx,r2:syy===0?0:sxy*sxy/(sxx*syy),n:n};}
+
+/* 예시 데이터 생성 (실제 자료로 교체하면 사용되지 않음) */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function genSample(){const r=rng(2026),g=()=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r()),Y=DATA.years.length,o={rain:[],wind:[],wave:[]};
+ for(let m=0;m<12;m++){const A=[],B=[],C=[];
+  for(let y=0;y<Y;y++){
+   const wi=5.2+1.8*Math.cos(2*Math.PI*m/12)+0.03*y+0.3*g();
+   const wa=0.75+0.45*Math.cos(2*Math.PI*m/12)+((m===7||m===8)?0.25:0)+0.012*y+0.07*g();
+   const ra=2+6*Math.exp(-Math.pow(m-6,2)/6.48)+0.05*y+0.5*g();
+   A.push(+Math.max(0,ra).toFixed(3));B.push(+Math.max(0.5,wi).toFixed(2));C.push(+Math.max(0.15,wa).toFixed(3));}
+  o.rain.push(A);o.wind.push(B);o.wave.push(C);}
+ return o;}
+
+/* 지역별 추세선 값, 평균, 표준편차 */
+DATA.regions.forEach(function(g){
+ if(!g.yearly)g.yearly=genSample();
+ g.trend={};g.mu={};g.sd={};
+ VARS.forEach(function(v){const T=[],vals=[];
+  for(let m=0;m<12;m++){const f=ols(DATA.years,g.yearly[v.k][m]);
+   if(!f){T.push(null);continue;}
+   const x=Math.max(0,f.icpt+f.slope*DATA.target);T.push(x);vals.push(x);}
+  g.trend[v.k]=T;const mu=vals.reduce((a,b)=>a+b,0)/vals.length;g.mu[v.k]=mu;
+  g.sd[v.k]=Math.sqrt(vals.reduce((a,b)=>a+(b-mu)*(b-mu),0)/vals.length)||1;});
+});
+const G=()=>DATA.regions[st.r];
+
+function score(g,type,m){const w=nw(type),parts=[],miss=[];let sw=0,tot=0;
+ for(const v of VARS){if(g.trend[v.k][m]==null)miss.push(v);else sw+=w[v.k];}
+ if(!sw)return null;
+ for(const v of VARS){const x=g.trend[v.k][m];if(x==null)continue;
+  const z=(x-g.mu[v.k])/g.sd[v.k],S=100*(1-cdf(z)),wt=w[v.k]/sw;parts.push({v:v,x:x,z:z,S:S,w:wt});tot+=wt*S;}
+ return {total:tot,parts:parts,miss:miss};}
+
+function gauge(s,b){const f=Math.max(0,Math.min(100,s))/100,a=Math.PI*(1-f),x=150+110*Math.cos(a),y=150-110*Math.sin(a);
+ const arc=f>0.005?'<path d="M40 150A110 110 0 0 1 '+x.toFixed(1)+' '+y.toFixed(1)+'" fill="none" stroke="'+b.c+'" stroke-width="22" stroke-linecap="round"/>':'';
+ return '<div class="gwrap"><svg viewBox="0 0 300 180" role="img" aria-label="안정도 '+s.toFixed(0)+'퍼센트, '+b.t+'"><path d="M40 150A110 110 0 0 1 260 150" fill="none" stroke="#e3edf4" stroke-width="22" stroke-linecap="round"/>'+arc+
+ '<text x="150" y="132" text-anchor="middle" font-size="58" font-weight="800" fill="'+b.tc+'">'+s.toFixed(0)+'<tspan font-size="26">%</tspan></text><text x="150" y="172" text-anchor="middle" font-size="24" font-weight="800" fill="'+b.tc+'">'+b.t+'</text></svg></div>';}
+
+const MSG={'안전':'다른 달과 비교하면 바다가 잔잔한 편이에요.','조금 주의':'다른 달보다 조금 거칠 수 있어요. 예보를 꼭 확인하세요.','주의':'바다가 거친 편이에요. 일정을 미루는 것을 고려하세요.','위험':'가장 거친 달에 속해요. 가지 않는 것이 좋아요.'};
+
+function renderResult(){const r=score(G(),st.type,st.m);
+ if(!r){$('result').innerHTML='<p>이 달은 자료가 부족해 점수를 계산할 수 없어요. 다른 달을 골라 보세요.</p>';return null;}
+ const miss=r.miss.map(v=>'<p class="fine">'+v.name+'('+v.label+'): 이 시기에는 관측 자료가 없어 계산에서 제외했어요. 남은 항목의 비중을 100%로 다시 맞췄어요.</p>').join(''),b=band(r.total),worst=r.parts.slice().sort((a,c)=>c.w*(100-c.S)-a.w*(100-a.S))[0];
+ const rows=r.parts.map(p=>'<div class="vr"><div class="vn"><b>'+p.v.name+'</b><small>'+p.v.label+' 약 '+p.x.toFixed(p.v.d)+' '+p.v.unit+' · 비중 '+(p.w*100).toFixed(0)+'%</small></div><div class="track"><div class="fill" style="width:'+p.S.toFixed(0)+'%;background:'+band(p.S).c+'"></div></div><div class="vs" style="color:'+band(p.S).tc+'">'+p.S.toFixed(0)+'%</div></div>').join('');
+ $('result').innerHTML='<p class="ctx">'+(st.m+1)+'월 · '+TYPES[st.type].name+'</p>'+gauge(r.total,b)+'<p class="msg" style="color:'+b.tc+'">'+MSG[b.t]+'</p>'+rows+miss+
+ '<p class="why">점수를 가장 많이 낮추는 요인은 <b>'+worst.v.name+'</b>이에요. '+worst.v.why+'</p><p class="fine">안정도 = 그 달보다 더 거친 달이 얼마나 적은지를 나타낸 값이에요(100%에 가까울수록 잔잔).</p>';
+ return r;}
+
+function renderBars(){const g=G();let s='',best=-1,bs=-1;
+ [0,50,100].forEach(v=>{const y=190-v*1.6;s+='<line x1="40" x2="714" y1="'+y+'" y2="'+y+'" stroke="#d9e6ef"'+(v===50?' stroke-dasharray="4 4"':'')+'/><text x="34" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#5b7488">'+v+'</text>';});
+ for(let m=0;m<12;m++){const r=score(g,st.type,m);if(!r)continue;const b=band(r.total),x=46+m*55,hh=r.total*1.6;if(r.total>bs){bs=r.total;best=m;}
+  s+='<rect x="'+x+'" y="'+(190-hh).toFixed(1)+'" width="42" height="'+hh.toFixed(1)+'" rx="4" fill="'+b.c+'"'+(m===st.m?' stroke="#12324a" stroke-width="3"':'')+'><title>'+(m+1)+'월 '+r.total.toFixed(0)+'% '+b.t+'</title></rect>';
+  s+='<text x="'+(x+21)+'" y="210" text-anchor="middle" font-size="12" fill="#5b7488">'+(m+1)+'월</text>';}
+ $('bars').innerHTML='<svg viewBox="0 0 720 220" role="img" aria-label="월별 안정도 막대그래프">'+s+'</svg>';
+ $('best').innerHTML=best<0?'':TYPES[st.type].name+'는 <span style="color:'+band(bs).tc+'">'+(best+1)+'월('+bs.toFixed(0)+'%)</span>이 가장 안정적이에요.';}
+
+function renderTrend(){const g=G(),v=VARS.find(x=>x.k===st.tv),yrs=DATA.years,ys=g.yearly[st.tv][st.m],f=ols(yrs,ys);
+ $('tabs').innerHTML=VARS.map(x=>'<button type="button" data-v="'+x.k+'" aria-pressed="'+(x.k===st.tv)+'">'+x.name+'</button>').join('');
+ if(!f){$('trendbox').innerHTML='<p>이 달은 자료가 부족해 추세선을 계산할 수 없어요.</p>';$('trendtxt').textContent='';return;}
+ const pred=f.icpt+f.slope*DATA.target,vals=ys.filter(x=>x!=null),all=vals.concat([pred,f.icpt+f.slope*yrs[0]]);
+ let lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);const pad=(hi-lo)*0.25||0.1;lo-=pad;hi+=pad;
+ const X=y=>56+(y-yrs[0])/(DATA.target-yrs[0])*640,Y=val=>14+(1-(val-lo)/(hi-lo))*170;
+ let s='<line x1="56" x2="700" y1="184" y2="184" stroke="#9db6c8"/>';
+ [lo+pad,(lo+hi)/2,hi-pad].forEach(val=>{s+='<line x1="56" x2="700" y1="'+Y(val).toFixed(1)+'" y2="'+Y(val).toFixed(1)+'" stroke="#e3edf4"/><text x="50" y="'+(Y(val)+4).toFixed(1)+'" text-anchor="end" font-size="11" fill="#5b7488">'+val.toFixed(v.d)+'</text>';});
+ yrs.concat([DATA.target]).forEach((y,i)=>{if(i%2===0||y===DATA.target)s+='<text x="'+X(y).toFixed(1)+'" y="204" text-anchor="middle" font-size="11" fill="#5b7488">'+y+'</text>';});
+ s+='<line x1="'+X(yrs[0]).toFixed(1)+'" y1="'+Y(f.icpt+f.slope*yrs[0]).toFixed(1)+'" x2="'+X(DATA.target).toFixed(1)+'" y2="'+Y(pred).toFixed(1)+'" stroke="#0b5fa5" stroke-width="2.5" stroke-dasharray="6 4"/>';
+ ys.forEach((val,i)=>{if(val!=null)s+='<circle cx="'+X(yrs[i]).toFixed(1)+'" cy="'+Y(val).toFixed(1)+'" r="5" fill="#2a9bd6"><title>'+yrs[i]+'년 '+val.toFixed(v.d+1)+' '+v.unit+'</title></circle>';});
+ s+='<circle cx="'+X(DATA.target).toFixed(1)+'" cy="'+Y(pred).toFixed(1)+'" r="7" fill="#fff" stroke="#0b5fa5" stroke-width="3"/>';
+ $('trendbox').innerHTML='<svg viewBox="0 0 720 215" role="img" aria-label="연도별 평균과 선형 회귀 추세선">'+s+'</svg>';
+ $('trendtxt').innerHTML=(st.m+1)+'월의 '+v.label+'을(를) 연도별로 나타낸 점과 추세선이에요. 기울기 <b>'+(f.slope>=0?'+':'')+f.slope.toFixed(v.d+1)+' '+v.unit+'/년</b> · R² '+f.r2.toFixed(2)+' · '+DATA.target+'년 추세선 값(빈 원) <b>'+pred.toFixed(v.d)+' '+v.unit+'</b>. 점이 '+f.n+'개뿐이라 확실한 변화라기보다 ‘경향’으로만 봐 주세요.';}
+
+function renderCalc(r){const g=G();if(!r){$('calc').innerHTML='';return;}
+ const rows=r.parts.map(p=>'<tr><td>'+p.v.label+'</td><td>'+p.x.toFixed(p.v.d+1)+' '+p.v.unit+'</td><td>'+g.mu[p.v.k].toFixed(p.v.d+1)+'</td><td>'+g.sd[p.v.k].toFixed(p.v.d+1)+'</td><td>'+p.z.toFixed(2)+'</td><td>'+p.S.toFixed(1)+'%</td><td>'+(p.w*100).toFixed(1)+'%</td></tr>').join('');
+ $('calc').innerHTML='<div class="tw"><table><tr><th>변수</th><th>추세선 값</th><th>평균 μ</th><th>표준편차 σ</th><th>z</th><th>변수별 안정도</th><th>가중치</th></tr>'+rows+'</table></div>'+
+ '<p class="fine"><b>① 추세선 값</b>: 같은 달의 연도별 평균(일평균 값 사용, 풍속·파고는 상·하위 5개 제외)에 선형 회귀를 해 '+DATA.target+'년 값을 구해요.<br><b>② z</b> = (추세선 값 − μ) ÷ σ. μ, σ는 12개월 값의 평균과 표준편차예요.<br><b>③ 변수별 안정도</b> = 100 × (1 − Φ(z)). Φ는 정규분포 누적확률이에요.<br><b>④ 전체 안정도</b> = 변수별 안정도 × 가중치의 합 (방파제 강수 25:풍속 35:파고 45, 선상 20:20:60을 합이 100%가 되게 환산).<br><b>한계</b>: 상대적인 값이라 절대 안전 기준이 아니에요. 정규분포는 근사이고, 가중치는 우리가 정한 값이며, 관측소와 실제 낚시터의 위치가 달라 오차가 있을 수 있어요.</p>';}
+
+function render(){const r=renderResult();renderBars();renderTrend();renderCalc(r);document.querySelectorAll('.seg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.type));}
+
+/* 초기화 */
+$('reg').innerHTML=DATA.regions.map((g,i)=>'<option value="'+i+'">'+g.name+'</option>').join('');
+$('mon').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+i+'">'+(i+1)+'월</option>').join('');
+$('mon').value=st.m;
+if(DATA.regions.length<2)$('regwrap').querySelector('select').disabled=true;
+if(DATA.sample)$('sample').hidden=false;
+$('src').textContent='자료: '+DATA.source;
+$('reg').addEventListener('change',e=>{st.r=+e.target.value;render();});
+$('mon').addEventListener('change',e=>{st.m=+e.target.value;render();});
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>{st.type=b.dataset.t;render();}));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.tv=b.dataset.v;renderTrend();}});
+function answer(go){const r=score(G(),st.type,st.m);if(!r)return;const s=r.total.toFixed(0);let t;
+ if(r.total>=50)t=go?'안정도 '+s+'%로 비교적 잔잔한 편이에요. 그래도 출조 전에 기상청 해상예보·특보를 꼭 확인하세요.':'신중한 선택이에요. 점수가 높은 달은 아래 막대그래프에서 찾아볼 수 있어요.';
+ else t=go?'안정도가 '+s+'%로 낮아요. 일정을 미루거나, 아래 그래프에서 더 안정적인 달을 찾아보세요.':'좋은 판단이에요. 더 안정적인 달은 아래 막대그래프에서 확인할 수 있어요.';
+ $('ans').textContent=t;}
+$('go').addEventListener('click',()=>answer(true));
+$('nogo').addEventListener('click',()=>answer(false));
+render();
+})();
+</script>
+</body>
+</html>
