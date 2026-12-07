@@ -75,7 +75,7 @@ body.hidebar .bar{display:none;}
 }
 .bar button:hover:not(:disabled){background:rgba(255,255,255,.10);color:var(--white);border-color:rgba(255,255,255,.42);}
 .bar button:disabled{opacity:.3;cursor:default;}
-.bar .hide{border-color:transparent;font-size:16px;line-height:1;padding:6px 9px;color:rgba(255,255,255,.55);}
+.bar .hide{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.14);font-weight:500;}
 .bar .hide:hover{color:var(--white);}
 
 /* 숨겼을 때 남는 손잡이 */
@@ -114,6 +114,7 @@ body.hidebar .handle{display:inline-flex;}
   .bar .title{font-size:13px;}
   .bar .pos{min-width:48px;font-size:11px;}
   .bar button{padding:6px 9px;font-size:13px;}
+  .bar .hide .w{display:none;}   /* 좁은 화면에서는 '숨기기' 만 */
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms !important;}
@@ -135,7 +136,7 @@ body.hidebar .handle{display:inline-flex;}
     <button type="button" id="prev" disabled>‹ 이전</button>
     <span class="pos" id="pos"></span>
     <button type="button" id="next" disabled>다음 ›</button>
-    <button type="button" class="hide" id="hide" aria-label="상단 바 숨기기" title="상단 바 숨기기">×</button>
+    <button type="button" class="hide" id="hide" title="이 메뉴 줄을 숨깁니다. 작품은 닫히지 않습니다."><span class="w">메뉴&nbsp;</span>숨기기</button>
   </div>
 </header>
 
