@@ -136,8 +136,11 @@
   Likes.alreadyLiked = function (id) {
     try { return sessionStorage.getItem('liked_' + id) === '1'; } catch (e) { return false; }
   };
-  function markLiked(id) {
-    try { sessionStorage.setItem('liked_' + id, '1'); } catch (e) {}
+  function setLiked(id, on) {
+    try {
+      if (on) sessionStorage.setItem('liked_' + id, '1');
+      else sessionStorage.removeItem('liked_' + id);
+    } catch (e) {}
   }
 
   Likes.countOf = function (id) { return Likes.counts[id] || 0; };
@@ -184,44 +187,49 @@
   };
 
   /**
-   * 좋아요 누르기.
-   * 화면에는 바로 +1 을 보여주고, 서버가 거절하면 되돌린다.
+   * 좋아요 켜기/끄기. 이미 누른 작품을 다시 누르면 취소된다.
+   * 화면에는 바로 반영하고, 서버가 거절하면 되돌린다.
    */
-  Likes.like = function (id) {
+  Likes.toggle = function (id) {
     if (!Likes.enabled) return Promise.resolve({ ok: false, reason: 'disabled' });
     if (!token()) return Promise.resolve({ ok: false, reason: 'locked' });
-    if (Likes.alreadyLiked(id)) return Promise.resolve({ ok: false, reason: 'already' });
 
-    markLiked(id);
-    Likes.counts[id] = (Likes.counts[id] || 0) + 1;
+    var on = !Likes.alreadyLiked(id);
+
+    setLiked(id, on);
+    Likes.counts[id] = Math.max(0, (Likes.counts[id] || 0) + (on ? 1 : -1));
     fire();
 
-    return call({ action: 'like', t: token(), id: id })
+    function 되돌림() {
+      setLiked(id, !on);
+      Likes.counts[id] = Math.max(0, (Likes.counts[id] || 0) + (on ? -1 : 1));
+      fire();
+    }
+
+    return call({ action: 'like', t: token(), id: id, op: on ? 'on' : 'off' })
       .then(function (r) {
         if (r && r.ok) {
           if (typeof r.count === 'number') { Likes.counts[id] = r.count; fire(); }
-          return { ok: true };
+          return { ok: true, on: on };
         }
-        // 서버가 거절 — 화면을 되돌린다
-        Likes.counts[id] = Math.max(0, (Likes.counts[id] || 1) - 1);
-        try { sessionStorage.removeItem('liked_' + id); } catch (e) {}
-        fire();
+        되돌림();
         if (r && r.reason === 'bad_token') { try { sessionStorage.removeItem('like_token'); } catch (e) {} }
         return { ok: false, reason: (r && r.reason) || 'failed' };
       })
       .catch(function () {
-        Likes.counts[id] = Math.max(0, (Likes.counts[id] || 1) - 1);
-        try { sessionStorage.removeItem('liked_' + id); } catch (e) {}
-        fire();
+        되돌림();
         return { ok: false, reason: 'network' };
       });
   };
+
+  Likes.안내문 =
+    '좋아요는 누른 기록이 그대로 남습니다. 숫자를 억지로 올리려는 시도는 ' +
+    '집계에서 걸러져요. 바이브코딩 꿈나무(선생님)의 꿈을 짓밟지 말아주세요 ㅠㅠ';
 
   Likes.message = function (reason) {
     switch (reason) {
       case 'bad_password': return '비밀번호가 맞지 않습니다';
       case 'too_fast':     return '너무 빠릅니다. 잠시 뒤에 다시';
-      case 'already':      return '이미 눌렀습니다';
       case 'locked':       return '비밀번호를 먼저 입력하세요';
       case 'bad_token':    return '사용 기간이 지났습니다. 비밀번호를 다시 입력하세요';
       case 'network':      return '연결이 되지 않습니다';

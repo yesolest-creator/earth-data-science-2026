@@ -166,6 +166,12 @@ main{padding-bottom:80px;}
 .unlock .ustate{font-size:12.5px;color:var(--slate);white-space:nowrap;}
 .unlock .ustate.err{color:var(--alert);}
 .unlock .ustate.ok{color:#2F6079;}
+.unlocknote{
+  width:100%;margin:2px 0 0;font-size:12.5px;line-height:1.65;color:var(--slate);
+  padding:9px 13px;border-left:3px solid var(--signal);
+  background:rgba(216,168,125,.12);border-radius:0 7px 7px 0;
+}
+.unlocknote[hidden]{display:none;}
 
 /* 상태 표시 */
 .state{
@@ -230,6 +236,7 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
       </form>
       <span class="ustate" id="ustate"></span>
     </div>
+    <p class="unlocknote" id="unlocknote" hidden></p>
     <p class="searchnote" id="searchnote" hidden></p>
   </div>
 </div>
@@ -284,7 +291,8 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     unlockBtn:document.getElementById('unlockBtn'),
     pwform:   document.getElementById('pwform'),
     pw:       document.getElementById('pw'),
-    ustate:   document.getElementById('ustate')
+    ustate:   document.getElementById('ustate'),
+    unlocknote: document.getElementById('unlocknote')
   };
 
   var state = { active: 'all', query: '' };
@@ -420,7 +428,7 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
       b.classList.toggle('on', Likes.alreadyLiked(id));
       b.classList.toggle('locked', !Likes.unlocked());
       b.title = Likes.unlocked()
-        ? (Likes.alreadyLiked(id) ? '이미 눌렀습니다' : '좋아요')
+        ? (Likes.alreadyLiked(id) ? '한 번 더 누르면 취소됩니다' : '좋아요')
         : '좋아요를 누르려면 위에서 비밀번호를 입력하세요';
     });
   }
@@ -436,12 +444,15 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
   function press(id){
     if (!Likes.unlocked()){
       say('먼저 비밀번호를 입력하세요', 'err');
-      el.pwform.hidden = false; el.unlockBtn.hidden = true; el.pw.focus();
+      el.pwform.hidden = false; el.unlockBtn.hidden = true;
+      el.unlocknote.textContent = Likes.안내문;
+      el.unlocknote.hidden = false;
+      el.pw.focus();
       return;
     }
-    Likes.like(id).then(function(r){
+    Likes.toggle(id).then(function(r){
       paintHearts();
-      if (!r.ok && r.reason !== 'already') say(Likes.message(r.reason), 'err');
+      if (!r.ok) say(Likes.message(r.reason), 'err');
     });
   }
 
@@ -449,6 +460,7 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     var on = Likes.unlocked();
     el.unlockBtn.hidden = on;
     el.pwform.hidden = true;
+    el.unlocknote.hidden = true;
     if (on) say('좋아요를 누를 수 있습니다', 'ok');
   }
 
@@ -458,7 +470,10 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     lockUi();
 
     el.unlockBtn.addEventListener('click', function(){
-      el.pwform.hidden = false; el.unlockBtn.hidden = true; el.pw.focus();
+      el.pwform.hidden = false; el.unlockBtn.hidden = true;
+      el.unlocknote.textContent = Likes.안내문;
+      el.unlocknote.hidden = false;
+      el.pw.focus();
     });
     el.pwform.addEventListener('submit', function(ev){
       ev.preventDefault();

@@ -110,6 +110,10 @@ body.hidebar .bar{display:none;}
 .pwpop button:hover{background:var(--deep);}
 .pwpop .pwmsg{margin:9px 0 0;font-size:12.5px;line-height:1.6;color:var(--slate);}
 .pwpop .pwmsg.err{color:var(--alert);}
+.pwpop .pwnote{
+  margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);
+  font-size:12px;line-height:1.65;color:var(--mist);
+}
 
 /* 숨겼을 때 남는 손잡이 */
 .handle{
@@ -181,6 +185,7 @@ body.hidebar .handle{display:inline-flex;}
     <button type="submit">확인</button>
   </form>
   <p class="pwmsg" id="pwmsg">좋아요를 누르려면 비밀번호가 필요합니다.</p>
+  <p class="pwnote" id="pwnote"></p>
 </div>
 
 <button type="button" class="handle" id="handle">☰&nbsp;메뉴 보기</button>
@@ -204,7 +209,7 @@ body.hidebar .handle{display:inline-flex;}
     frame:document.getElementById('frame'), msg:document.getElementById('msg'),
     heart:document.getElementById('heart'), pwpop:document.getElementById('pwpop'),
     pwform:document.getElementById('pwform'), pw:document.getElementById('pw'),
-    pwmsg:document.getElementById('pwmsg')
+    pwmsg:document.getElementById('pwmsg'), pwnote:document.getElementById('pwnote')
   };
   var C = window.GalleryCommon;
   var Likes = C.Likes;
@@ -232,7 +237,7 @@ body.hidebar .handle{display:inline-flex;}
     el.heart.querySelector('.hn').textContent = Likes.countOf(id);
     el.heart.classList.toggle('on', Likes.alreadyLiked(id));
     el.heart.title = Likes.unlocked()
-      ? (Likes.alreadyLiked(id) ? '이미 눌렀습니다' : '이 작품에 좋아요')
+      ? (Likes.alreadyLiked(id) ? '한 번 더 누르면 취소됩니다' : '이 작품에 좋아요')
       : '좋아요를 누르려면 비밀번호가 필요합니다';
   }
 
@@ -244,6 +249,7 @@ body.hidebar .handle{display:inline-flex;}
   function setupLikes(id){
     if(!Likes.enabled) return;
     paintHeart(id);
+    el.pwnote.textContent = Likes.안내문;
 
     el.heart.addEventListener('click', function(){
       if(!Likes.unlocked()){
@@ -252,9 +258,9 @@ body.hidebar .handle{display:inline-flex;}
         el.pw.focus();
         return;
       }
-      Likes.like(id).then(function(r){
+      Likes.toggle(id).then(function(r){
         paintHeart(id);
-        if(!r.ok && r.reason !== 'already'){
+        if(!r.ok){
           el.pwpop.hidden = false;
           pwsay(Likes.message(r.reason), true);
           if(r.reason === 'bad_token') el.pw.focus();
