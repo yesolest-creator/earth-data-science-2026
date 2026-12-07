@@ -217,9 +217,10 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
 (function(){
   'use strict';
 
-  /* 작품을 여는 방식. 나중에 좋아요 기능을 붙이면
-     'wrap' 으로 바꾸면 된다 (view.html?id=sst-01). */
-  var LINK_MODE = 'direct';   // 'direct' | 'wrap'
+  /* 작품을 여는 방식.
+     wrap   — view.html 이 상단 바(목록으로·이전/다음)와 함께 띄운다
+     direct — 학생 파일을 그대로 연다 (바 없음) */
+  var LINK_MODE = 'wrap';   // 'direct' | 'wrap'
 
   var el = {
     controls: document.getElementById('controls'),
@@ -271,19 +272,18 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
   /* ---------- 그리기 ---------- */
 
   /* 폴더 주소(sst-01/)가 아니라 파일 주소(sst-01/index.html)를 쓴다.
-     이 배포에서는 폴더 주소가 index.html 로 풀리지 않고 그대로 내려받아진다. */
-  function href(folder){
+     이 배포에서는 폴더 주소가 index.html 로 풀리지 않고 그대로 내려받아진다.
+     g 는 이전/다음이 돌 범위(작품이 속한 대분류)를 알려준다. */
+  function href(folder, groupId){
     return LINK_MODE === 'wrap'
-      ? 'view.html?id=' + encodeURIComponent(folder)
+      ? 'view.html?id=' + encodeURIComponent(folder) + '&g=' + encodeURIComponent(groupId)
       : encodeURIComponent(folder) + '/index.html';
   }
 
-  function card(item){
+  function card(item, groupId){
     var a = document.createElement('a');
     a.className = 'galcard';
-    a.href = href(item.folder);
-    a.target = '_blank';
-    a.rel = 'noopener';
+    a.href = href(item.folder, groupId);
     a.dataset.title = (item.title || '').toLowerCase();
 
     var h = document.createElement('h4');
@@ -370,7 +370,7 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
         var grid = document.createElement('div');
         grid.className = 'galgrid';
         shuffle(list, rnd).forEach(function(it){
-          grid.appendChild(card(it));
+          grid.appendChild(card(it, g.id));
         });
         block.appendChild(grid);
         sec.appendChild(block);
