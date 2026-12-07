@@ -7,7 +7,8 @@
       "label": "해양",
       "topics": [
         "sst",
-        "sss"
+        "sss",
+        "etc-ocn"
       ]
     },
     {
@@ -17,7 +18,8 @@
         "midlat",
         "typhoon",
         "rain",
-        "dust"
+        "dust",
+        "etc-atm"
       ]
     },
     {
@@ -28,26 +30,20 @@
         "warm-atm",
         "warm-ocn"
       ]
-    },
-    {
-      "id": "etc",
-      "label": "기타",
-      "topics": [
-        "etc"
-      ]
     }
   ],
   "topics": {
     "sst": "해수의 수온 분포",
     "sss": "해수의 염분 분포",
+    "etc-ocn": "기타",
     "midlat": "중위도 저기압·고기압",
     "typhoon": "태풍",
     "rain": "집중호우·폭설",
     "dust": "황사",
+    "etc-atm": "기타",
     "enso": "엘니뇨·라니냐",
     "warm-atm": "지구온난화(대기)",
-    "warm-ocn": "지구온난화(해양)",
-    "etc": "기타"
+    "warm-ocn": "지구온난화(해양)"
   },
   "items": [
     {
@@ -832,22 +828,22 @@
     },
     {
       "folder": "etc-01",
-      "topic": "etc",
+      "topic": "etc-atm",
       "title": "운량과 풍속에 따른 야간 기온 하강 비교"
     },
     {
       "folder": "etc-02",
-      "topic": "etc",
+      "topic": "etc-ocn",
       "title": "바람과 파도 사이 — 해양기상 관측 분석"
     },
     {
       "folder": "etc-03",
-      "topic": "etc",
+      "topic": "etc-ocn",
       "title": "Fishing Caution"
     },
     {
       "folder": "etc-04",
-      "topic": "etc",
+      "topic": "etc-atm",
       "title": "풍력 발전소 설치에 활용 가능한 바람 데이터 조회 웹앱"
     }
   ]
