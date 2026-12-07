@@ -1,0 +1,786 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>측설기</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow reading column, scroll only — no tabs or year buttons. Charts span the column. Maker tools sit folded at the very bottom. */
+:root {
+  --bg: #eef3f6;
+  --surface: #ffffff;
+  --fg: #13212c;
+  --muted: #55687a;
+  --line: #cfdbe3;
+  --sea: #1d5f8a;        /* 해기차 line, accent */
+  --sea-soft: #d6e7f2;
+  --snow: #8fa3b3;       /* snow bars */
+  --snow-strong: #4f6475;
+  --warn: #a8591a;       /* semantic: high snow chance */
+  --warn-soft: #f6e6d8;
+  --sky: #e2ecf3;
+  --font-display: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-body: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Malgun Gothic", monospace;
+  --step--1: 0.95rem;
+  --step-0: 1.1875rem;   /* 19px base for older readers */
+  --step-1: 1.4rem;
+  --step-2: 1.8rem;
+  --step-3: 2.6rem;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e171e; --surface: #15212b; --fg: #e3ebf0; --muted: #9aabb8; --line: #2a3a47;
+    --sea: #74b6e2; --sea-soft: #1d3446; --snow: #7f93a2; --snow-strong: #b9c7d1;
+    --warn: #e7a46b; --warn-soft: #3a2a1d; --sky: #172632;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e171e; --surface: #15212b; --fg: #e3ebf0; --muted: #9aabb8; --line: #2a3a47;
+  --sea: #74b6e2; --sea-soft: #1d3446; --snow: #7f93a2; --snow-strong: #b9c7d1;
+  --warn: #e7a46b; --warn-soft: #3a2a1d; --sky: #172632;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: var(--step-0); line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  padding-block: 0 64px;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+p { margin: 0; }
+section { display: grid; gap: 18px; min-width: 0; }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: var(--step--1); }
+
+/* hero */
+header.hero { max-width: 760px; margin: 0 auto; padding-block: 40px 8px; display: grid; gap: 10px; }
+.hero .eyebrow { font-size: var(--step--1); letter-spacing: 0.08em; color: var(--sea); font-weight: 700; }
+.hero h1 { font-size: var(--step-3); letter-spacing: -0.01em; }
+.hero p { font-size: var(--step-1); color: var(--muted); max-width: 32ch; }
+
+
+/* headline comparison */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.compare .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.compare .card.hot { border-color: var(--warn); }
+.card .label { font-size: var(--step--1); color: var(--muted); font-weight: 500; }
+.card .big { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1.1; }
+.card.hot .big { color: var(--warn); }
+.card .big .word { font-size: 2.2rem; }
+.card .big small { font-size: 1.2rem; font-weight: 500; color: var(--muted); }
+.card .detail { font-size: var(--step--1); }
+.conclusion { font-size: var(--step-1); font-weight: 700; font-family: var(--font-display); }
+ul.ask { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+@media (max-width: 520px) { .compare { grid-template-columns: 1fr; } }
+
+/* explainer */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; height: auto; min-width: 320px; }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 12px; align-items: start; }
+ol.steps li::before { content: counter(s); font-family: var(--font-data); font-weight: 500; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--sea-soft); color: var(--sea); font-size: 1rem; }
+dl.defs { margin: 0; display: grid; gap: 12px; }
+dl.defs div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+dl.defs dt { font-weight: 700; }
+dl.defs dd { margin: 0; color: var(--muted); }
+
+/* slider */
+.try { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: 18px; }
+.try label { font-weight: 700; }
+.slider-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.slider-val { font-family: var(--font-data); font-size: 1.6rem; font-weight: 500; color: var(--sea); min-width: 7ch; text-align: right; white-space: nowrap; }
+input[type=range] { width: 100%; height: 44px; background: transparent; -webkit-appearance: none; appearance: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--sea-soft); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: var(--sea-soft); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; margin-top: -14px; border-radius: 50%; background: var(--sea); border: 4px solid var(--surface); box-shadow: 0 0 0 1px var(--sea); }
+input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: var(--sea); border: 4px solid var(--surface); }
+input[type=range]:focus-visible { outline: 3px solid var(--sea); outline-offset: 4px; border-radius: 8px; }
+.result { display: grid; gap: 10px; }
+.result .headline { font-size: var(--step-1); font-weight: 700; font-family: var(--font-display); }
+.result .headline .hl { color: var(--warn); }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.dots span { width: 26px; height: 26px; border-radius: 50%; background: var(--line); }
+.dots span.on { background: var(--snow-strong); }
+.pill { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: var(--step--1); font-weight: 700; }
+.pill.lack { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+.note { font-size: var(--step--1); color: var(--muted); }
+
+/* charts */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 12px 10px; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart .ctitle { font-weight: 700; padding: 0 6px 6px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.chart .cap { font-size: var(--step--1); color: var(--muted); padding: 4px 6px 0; min-height: 1.7em; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--step--1); color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.legend i.l-sea { height: 3px; background: var(--sea); }
+.legend i.l-snow { background: var(--snow); }
+.legend i.l-heavy { background: var(--snow-strong); }
+.legend i.l-th { height: 0; border-top: 2px dashed var(--warn); }
+.winters { display: grid; gap: 14px; }
+
+svg text { fill: var(--muted); font-family: var(--font-data); font-size: 11px; }
+svg .t-strong { fill: var(--fg); font-weight: 500; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .axis { stroke: var(--muted); stroke-width: 1; }
+svg .c-line { stroke: var(--sea); stroke-width: 2; fill: none; stroke-linejoin: round; }
+svg .c-dot { fill: var(--sea); stroke: var(--surface); stroke-width: 2; }
+svg .c-snow { fill: var(--snow); }
+svg .c-heavy { fill: var(--snow-strong); }
+svg .c-th { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .c-lack { opacity: 0.35; }
+svg .c-cursor { stroke: var(--fg); stroke-width: 1; opacity: 0.5; }
+svg .t-warn { fill: var(--warn); font-weight: 500; }
+
+/* diagram svg colors */
+svg .d-sky { fill: var(--sky); }
+svg .d-sea { fill: var(--sea); }
+svg .d-cloud { fill: var(--surface); stroke: var(--snow); stroke-width: 1.5; }
+svg .d-island { fill: var(--snow-strong); }
+svg .d-arrow { stroke: var(--fg); stroke-width: 2; fill: none; }
+svg .d-cold { stroke: var(--sea); stroke-width: 3; fill: none; }
+svg .d-warm { stroke: var(--warn); stroke-width: 2.5; fill: none; }
+svg .d-label { fill: var(--fg); font-family: var(--font-body); font-size: 21px; font-weight: 500; }
+svg .d-label-light { fill: #ffffff; font-family: var(--font-body); font-size: 21px; font-weight: 500; }
+svg .d-big { fill: var(--warn); font-family: var(--font-display); font-size: 27px; font-weight: 700; }
+svg .d-flake { fill: var(--snow-strong); }
+
+/* cautions */
+ul.caution { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+
+/* maker */
+details.maker { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 0; }
+details.maker > summary { cursor: pointer; padding: 16px 20px; font-weight: 700; font-size: var(--step--1); color: var(--muted); list-style-position: inside; }
+details.maker > summary:focus-visible { outline: 3px solid var(--sea); border-radius: var(--radius); }
+.maker-body { padding: 0 20px 20px; display: grid; gap: 16px; font-size: var(--step--1); }
+.drop { border: 2px dashed var(--sea); border-radius: var(--radius); padding: 18px; display: grid; gap: 8px; background: var(--sea-soft); }
+.drop.over { background: var(--sky); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+button, .filebtn {
+  font: inherit; font-size: var(--step--1); font-weight: 700; padding: 10px 16px; border-radius: 10px;
+  border: 1px solid var(--sea); background: var(--surface); color: var(--sea); cursor: pointer;
+}
+button.primary, .filebtn { background: var(--sea); color: var(--surface); }
+button:focus-visible, .filebtn:focus-within { outline: 3px solid var(--sea); outline-offset: 2px; }
+.filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.filebtn { position: relative; display: inline-block; }
+.status { display: grid; gap: 4px; }
+.status .err { color: var(--warn); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+textarea { width: 100%; min-height: 140px; font-family: var(--font-data); font-size: 0.8rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+footer { max-width: 760px; margin: 40px auto 0; font-size: var(--step--1); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="hero">
+  <div class="eyebrow">울릉도 겨울 눈 알아보기</div>
+  <h1>측설기</h1>
+  <p>바다와 하늘의 온도 차이, 해기차로 큰 눈이 올 때를 미리 짐작해 봅니다.</p>
+</header>
+
+<main>
+  <section aria-labelledby="h-key">
+    <h2 id="h-key">해기차가 크면 눈이 더 자주 올까요?</h2>
+    <p class="muted" id="keyIntro">한겨울(12~2월) 기록을 해기차 크기에 따라 나누어 보았습니다.</p>
+    <div class="compare">
+      <div class="card hot">
+        <div class="label" id="hotLabel">해기차가 가장 컸던 날</div>
+        <div class="big" id="hotBig">-</div>
+        <div class="detail" id="hotDetail"></div>
+      </div>
+      <div class="card">
+        <div class="label" id="coldLabel">해기차가 가장 작았던 날</div>
+        <div class="big" id="coldBig">-</div>
+        <div class="detail" id="coldDetail"></div>
+      </div>
+    </div>
+    <p class="conclusion" id="keyConclusion"></p>
+  </section>
+
+  <section aria-labelledby="h-what">
+    <h2 id="h-what">해기차가 무엇인가요?</h2>
+    <p>해기차는 <strong>바다 표면의 온도</strong>에서 <strong>하늘 위 약 1.5 km 높이(850hPa)의 공기 온도</strong>를 뺀 값입니다. 바다는 따뜻하고 위쪽 공기는 차가울수록 해기차가 커집니다.</p>
+    <div class="diagram" role="img" aria-label="차가운 북서풍이 따뜻한 동해 위를 지나며 눈구름이 생겨 울릉도에 눈이 내리는 그림. 바다 표면 12도, 상공 영하 15도, 해기차 27도는 예시 값.">
+      <svg viewBox="0 0 640 300" aria-hidden="true">
+        <rect class="d-sky" x="0" y="0" width="640" height="300"/>
+        <rect class="d-sea" x="0" y="232" width="640" height="68"/>
+        <path class="d-cold" d="M20 70 C 90 60, 150 85, 220 75"/>
+        <path class="d-cold" d="M208 66 L222 75 L206 84"/>
+        <text class="d-label" x="20" y="48">시베리아에서 온 찬 공기</text>
+        <text class="d-label" x="20" y="114">상공 1.5 km  −15℃</text>
+        <path class="d-warm" d="M150 228 C 145 216, 158 208, 150 198"/>
+        <path class="d-warm" d="M210 228 C 205 216, 218 208, 210 198"/>
+        <path class="d-warm" d="M270 228 C 265 216, 278 208, 270 198"/>
+        <text class="d-label-light" x="20" y="274">따뜻한 바다 표면  12℃</text>
+        <line class="d-arrow" x1="94" y1="124" x2="94" y2="222"/>
+        <path class="d-arrow" d="M87 132 L94 122 L101 132 M87 214 L94 224 L101 214"/>
+        <text class="d-big" x="108" y="178">해기차 27℃</text>
+        <ellipse class="d-cloud" cx="330" cy="140" rx="46" ry="26"/>
+        <ellipse class="d-cloud" cx="420" cy="120" rx="62" ry="38"/>
+        <ellipse class="d-cloud" cx="470" cy="104" rx="48" ry="34"/>
+        <ellipse class="d-cloud" cx="520" cy="122" rx="56" ry="34"/>
+        <text class="d-label" x="350" y="58">눈구름이 커지며 섬으로</text>
+        <circle class="d-flake" cx="470" cy="176" r="4"/><circle class="d-flake" cx="500" cy="196" r="4"/><circle class="d-flake" cx="530" cy="172" r="4"/>
+        <circle class="d-flake" cx="555" cy="198" r="4"/><circle class="d-flake" cx="485" cy="212" r="4"/><circle class="d-flake" cx="520" cy="215" r="4"/>
+        <path class="d-island" d="M470 233 L520 196 L548 210 L590 233 Z"/>
+        <text class="d-label-light" x="500" y="274">울릉도</text>
+      </svg>
+    </div>
+    <p class="note">그림 속 온도(바다 12℃, 상공 −15℃, 해기차 27℃)는 이해를 돕기 위한 예시 값이며 실제 관측값이 아닙니다.</p>
+    <ol class="steps">
+      <li><p>겨울이 되면 시베리아 고기압이 커지면서 아주 찬 공기가 한반도 쪽으로 불어 나옵니다.</p></li>
+      <li><p>찬 공기가 상대적으로 따뜻한 동해 위를 지나면서 바다로부터 열과 수증기를 받습니다.</p></li>
+      <li><p>공기 아래쪽만 데워지고 축축해지면 위아래 온도 차이가 커져 공기가 위로 솟구칩니다. 해기차가 클수록 이 힘이 셉니다.</p></li>
+      <li><p>솟아오른 공기가 눈구름을 만들고, 바람을 타고 울릉도에 닿아 많은 눈을 뿌립니다.</p></li>
+    </ol>
+    <dl class="defs">
+      <div><dt>일 최심신적설</dt><dd>하루 동안 새로 내려 쌓인 눈이 가장 깊었을 때의 깊이(cm)입니다. 이 화면에서 ‘눈 온 날’은 이 값이 0보다 큰 날입니다.</dd></div>
+      <div><dt>5 cm 이상 온 날</dt><dd>새로 쌓인 눈이 5 cm 이상인 날입니다. 대설주의보 기준(24시간 동안 새로 쌓인 눈 5 cm 이상)과 비슷한 수준의 많은 눈입니다. 다만 이 값은 24시간 동안 쌓인 양과 정확히 같지는 않습니다.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-try">
+    <h2 id="h-try">해기차를 넣어 보세요</h2>
+    <p class="muted">막대를 옮겨 해기차 범위를 고르면, 과거 한겨울(12~2월)에 해기차가 그 범위였던 날 눈이 얼마나 왔는지 보여 줍니다.</p>
+    <p id="tryGuide"></p>
+    <div class="try">
+      <label for="gSlider">해기차 범위</label>
+      <div class="slider-row">
+        <input type="range" id="gSlider" min="0" max="4" step="1" value="2" aria-describedby="tryResult">
+        <div class="slider-val" id="gVal">–</div>
+      </div>
+      <div class="result" id="tryResult" aria-live="polite">
+        <div class="headline" id="tryHead"></div>
+        <div class="dots" id="tryDots" aria-hidden="true"></div>
+        <p id="tryBody"></p>
+        <p class="note">과거 기록을 센 통계이며 일기예보가 아닙니다. 실제 눈은 바람 방향, 습도, 섬의 지형에 따라서도 달라집니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-bins">
+    <h2 id="h-bins">해기차 구간별로 눈 온 날</h2>
+    <p class="muted">한겨울(12~2월)만 모아 계절 차이를 줄였습니다. 막대 위 숫자는 그 구간의 날 중 눈 온 날의 비율입니다.</p>
+    <div class="chart">
+      <div class="ctitle"><span>해기차 구간별 눈 온 날 비율 (12~2월)</span>
+        <span class="legend"><span><i class="l-snow"></i>눈 온 날</span><span><i class="l-heavy"></i>5 cm 이상</span></span></div>
+      <div id="binChart"></div>
+      <div class="cap" id="binCap"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-month">
+    <h2 id="h-month">언제 가장 조심해야 할까요?</h2>
+    <p class="muted" id="monthIntro">11월부터 3월까지 달마다 평균 해기차와 눈 온 날의 비율을 나란히 놓았습니다.</p>
+    <div class="chart">
+      <div class="ctitle"><span>달별 평균 해기차와 눈 온 날 비율</span>
+        <span class="legend"><span><i class="l-snow"></i>눈 온 날 비율</span><span><i class="l-sea"></i>평균 해기차</span></span></div>
+      <div id="monthChart"></div>
+      <div class="cap" id="monthCap"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-winters">
+    <h2 id="h-winters">겨울별 기록</h2>
+    <p class="muted">파란 선은 날마다의 해기차, 회색 막대는 그날 새로 쌓인 눈(일 최심신적설)입니다. 선이 끊긴 곳은 관측값이 없는 날입니다. 그래프를 누르면 그날 값이 아래에 나옵니다.</p>
+    <span class="legend"><span><i class="l-sea"></i>해기차(℃, 왼쪽 눈금)</span><span><i class="l-snow"></i>새로 쌓인 눈(cm, 오른쪽 눈금)</span><span><i class="l-th"></i><span id="thLegend">해기차가 큰 날 기준</span></span></span>
+    <div class="winters" id="winters"></div>
+  </section>
+
+  <section aria-labelledby="h-ask">
+    <h2 id="h-ask">주민께 드리는 부탁</h2>
+    <p id="askText"></p>
+    <ul class="ask">
+      <li>기상청 대설 예보와 특보를 미리 챙겨 보세요.</li>
+      <li>거둘 농작물은 미리 수확하고, 비닐하우스와 비닐 덮개를 점검해 두세요.</li>
+      <li>배편과 차량 이동 계획을 미리 세우고, 며칠 쓸 생필품을 준비해 두세요.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-care">
+    <h2 id="h-care">읽을 때 알아 둘 점</h2>
+    <ul class="caution" id="cautionList">
+      <li>이 화면은 과거 기록을 세어 본 결과입니다. 내일 눈이 올지 알려 주는 예보는 기상청 예보를 확인하세요.</li>
+      <li>해기차가 커도 바람이 섬 쪽으로 불지 않으면 눈이 적게 올 수 있습니다.</li>
+      <li id="cautionStation">울릉도에는 상공 기온을 재는 관측이 없어 가까운 고층 관측소의 850hPa 기온을 썼습니다.</li>
+      <li>눈이 오지 않은 날은 기상청 자료에서 빈칸으로 나옵니다. 이 화면은 그런 날을 ‘0 cm’로 셌습니다.</li>
+      <li>이 결과는 해기차와 눈이 함께 나타난 관계를 보여 줄 뿐, 해기차가 눈의 원인임을 증명한 것은 아닙니다. 12~2월만 보아도 가장 추운 1월에 해기차와 눈이 함께 많은 계절의 영향이 일부 남아 있습니다.</li>
+    </ul>
+  </section>
+
+  <details class="maker" id="maker">
+    <summary>만드는 사람용 · 자료 불러오기와 처리 결과</summary>
+    <div class="maker-body">
+      <p>기상청 기상자료개방포털에서 내려받은 CSV를 그대로 넣으세요. 파일 종류는 머리글을 보고 알아서 구분합니다. 여러 해를 나눠 받은 파일도 한꺼번에 넣으면 됩니다.</p>
+      <ul class="caution">
+        <li>종관기상관측(ASOS) 일자료 · 울릉도(115) · 평균기온, 일 최심신적설</li>
+        <li>해양기상부이 · 울릉도 부이(21229) · 수온 (시간 자료면 하루 평균으로 바꿉니다)</li>
+        <li>고층기상관측 · 포항(138) 또는 북강릉(105) · 기압별 기온 (850hPa만 골라 09시·21시 평균)</li>
+      </ul>
+      <div class="drop" id="drop">
+        <span>CSV 파일을 여기에 끌어다 놓거나</span>
+        <div class="btns">
+          <label class="filebtn">파일 고르기<input type="file" id="fileInput" accept=".csv,text/csv" multiple></label>
+          <button type="button" id="resetBtn">예시 자료로 되돌리기</button>
+        </div>
+      </div>
+      <div class="status" id="status"></div>
+      <h3>처리 요약</h3>
+      <div class="status" id="summary"></div>
+      <h3>해기차 구간표 (12~2월)</h3>
+      <div class="tablewrap"><table id="binTable"></table></div>
+      <h3>일별 결합표</h3>
+      <p class="muted">손으로 검산할 때 쓰세요. 복사해서 엑셀에 붙여 넣을 수 있습니다.</p>
+      <div class="btns"><button type="button" id="copyBtn" class="primary">결합표 복사</button><span id="copyMsg" class="muted"></span></div>
+      <textarea id="mergedText" readonly aria-label="일별 결합표 CSV"></textarea>
+      <h3>처리 방식</h3>
+      <ul class="caution">
+        <li>해기차 = 부이 일평균 수온 − 850hPa 기온(같은 날 09시·21시 평균).</li>
+        <li>날짜 행이 있는데 적설 칸이 비어 있으면 0 cm. 수온이나 850hPa 기온이 없는 날은 분석에서 제외하고, 그래프에서는 선을 끊습니다.</li>
+        <li>핵심 분석은 12~2월만 사용합니다. 해기차를 5℃ 간격으로 나누고, 10일 미만인 구간은 ‘자료 부족’으로 표시합니다.</li>
+        <li>850hPa 자료가 없으면 울릉도 일평균기온으로 간이 해기차(2℃ 간격)를 계산하고 화면에 밝힙니다.</li>
+        <li>고층 자료는 09시·21시 값이 있으면 그 둘을, 없으면 그날의 850hPa 값을 모두 평균합니다.</li>
+        <li>결론 문장 기준: 해기차 상위 1/4 날과 하위 1/4 날의 ‘눈 온 날 비율’ 차이가 20%p 이상이면 ‘크게 높았다’, 10%p 이상이면 ‘조금 높았다’, 그보다 작으면 ‘뚜렷한 차이가 없었다’로 씁니다.</li>
+        <li>불러온 자료는 이 페이지가 열려 있는 동안만 쓰고 어디에도 저장하거나 보내지 않습니다. 새로고침하면 처음 화면으로 돌아갑니다.</li>
+      </ul>
+    </div>
+  </details>
+</main>
+<footer id="footer">자료: 기상청 기상자료개방포털 (종관기상관측, 해양기상부이, 고층기상관측)</footer>
+
+<script>
+(() => {
+'use strict';
+const MONTHS = [11, 12, 1, 2, 3];
+const CORE = new Set([12, 1, 2]);
+const $ = (id) => document.getElementById(id);
+
+/* ---------- helpers ---------- */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+function seasonOf(dateStr) { const y = +dateStr.slice(0, 4), m = +dateStr.slice(5, 7); return m >= 11 ? y : (m <= 3 ? y - 1 : null); }
+const seasonLabel = (s) => `${s}/${pad((s + 1) % 100)} 겨울`;
+const fmt1 = (v) => (v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1));
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* natural-frequency wording that never turns 96% into 'always' */
+function freq(a, b) {
+  const p = pct(a, b), k = b ? Math.round(10 * a / b) : 0;
+  if (!b) return { k: 0, p: 0, kind: 'none' };
+  if (a === b) return { k: 10, p, kind: 'all' };
+  if (a === 0) return { k: 0, p, kind: 'zero' };
+  if (k === 10) return { k: 10, p, kind: 'almost' };
+  if (k === 0) return { k: 0, p, kind: 'rare' };
+  return { k, p, kind: 'k' };
+}
+function quantile(arr, q) { const s = [...arr].sort((a, b) => a - b); if (!s.length) return null; const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
+function ranks(a) { const idx = a.map((v, i) => [v, i]).sort((x, y) => x[0] - y[0]); const r = new Array(a.length); let i = 0; while (i < idx.length) { let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++; const avg = (i + j) / 2 + 1; for (let k = i; k <= j; k++) r[idx[k][1]] = avg; i = j + 1; } return r; }
+function spearman(x, y) { if (x.length < 3) return null; const rx = ranks(x), ry = ranks(y), n = x.length; const mx = rx.reduce((a, b) => a + b) / n, my = ry.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (rx[i] - mx) * (ry[i] - my); sxx += (rx[i] - mx) ** 2; syy += (ry[i] - my) ** 2; } return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null; }
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+
+/* ---------- example data for class (stated in the footer) ---------- */
+function makeDemo() {
+  const rnd = mulberry32(4242);
+  const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const rows = [];
+  for (let s = 2020; s <= 2024; s++) {
+    const sOff = 0.6 * gauss(), tOff = 1.2 * gauss();
+    let sAn = 0, an = 0, burst = 0, prevSnow = false;
+    const gapStart = 20 + Math.floor(rnd() * 100), gapLen = 4 + Math.floor(rnd() * 9);
+    for (let d = new Date(Date.UTC(s, 10, 1)), t = 0; d <= new Date(Date.UTC(s + 1, 2, 31)); d.setUTCDate(d.getUTCDate() + 1), t++) {
+      sAn = 0.95 * sAn + 0.12 * gauss();
+      const sst = 10.9 + 6.1 * Math.exp(-t / 72) + sOff + sAn;
+      an = 0.75 * an + 1.9 * gauss();
+      if (burst < 0) burst *= 0.55; if (burst > -0.5) burst = 0;
+      if (rnd() < 0.055) burst = -(6 + 5 * rnd());
+      const clim = 1.5 - 10 * Math.pow(Math.sin(Math.PI * Math.min(1, (t + 8) / 165)), 1.2);
+      const t850 = clim + tOff + an + burst;
+      const tsfc = 0.45 * t850 + 0.4 * sst + 1.0 + 0.9 * gauss();
+      const g = sst - t850;
+      const favour = rnd() < 0.62;
+      let p = t850 > -4 ? 0.03 : 0.72 / (1 + Math.exp(-(g - 21) / 2.8));
+      p *= favour ? 0.95 : 0.45; if (prevSnow) p = Math.min(0.95, p + 0.08);
+      let snow = 0;
+      if (rnd() < p) {
+        const trace = rnd() < 0.3;
+        snow = trace ? 0.1 + Math.floor(rnd() * 8) / 10 : -Math.log(rnd()) * (1.2 + 0.45 * Math.max(0, g - 17));
+        if (!trace && rnd() < 0.05) snow *= 2.5;
+        snow = Math.min(62, Math.round(snow * 10) / 10);
+        if (snow < 0.1) snow = 0.1;
+      }
+      prevSnow = snow > 0;
+      const sstMiss = (t >= gapStart && t < gapStart + gapLen) || rnd() < 0.01;
+      const upMiss = rnd() < 0.015;
+      rows.push({ date: iso(d), sst: sstMiss ? null : +sst.toFixed(1), t850: upMiss ? null : +t850.toFixed(1), tsfc: +tsfc.toFixed(1), snow });
+    }
+  }
+  return { source: 'demo', rows: finalize(rows, '850'), mode: '850', stations: { upper: '포항', asos: '울릉도', buoy: '울릉도 부이' }, files: [] };
+}
+
+function finalize(rows, mode) {
+  return rows.filter(r => MONTHS.includes(+r.date.slice(5, 7))).map(r => {
+    const air = mode === '850' ? r.t850 : r.tsfc;
+    const g = r.sst != null && air != null ? Math.round((r.sst - air) * 10) / 10 : null;
+    return { ...r, season: seasonOf(r.date), month: +r.date.slice(5, 7), g };
+  }).sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
+/* ---------- CSV reading ---------- */
+function decode(buf) {
+  let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('euc-kr').decode(buf); }
+  return t.replace(/^﻿/, '');
+}
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.some(x => x.trim() !== '')) rows.push(row); row = []; }
+    else f += c;
+  }
+  row.push(f); if (row.some(x => x.trim() !== '')) rows.push(row);
+  return rows;
+}
+function normDate(s) {
+  const m = String(s).match(/(\d{4})[-./]?\s*(\d{1,2})[-./]?\s*(\d{1,2})/);
+  if (!m) return null;
+  const h = String(s).match(/[\sT](\d{1,2}):(\d{2})/);
+  return { date: `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`, hour: h ? +h[1] : null };
+}
+const num = (s) => { if (s == null) return null; const t = String(s).trim(); if (t === '') return null; const v = parseFloat(t); return Number.isFinite(v) ? v : null; };
+function classify(h) {
+  const j = h.join('|');
+  if (/최심신적설/.test(j)) return 'asos';
+  if (/수온/.test(j)) return 'buoy';
+  if (/기온/.test(j) && (/기압|hPa/i.test(j) || /850/.test(j))) return 'upper';
+  return null;
+}
+const findCol = (h, ...tests) => { for (const t of tests) { const i = h.findIndex(t); if (i >= 0) return i; } return -1; };
+
+function readTable(name, text) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) return { name, error: '내용이 비어 있습니다.' };
+  const h = rows[0].map(x => x.trim());
+  const kind = classify(h);
+  if (!kind) return { name, error: '기상청 ASOS·부이·고층 자료의 머리글을 찾지 못했습니다.' };
+  const dateCol = findCol(h, x => /일시|일자|날짜/.test(x), x => /^tm$/i.test(x));
+  if (dateCol < 0) return { name, kind, error: '‘일시’ 열이 없습니다.' };
+  const stCol = findCol(h, x => /지점명/.test(x));
+  const station = stCol >= 0 ? (rows[1][stCol] || '').trim() : '';
+  const daily = new Map();
+  const add = (date, key, v) => { let d = daily.get(date); if (!d) { d = {}; daily.set(date, d); } if (!d[key]) d[key] = { s: 0, n: 0 }; if (v != null) { d[key].s += v; d[key].n++; } };
+  let used = 0;
+  if (kind === 'asos') {
+    const tCol = findCol(h, x => /평균기온/.test(x));
+    const sCol = findCol(h, x => /최심신적설/.test(x) && !/시각/.test(x));
+    for (const r of rows.slice(1)) { const d = normDate(r[dateCol]); if (!d) continue; add(d.date, 'asos', 1); add(d.date, 'tsfc', tCol >= 0 ? num(r[tCol]) : null); add(d.date, 'snow', num(r[sCol])); used++; }
+  } else if (kind === 'buoy') {
+    const c = findCol(h, x => /평균/.test(x) && /수온/.test(x), x => /수온/.test(x) && !/최고|최저/.test(x), x => /수온/.test(x));
+    for (const r of rows.slice(1)) { const d = normDate(r[dateCol]); if (!d) continue; add(d.date, 'sst', num(r[c])); used++; }
+  } else {
+    const direct = findCol(h, x => /850/.test(x) && /기온/.test(x));
+    const pCol = findCol(h, x => /기압/.test(x), x => /hPa/i.test(x));
+    const tCol = findCol(h, x => /기온/.test(x) && !/이슬점|노점/.test(x));
+    const per = new Map(); // date -> { main: [09·21시 값], all: [그날 모든 값] }
+    for (const r of rows.slice(1)) {
+      const d = normDate(r[dateCol]); if (!d) continue;
+      if (direct >= 0) { add(d.date, 't850', num(r[direct])); used++; continue; }
+      const p = num(r[pCol]); if (p == null || Math.abs(p - 850) > 0.6) continue;
+      const v = num(r[tCol]); if (v == null) continue;
+      let e = per.get(d.date); if (!e) { e = { main: [], all: [] }; per.set(d.date, e); }
+      e.all.push(v); if (d.hour === 9 || d.hour === 21) e.main.push(v);
+    }
+    for (const [date, e] of per) { for (const v of (e.main.length ? e.main : e.all)) { add(date, 't850', v); used++; } }
+    if (!used) return { name, kind, station, error: '850hPa 기온 행을 찾지 못했습니다. 기압 850hPa이 포함되게 내려받았는지 확인하세요.' };
+  }
+  return { name, kind, station, daily, used };
+}
+
+function mergeTables(tables) {
+  const byDate = new Map();
+  const st = {};
+  for (const t of tables) {
+    if (t.error) continue;
+    st[t.kind] = t.station || st[t.kind];
+    for (const [date, d] of t.daily) {
+      let r = byDate.get(date); if (!r) { r = { date, sst: null, t850: null, tsfc: null, snow: null, _asos: false }; byDate.set(date, r); }
+      const avg = (k) => d[k] && d[k].n ? d[k].s / d[k].n : null;
+      if (t.kind === 'asos') { r._asos = true; r.tsfc = avg('tsfc'); const s = d.snow; r.snow = s && s.n ? s.s / s.n : 0; /* blank snow cell = no new snow */ }
+      if (t.kind === 'buoy') r.sst = avg('sst') != null ? Math.round(avg('sst') * 10) / 10 : null;
+      if (t.kind === 'upper') r.t850 = avg('t850') != null ? Math.round(avg('t850') * 10) / 10 : null;
+    }
+  }
+  const raw = [...byDate.values()].map(r => ({ date: r.date, sst: r.sst, t850: r.t850, tsfc: r.tsfc != null ? Math.round(r.tsfc * 10) / 10 : null, snow: r._asos ? r.snow : null }));
+  const mode = raw.some(r => r.t850 != null) ? '850' : 'sfc';
+  return { source: 'user', rows: finalize(raw, mode), mode, stations: st, files: tables.map(t => ({ name: t.name, kind: t.kind, error: t.error, station: t.station, used: t.used })) };
+}
+
+/* ---------- analysis ---------- */
+function analyse(data) {
+  const valid = data.rows.filter(r => r.g != null && r.snow != null);
+  const core = valid.filter(r => CORE.has(r.month));
+  const w = data.mode === '850' ? 5 : 2;
+  let bins = [];
+  if (core.length) {
+    const lo = Math.floor(Math.min(...core.map(r => r.g)) / w) * w;
+    const hi = Math.floor(Math.max(...core.map(r => r.g)) / w) * w + w;
+    for (let a = lo; a < hi; a += w) {
+      const days = core.filter(r => r.g >= a && r.g < a + w);
+      bins.push({ lo: a, hi: a + w, n: days.length, snowDays: days.filter(r => r.snow > 0).length, heavy: days.filter(r => r.snow >= 5).length, mean: days.length ? days.reduce((s, r) => s + r.snow, 0) / days.length : 0 });
+    }
+  }
+  const gs = core.map(r => r.g);
+  const q75 = quantile(gs, 0.75), q25 = quantile(gs, 0.25);
+  const top = core.filter(r => r.g >= q75), bot = core.filter(r => r.g <= q25);
+  const monthly = MONTHS.map(m => { const d = valid.filter(r => r.month === m); return { m, n: d.length, g: d.length ? d.reduce((s, r) => s + r.g, 0) / d.length : null, snowPct: pct(d.filter(r => r.snow > 0).length, d.length), mean: d.length ? d.reduce((s, r) => s + r.snow, 0) / d.length : null }; });
+  const seasons = [...new Set(data.rows.map(r => r.season))].sort();
+  const gAll = data.rows.filter(r => r.g != null).map(r => r.g);
+  const snowAll = data.rows.filter(r => r.snow != null).map(r => r.snow);
+  return { valid, core, w, bins, q75, q25, top, bot, rho: spearman(core.map(r => r.g), core.map(r => r.snow)), monthly, seasons,
+    gMin: gAll.length ? Math.floor(Math.min(...gAll) / 5) * 5 : 0, gMax: gAll.length ? Math.ceil(Math.max(...gAll) / 5) * 5 : 30,
+    sMax: Math.max(10, Math.ceil((snowAll.length ? Math.max(...snowAll) : 10) / 10) * 10) };
+}
+
+/* ---------- charts ---------- */
+function widthOf(node) { return Math.max(300, Math.round(node.clientWidth || 700)); }
+
+function winterChart(host, cap, rows, A, label) {
+  host.innerHTML = '';
+  const W = widthOf(host), H = 240, m = { l: 40, r: 40, t: 26, b: 26 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, n = rows.length;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${label} 해기차와 새로 쌓인 눈 그래프` });
+  const x = (i) => m.l + (i + 0.5) * pw / n;
+  const yg = (v) => m.t + ph * (1 - (v - A.gMin) / (A.gMax - A.gMin));
+  const ys = (v) => m.t + ph * (1 - v / A.sMax);
+  for (let v = A.gMin; v <= A.gMax; v += 5) { svg.append(el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: yg(v), y2: yg(v) })); svg.append(el('text', { x: m.l - 6, y: yg(v) + 4, 'text-anchor': 'end' }, v)); }
+  [0, A.sMax / 2, A.sMax].forEach(v => svg.append(el('text', { x: W - m.r + 6, y: ys(v) + 4 }, `${v}`)));
+  svg.append(el('text', { x: W - m.r + 6, y: 11 }, 'cm'));
+  svg.append(el('text', { x: m.l - 6, y: 11, 'text-anchor': 'end' }, '℃'));
+  rows.forEach((r, i) => { if (+r.date.slice(8) === 1) { svg.append(el('line', { class: 'axis', x1: x(i) - pw / n / 2, x2: x(i) - pw / n / 2, y1: H - m.b, y2: H - m.b + 5 })); svg.append(el('text', { x: x(i) + 2, y: H - 6 }, `${+r.date.slice(5, 7)}월`)); } });
+  svg.append(el('line', { class: 'axis', x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+  const bw = Math.max(1, pw / n * 0.8);
+  rows.forEach((r, i) => { if (r.snow > 0) { const v = Math.min(r.snow, A.sMax); svg.append(el('rect', { class: r.snow >= 5 ? 'c-heavy' : 'c-snow', x: x(i) - bw / 2, y: ys(v), width: bw, height: ys(0) - ys(v) })); } });
+  if (A.q75 != null) { svg.append(el('line', { class: 'c-th', x1: m.l, x2: W - m.r, y1: yg(A.q75), y2: yg(A.q75) })); }
+  let d = '', pen = false;
+  rows.forEach((r, i) => { if (r.g == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)} ${yg(r.g).toFixed(1)}`; pen = true; });
+  svg.append(el('path', { class: 'c-line', d }));
+  const cur = el('line', { class: 'c-cursor', x1: -10, x2: -10, y1: m.t, y2: H - m.b }); svg.append(cur);
+  const hit = el('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }); svg.append(hit);
+  const show = (ev) => {
+    const b = svg.getBoundingClientRect(); const px = (ev.clientX - b.left) * W / b.width;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - m.l) / pw * n))); const r = rows[i];
+    cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i));
+    cap.textContent = `${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · 해기차 ${r.g == null ? '관측값 없음' : fmt1(r.g) + '℃'} · 새로 쌓인 눈 ${r.snow == null ? '관측값 없음' : fmt1(r.snow) + ' cm'}`;
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+  host.append(svg);
+}
+
+function binChart(host, A) {
+  host.innerHTML = '';
+  const W = widthOf(host), H = 250, m = { l: 36, r: 10, t: 24, b: 48 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, n = A.bins.length || 1;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '해기차 구간별 눈 온 날 비율 막대그래프' });
+  const y = (v) => m.t + ph * (1 - v / 100);
+  [0, 25, 50, 75, 100].forEach(v => { svg.append(el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) })); svg.append(el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end' }, `${v}%`)); });
+  const gw = pw / n, bw = Math.min(34, gw * 0.34);
+  A.bins.forEach((b, i) => {
+    const cx = m.l + gw * (i + 0.5), lack = b.n < 10;
+    const p1 = pct(b.snowDays, b.n), p2 = pct(b.heavy, b.n);
+    const g = el('g', lack ? { class: 'c-lack' } : {});
+    g.append(el('rect', { class: 'c-snow', x: cx - bw - 2, y: y(p1), width: bw, height: y(0) - y(p1) }));
+    g.append(el('rect', { class: 'c-heavy', x: cx + 2, y: y(p2), width: bw, height: y(0) - y(p2) }));
+    svg.append(g);
+    if (b.n) svg.append(el('text', { class: 't-strong', x: cx - bw / 2 - 2, y: y(p1) - 5, 'text-anchor': 'middle' }, `${p1}`));
+    svg.append(el('text', { class: 't-strong', x: cx, y: H - m.b + 16, 'text-anchor': 'middle' }, `${b.lo}~${b.hi}℃`));
+    svg.append(el('text', { class: lack ? 't-warn' : '', x: cx, y: H - m.b + 32, 'text-anchor': 'middle' }, lack ? `${b.n}일·자료 부족` : `${b.n}일`));
+  });
+  svg.append(el('line', { class: 'axis', x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
+  host.append(svg);
+}
+
+function monthChart(host, A) {
+  host.innerHTML = '';
+  const W = widthOf(host), H = 230, m = { l: 40, r: 40, t: 18, b: 30 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, n = A.monthly.length;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '달별 평균 해기차와 눈 온 날 비율' });
+  const yp = (v) => m.t + ph * (1 - v / 100);
+  const gs = A.monthly.filter(x => x.g != null).map(x => x.g);
+  const g0 = gs.length ? Math.floor(Math.min(...gs) / 5) * 5 - 5 : 0, g1 = gs.length ? Math.ceil(Math.max(...gs) / 5) * 5 : 30;
+  const yg = (v) => m.t + ph * (1 - (v - g0) / (g1 - g0));
+  [0, 50, 100].forEach(v => { svg.append(el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: yp(v), y2: yp(v) })); svg.append(el('text', { x: m.l - 6, y: yp(v) + 4, 'text-anchor': 'end' }, `${v}%`)); });
+  [g0, (g0 + g1) / 2, g1].forEach(v => svg.append(el('text', { x: W - m.r + 6, y: yg(v) + 4 }, `${v}℃`)));
+  const gw = pw / n, bw = Math.min(52, gw * 0.5);
+  let d = '';
+  A.monthly.forEach((mo, i) => {
+    const cx = m.l + gw * (i + 0.5);
+    svg.append(el('rect', { class: 'c-snow', x: cx - bw / 2, y: yp(mo.snowPct), width: bw, height: yp(0) - yp(mo.snowPct) }));
+    svg.append(el('text', { class: 't-strong', x: cx, y: yp(mo.snowPct) - 5, 'text-anchor': 'middle' }, `${mo.snowPct}%`));
+    svg.append(el('text', { class: 't-strong', x: cx, y: H - 8, 'text-anchor': 'middle' }, `${mo.m}월`));
+    if (mo.g != null) d += `${d ? 'L' : 'M'}${cx} ${yg(mo.g)}`;
+  });
+  svg.append(el('path', { class: 'c-line', d }));
+  A.monthly.forEach((mo, i) => { if (mo.g != null) { const cx = m.l + gw * (i + 0.5); svg.append(el('circle', { class: 'c-dot', cx, cy: yg(mo.g), r: 5 })); } });
+  svg.append(el('line', { class: 'axis', x1: m.l, x2: W - m.r, y1: yp(0), y2: yp(0) }));
+  host.append(svg);
+}
+
+/* ---------- render ---------- */
+let DATA = null, A = null;
+function render() {
+  A = analyse(DATA);
+  const isDemo = DATA.source === 'demo';
+  const unit = DATA.mode === '850' ? '' : ' (간이)';
+  // headline
+  const ts = A.top.filter(r => r.snow > 0).length, bs = A.bot.filter(r => r.snow > 0).length;
+  const big = (f) => f.kind === 'almost' ? '<span class="word">거의 매번</span>' : f.kind === 'rare' ? '<span class="word">거의 없음</span>' : `${f.k}<small> / 10일</small>`;
+  const fh = freq(ts, A.top.length), fc = freq(bs, A.bot.length);
+  $('hotBig').innerHTML = big(fh);
+  $('coldBig').innerHTML = big(fc);
+  $('hotLabel').textContent = `해기차가 가장 컸던 날 (전체의 1/4, ${fmt1(A.q75)}℃ 이상)${unit}`;
+  $('coldLabel').textContent = `해기차가 가장 작았던 날 (전체의 1/4, ${fmt1(A.q25)}℃ 이하)${unit}`;
+  $('hotDetail').textContent = `${A.top.length}일 중 ${ts}일(${fh.p}%) 눈이 왔고, 5 cm 이상은 ${A.top.filter(r => r.snow >= 5).length}일입니다.`;
+  $('coldDetail').textContent = `${A.bot.length}일 중 ${bs}일(${fc.p}%) 눈이 왔고, 5 cm 이상은 ${A.bot.filter(r => r.snow >= 5).length}일입니다.`;
+  const diff = fh.p - fc.p, rel = A.top.length > 0 && diff >= 10;
+  const basis = '';
+  $('keyConclusion').textContent = !A.top.length ? '' : diff >= 20
+    ? `과거 ${A.seasons.length}번의 겨울 기록에서는 해기차가 큰 날 눈 온 날의 비율(${fh.p}%)이 해기차가 작은 날(${fc.p}%)보다 크게 높았습니다.${basis}`
+    : diff >= 10
+    ? `과거 ${A.seasons.length}번의 겨울 기록에서는 해기차가 큰 날 눈 온 날의 비율(${fh.p}%)이 해기차가 작은 날(${fc.p}%)보다 조금 높았습니다.${basis}`
+    : `과거 ${A.seasons.length}번의 겨울 기록에서는 해기차가 큰 날(${fh.p}%)과 작은 날(${fc.p}%)의 눈 온 날 비율에 뚜렷한 차이가 없었습니다.${basis}`;
+  $('keyIntro').textContent = `${A.seasons.length}번의 겨울 가운데 한겨울(12~2월) ${A.core.length}일을 해기차 크기에 따라 나누어 보았습니다. 10일 중 며칠꼴로 눈이 왔는지 셌습니다.`;
+  // slider: one step = one range
+  const sl = $('gSlider');
+  if (A.bins.length) {
+    sl.min = 0; sl.max = A.bins.length - 1;
+    if (!sl.dataset.touched) { const qi = A.bins.findIndex(b => A.q75 >= b.lo && A.q75 < b.hi); sl.value = qi >= 0 ? qi : 0; }
+    if (+sl.value > A.bins.length - 1) sl.value = A.bins.length - 1;
+    const gmax = Math.max(...A.core.map(r => r.g));
+    $('tryGuide').textContent = `한겨울에는 날의 절반이 해기차 ${Math.round(A.q25)}~${Math.round(A.q75)}℃ 사이였고, 가장 컸던 날은 ${Math.round(gmax)}℃였습니다${unit}. 해기차가 크다는 것은 대개 아주 찬 공기가 내려온 날이라는 뜻입니다. 이 화면은 오늘의 해기차를 알려 주지 않으니, 한파 소식이 있을 때 참고하세요.`;
+  }
+  updateTry();
+  // charts
+  binChart($('binChart'), A);
+  const best = A.bins.filter(b => b.n >= 10).sort((a, b) => b.lo - a.lo)[0];
+  $('binCap').textContent = best ? `날 수가 10일 이상인 구간 가운데 해기차가 가장 큰 구간(${best.lo}~${best.hi}℃)에서는 ${best.n}일 중 ${best.snowDays}일(${pct(best.snowDays, best.n)}%) 눈이 왔습니다.` : '';
+  monthChart($('monthChart'), A);
+  const peak = [...A.monthly].filter(x => x.n).sort((a, b) => b.snowPct - a.snowPct)[0];
+  const gpeak = [...A.monthly].filter(x => x.g != null).sort((a, b) => b.g - a.g)[0];
+  $('monthCap').textContent = peak && gpeak ? `눈 온 날이 가장 잦은 달은 ${peak.m}월(${peak.snowPct}%), 평균 해기차가 가장 큰 달은 ${gpeak.m}월(${fmt1(gpeak.g)}℃)입니다.` : '';
+  $('thLegend').textContent = A.q75 != null ? `해기차가 큰 날 기준 (${fmt1(A.q75)}℃, 한겨울 상위 1/4)` : '해기차가 큰 날 기준';
+  const wrap = $('winters'); wrap.innerHTML = '';
+  A.seasons.forEach(s => {
+    const rows = DATA.rows.filter(r => r.season === s);
+    const box = document.createElement('div'); box.className = 'chart';
+    const sd = rows.filter(r => r.snow > 0).length, tot = rows.reduce((a, r) => a + (r.snow || 0), 0);
+    box.innerHTML = `<div class="ctitle"><span>${seasonLabel(s)}</span><span class="muted small">눈 온 날 ${sd}일 · 새로 쌓인 눈 합 ${Math.round(tot)} cm</span></div><div class="plot"></div><div class="cap">그래프를 누르면 그날 값이 여기에 나옵니다.</div>`;
+    wrap.append(box);
+    winterChart(box.querySelector('.plot'), box.querySelector('.cap'), rows, A, seasonLabel(s));
+  });
+  // request
+  const months = peak ? `${peak.m}월` : '한겨울';
+  $('askText').textContent = (rel
+    ? `기록에서 눈이 가장 자주 온 달은 ${months}이었고, 해기차가 큰 날 눈이 더 자주 왔습니다. 한겨울(12~2월)에 한파 소식이 들리면 이런 날일 수 있으니 아래를 미리 준비해 주세요.`
+    : `기록에서 눈이 가장 자주 온 달은 ${months}이었습니다. 해기차와 눈의 관계는 뚜렷하지 않았지만, 눈이 잦은 한겨울(12~2월)에는 아래를 미리 준비해 주세요.`) + basis;
+  // demo tags on every chart title
+  // cautions + footer
+  $('footer').textContent = isDemo ? '' : '자료: 기상청 기상자료개방포털 (종관기상관측, 해양기상부이, 고층기상관측)';
+  $('footer').hidden = isDemo;
+  const up = DATA.stations.upper;
+  $('cautionStation').textContent = DATA.mode === '850'
+    ? `울릉도에는 상공 기온을 재는 관측이 없어 ${up || '가까운 고층 관측소'}의 850hPa 기온을 썼습니다. 울릉도 위 공기와는 조금 다를 수 있습니다.`
+    : '상공(850hPa) 기온 자료가 없어 울릉도 지상 기온으로 계산한 간이 해기차입니다. 실제 해기차보다 작게 나오고 관계가 흐리게 보일 수 있습니다.';
+  renderMaker();
+}
+
+function updateTry() {
+  const sl = $('gSlider');
+  const b = A && A.bins[+sl.value];
+  const dots = $('tryDots'); dots.innerHTML = '';
+  $('gVal').textContent = b ? `${b.lo}~${b.hi}℃` : '–';
+  sl.setAttribute('aria-valuetext', b ? `해기차 ${b.lo}에서 ${b.hi}도` : '자료 없음');
+  if (!b || !b.n) { $('tryHead').textContent = '이 범위였던 날은 기록에 없습니다.'; $('tryBody').innerHTML = '<span class="pill lack">자료 부족</span>'; return; }
+  if (b.n < 10) {
+    $('tryHead').textContent = `이 범위의 날은 ${b.n}일뿐이라 비율을 말하기 어렵습니다`;
+    $('tryBody').innerHTML = `해기차가 ${b.lo}~${b.hi}℃였던 날은 과거 한겨울에 <strong class="num">${b.n}일</strong> 있었고, 그중 <strong class="num">${b.snowDays}일</strong> 눈이 왔으며 5 cm 이상 온 날은 <strong class="num">${b.heavy}일</strong>입니다. <span class="pill lack">자료 부족 · 10일 미만</span>`;
+    return;
+  }
+  const f = freq(b.snowDays, b.n);
+  for (let i = 0; i < 10; i++) { const s = document.createElement('span'); if (i < f.k) s.className = 'on'; dots.append(s); }
+  $('tryHead').innerHTML = f.kind === 'almost' ? `<span class="hl">거의 매번</span> 눈이 왔습니다 (${f.p}%)`
+    : f.kind === 'rare' ? `눈 온 날이 <span class="hl">거의 없었습니다</span> (${f.p}%)`
+    : f.kind === 'zero' ? `이 범위였던 날에는 눈이 온 날이 없었습니다 (0%)`
+    : `10일 중 <span class="hl">${f.k}일</span>${f.kind === 'k' ? '꼴로' : ''} 눈이 왔습니다 (${f.p}%)`;
+  $('tryBody').innerHTML = `해기차가 ${b.lo}~${b.hi}℃였던 날은 과거 한겨울에 <strong class="num">${b.n}일</strong> 있었습니다. 그중 <strong class="num">${b.snowDays}일</strong>(${pct(b.snowDays, b.n)}%) 눈이 왔고, 5 cm 이상 온 날은 <strong class="num">${b.heavy}일</strong>(${pct(b.heavy, b.n)}%)입니다. 하루 평균 ${fmt1(b.mean)} cm가 새로 쌓였습니다.` + (b.n < 10 ? ' <span class="pill lack">자료 부족 · 10일 미만이라 참고만 하세요</span>' : '');
+}
+
+function renderMaker() {
+  const all = DATA.rows.length, ok = A.valid.length;
+  const noG = DATA.rows.filter(r => r.g == null).length, noSnow = DATA.rows.filter(r => r.snow == null).length;
+  const st = DATA.stations;
+  $('summary').innerHTML = `
+    <div>자료: <strong>${DATA.source === 'demo' ? '수업 예시용 자료' : '불러온 기상청 자료'}</strong> · 해기차 계산: <strong>${DATA.mode === '850' ? '수온 − 850hPa 기온' : '간이 (수온 − 지상 일평균기온)'}</strong></div>
+    <div>지점: ASOS ${esc(st.asos || '–')} · 부이 ${esc(st.buoy || '–')} · 고층 ${esc(st.upper || '–')}</div>
+    <div class="num">전체 ${all}일 / 분석 ${ok}일 / 제외 ${all - ok}일 (해기차 계산 불가 ${noG}일, 적설 관측 행 없음 ${noSnow}일)</div>
+    <div class="num">12~2월 분석일 ${A.core.length}일 · 스피어만 ρ = ${A.rho == null ? '–' : A.rho.toFixed(3)} · 상위 1/4 기준 ${fmt1(A.q75)}℃ · 하위 1/4 기준 ${fmt1(A.q25)}℃</div>`;
+  $('binTable').innerHTML = `<thead><tr><th>해기차 구간</th><th>날 수</th><th>눈 온 날</th><th>비율</th><th>5 cm 이상</th><th>비율</th><th>평균 신적설</th></tr></thead><tbody>` +
+    A.bins.map(b => `<tr><td>${b.lo}~${b.hi}℃${b.n < 10 ? ' (자료 부족)' : ''}</td><td>${b.n}</td><td>${b.snowDays}</td><td>${pct(b.snowDays, b.n)}%</td><td>${b.heavy}</td><td>${pct(b.heavy, b.n)}%</td><td>${fmt1(b.mean)} cm</td></tr>`).join('') + '</tbody>';
+  $('mergedText').value = '날짜,겨울,수온(℃),850hPa기온(℃),지상평균기온(℃),해기차(℃),일최심신적설(cm)\n' +
+    DATA.rows.map(r => [r.date, seasonLabel(r.season), r.sst ?? '', r.t850 ?? '', r.tsfc ?? '', r.g ?? '', r.snow ?? ''].join(',')).join('\n');
+}
+
+/* ---------- file loading ---------- */
+async function loadFiles(list) {
+  const files = [...list].filter(f => /\.csv$/i.test(f.name) || f.type === 'text/csv');
+  if (!files.length) { $('status').innerHTML = '<div class="err">CSV 파일이 아닙니다.</div>'; return; }
+  const tables = [];
+  for (const f of files) { try { tables.push(readTable(f.name, decode(await f.arrayBuffer()))); } catch (e) { tables.push({ name: f.name, error: '파일을 읽지 못했습니다.' }); } }
+  const kinds = { asos: 'ASOS 일자료', buoy: '해양기상부이', upper: '고층(850hPa)' };
+  const lines = tables.map(t => t.error ? `<div class="err">${esc(t.name)}: ${esc(t.error)}</div>` : `<div>${esc(t.name)} → ${kinds[t.kind]}${t.station ? ' · ' + esc(t.station) : ''} · ${t.used}행</div>`);
+  const got = new Set(tables.filter(t => !t.error).map(t => t.kind));
+  const missing = [];
+  if (!got.has('asos')) missing.push('ASOS 일자료(적설)');
+  if (!got.has('buoy')) missing.push('해양기상부이(수온)');
+  if (missing.length) { $('status').innerHTML = lines.join('') + `<div class="err">아직 필요한 자료: ${missing.join(', ')}. 함께 넣어 주세요.</div>`; return; }
+  if (!got.has('upper')) lines.push('<div class="err">고층(850hPa) 자료가 없어 지상 기온으로 간이 해기차를 계산합니다.</div>');
+  DATA = mergeTables(tables);
+  $('status').innerHTML = lines.join('') + '<div><strong>반영했습니다.</strong> 위쪽 화면이 실제 자료로 바뀌었습니다.</div>';
+  render();
+}
+$('fileInput').addEventListener('change', (e) => { loadFiles(e.target.files); e.target.value = ''; });
+const drop = $('drop');
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); loadFiles(e.dataTransfer.files); });
+$('resetBtn').addEventListener('click', () => { DATA = makeDemo(); $('status').textContent = '예시 자료로 되돌렸습니다.'; render(); });
+$('gSlider').addEventListener('input', () => { $('gSlider').dataset.touched = '1'; updateTry(); });
+$('copyBtn').addEventListener('click', () => {
+  const ta = $('mergedText');
+  const fallback = () => { ta.focus(); ta.select(); $('copyMsg').textContent = '선택했습니다. Ctrl+C(⌘+C)로 복사하세요.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => { $('copyMsg').textContent = '복사했습니다.'; }, fallback); else fallback();
+});
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 200); });
+
+DATA = makeDemo();
+render();
+})();
+</script>
+
+</body></html>
