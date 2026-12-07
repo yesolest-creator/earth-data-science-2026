@@ -270,10 +270,12 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
 
   /* ---------- 그리기 ---------- */
 
+  /* 폴더 주소(sst-01/)가 아니라 파일 주소(sst-01/index.html)를 쓴다.
+     이 배포에서는 폴더 주소가 index.html 로 풀리지 않고 그대로 내려받아진다. */
   function href(folder){
     return LINK_MODE === 'wrap'
       ? 'view.html?id=' + encodeURIComponent(folder)
-      : encodeURIComponent(folder) + '/';
+      : encodeURIComponent(folder) + '/index.html';
   }
 
   function card(item){
