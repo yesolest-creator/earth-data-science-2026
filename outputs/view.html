@@ -78,6 +78,39 @@ body.hidebar .bar{display:none;}
 .bar .hide{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.14);font-weight:500;}
 .bar .hide:hover{color:var(--white);}
 
+
+/* 좋아요 */
+.bar .heart{
+  display:inline-flex;align-items:center;gap:6px;
+  border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.88);font-weight:600;
+}
+.bar .heart[hidden]{display:none;}
+.bar .heart:hover:not(:disabled){background:rgba(178,90,80,.26);border-color:rgba(236,160,150,.6);color:#fff;}
+.bar .heart.on{background:rgba(178,90,80,.30);border-color:rgba(236,160,150,.65);color:#fff;}
+.bar .heart .hn{font-family:var(--font-mono);font-size:11.5px;}
+
+.pwpop{
+  position:absolute;top:calc(var(--bar) + 8px);right:12px;z-index:60;
+  width:280px;padding:14px 16px;
+  background:var(--white);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 30px rgba(44,54,63,.22);
+}
+.pwpop[hidden]{display:none;}
+.pwpop form{display:flex;gap:6px;}
+.pwpop input{
+  flex:1;min-width:0;font-family:var(--font-body);font-size:13.5px;color:var(--abyss);
+  background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:8px 11px;
+}
+.pwpop input:focus{outline:none;border-color:var(--tide);background:var(--white);}
+.pwpop button{
+  flex:none;font-family:var(--font-body);font-size:13.5px;font-weight:600;
+  color:var(--white);background:var(--abyss);border:1px solid var(--abyss);
+  border-radius:7px;padding:8px 13px;cursor:pointer;
+}
+.pwpop button:hover{background:var(--deep);}
+.pwpop .pwmsg{margin:9px 0 0;font-size:12.5px;line-height:1.6;color:var(--slate);}
+.pwpop .pwmsg.err{color:var(--alert);}
+
 /* 숨겼을 때 남는 손잡이 */
 .handle{
   display:none;position:fixed;left:12px;top:12px;z-index:50;
@@ -136,9 +169,19 @@ body.hidebar .handle{display:inline-flex;}
     <button type="button" id="prev" disabled>‹ 이전</button>
     <span class="pos" id="pos"></span>
     <button type="button" id="next" disabled>다음 ›</button>
+    <button type="button" class="heart" id="heart" hidden><span class="hi">♥</span><span class="hn">0</span></button>
     <button type="button" class="hide" id="hide" title="이 메뉴 줄을 숨깁니다. 작품은 닫히지 않습니다."><span class="w">메뉴&nbsp;</span>숨기기</button>
   </div>
 </header>
+
+<div class="pwpop" id="pwpop" hidden>
+  <form id="pwform">
+    <label class="sr-only" for="pw">좋아요 비밀번호</label>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
+    <button type="submit">확인</button>
+  </form>
+  <p class="pwmsg" id="pwmsg">좋아요를 누르려면 비밀번호가 필요합니다.</p>
+</div>
 
 <button type="button" class="handle" id="handle">☰&nbsp;메뉴 보기</button>
 
@@ -147,6 +190,7 @@ body.hidebar .handle{display:inline-flex;}
   <div class="msg" id="msg"></div>
 </div>
 
+<script src="common.js"></script>
 <script>
 (function(){
   'use strict';
@@ -157,58 +201,17 @@ body.hidebar .handle{display:inline-flex;}
     loading:document.getElementById('loading'), pos:document.getElementById('pos'),
     prev:document.getElementById('prev'), next:document.getElementById('next'),
     hide:document.getElementById('hide'), handle:document.getElementById('handle'),
-    frame:document.getElementById('frame'), msg:document.getElementById('msg')
+    frame:document.getElementById('frame'), msg:document.getElementById('msg'),
+    heart:document.getElementById('heart'), pwpop:document.getElementById('pwpop'),
+    pwform:document.getElementById('pwform'), pw:document.getElementById('pw'),
+    pwmsg:document.getElementById('pwmsg')
   };
+  var C = window.GalleryCommon;
+  var Likes = C.Likes;
 
   var q = new URLSearchParams(location.search);
   var curId = q.get('id') || '';
   var curGroup = q.get('g') || '';
-
-  /* ---------- 갤러리와 똑같은 순서를 다시 만든다 ----------
-     같은 세션 시드를 쓰고, 그룹·주제를 같은 차례로 훑으며 같은 난수를
-     같은 횟수만큼 뽑아야 순서가 일치한다. 아래 로직은 index.html 과
-     한 글자도 다르면 안 된다. ----------------------------------- */
-
-  function seed(){
-    var k='gallery_seed', v=null;
-    try{ v=sessionStorage.getItem(k); }catch(e){}
-    if(!v){ v=String(Math.floor(Math.random()*2147483647)); try{ sessionStorage.setItem(k,v); }catch(e){} }
-    return Number(v)>>>0;
-  }
-  function mulberry32(a){
-    return function(){
-      a|=0; a=a+0x6D2B79F5|0;
-      var t=Math.imul(a^a>>>15,1|a);
-      t=t+Math.imul(t^t>>>7,61|t)^t;
-      return ((t^t>>>14)>>>0)/4294967296;
-    };
-  }
-  function shuffle(arr,rnd){
-    var a=arr.slice();
-    for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
-    return a;
-  }
-
-  /** 그룹 id → 그 그룹 안의 작품 순서(배열) */
-  function buildOrder(m){
-    var rnd = mulberry32(seed());
-    var byTopic = {};
-    m.items.forEach(function(it){ (byTopic[it.topic]=byTopic[it.topic]||[]).push(it); });
-
-    var out = {};
-    m.groups.forEach(function(g){
-      var total = g.topics.reduce(function(s,t){ return s+((byTopic[t]||[]).length); },0);
-      if (total === 0) return;                      // 갤러리와 같은 건너뛰기
-      var list = [];
-      g.topics.forEach(function(code){
-        var items = byTopic[code];
-        if (!items || !items.length) return;        // 갤러리와 같은 건너뛰기
-        shuffle(items, rnd).forEach(function(it){ list.push(it); });
-      });
-      out[g.id] = list;
-    });
-    return out;
-  }
 
   function show(html){ el.msg.innerHTML = html; el.msg.classList.add('on'); }
 
@@ -221,6 +224,72 @@ body.hidebar .handle{display:inline-flex;}
   el.hide.addEventListener('click', function(){ setHidden(true); });
   el.handle.addEventListener('click', function(){ setHidden(false); });
 
+  /* ---------- 좋아요 ---------- */
+
+  function paintHeart(id){
+    if(!Likes.enabled) return;
+    el.heart.hidden = false;
+    el.heart.querySelector('.hn').textContent = Likes.countOf(id);
+    el.heart.classList.toggle('on', Likes.alreadyLiked(id));
+    el.heart.title = Likes.unlocked()
+      ? (Likes.alreadyLiked(id) ? '이미 눌렀습니다' : '이 작품에 좋아요')
+      : '좋아요를 누르려면 비밀번호가 필요합니다';
+  }
+
+  function pwsay(msg, err){
+    el.pwmsg.textContent = msg;
+    el.pwmsg.className = 'pwmsg' + (err ? ' err' : '');
+  }
+
+  function setupLikes(id){
+    if(!Likes.enabled) return;
+    paintHeart(id);
+
+    el.heart.addEventListener('click', function(){
+      if(!Likes.unlocked()){
+        el.pwpop.hidden = false;
+        pwsay('좋아요를 누르려면 비밀번호가 필요합니다.', false);
+        el.pw.focus();
+        return;
+      }
+      Likes.like(id).then(function(r){
+        paintHeart(id);
+        if(!r.ok && r.reason !== 'already'){
+          el.pwpop.hidden = false;
+          pwsay(Likes.message(r.reason), true);
+          if(r.reason === 'bad_token') el.pw.focus();
+        }
+      });
+    });
+
+    el.pwform.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var v = el.pw.value.trim();
+      if(!v) return;
+      pwsay('확인 중…', false);
+      Likes.unlock(v).then(function(r){
+        if(r.ok){
+          el.pw.value = '';
+          el.pwpop.hidden = true;
+          paintHeart(id);
+        } else {
+          pwsay(Likes.message(r.reason), true);
+        }
+      });
+    });
+
+    // 바깥을 누르면 비밀번호 칸을 닫는다
+    document.addEventListener('click', function(e){
+      if(el.pwpop.hidden) return;
+      if(el.pwpop.contains(e.target) || el.heart.contains(e.target)) return;
+      el.pwpop.hidden = true;
+    });
+
+    Likes.onChange(function(){ paintHeart(id); });
+    Likes.refresh();
+    Likes.startPolling(30);
+  }
+
   /* ---------- 시작 ---------- */
   if(!curId){
     el.title.textContent = '';
@@ -232,6 +301,8 @@ body.hidebar .handle{display:inline-flex;}
   // 작품은 먼저 띄운다. 목록을 못 읽어도 보는 데는 지장이 없어야 한다.
   el.frame.src = encodeURIComponent(curId) + '/index.html';
   el.frame.addEventListener('load', function(){ el.loading.hidden = true; });
+
+  setupLikes(curId);
 
   fetch('manifest.json', { cache:'no-store' })
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
@@ -254,8 +325,7 @@ body.hidebar .handle{display:inline-flex;}
         m.groups.forEach(function(g){ if(g.topics.indexOf(item.topic) !== -1) gid = g.id; });
       }
 
-      var order = buildOrder(m);
-      var list = order[gid] || [];
+      var list = C.buildOrder(m).byGroup[gid] || [];
       var idx = -1;
       for(var k=0;k<list.length;k++){ if(list[k].folder===curId){ idx=k; break; } }
       if(idx === -1) return;
@@ -285,6 +355,7 @@ body.hidebar .handle{display:inline-flex;}
       // 화살표 키 (초점이 작품 안에 있으면 작품이 먼저 가져간다)
       document.addEventListener('keydown', function(e){
         if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey) return;
+        if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
         if(e.key==='ArrowLeft' && idx>0) go(idx-1);
         if(e.key==='ArrowRight' && idx<list.length-1) go(idx+1);
       });

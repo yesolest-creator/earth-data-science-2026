@@ -132,6 +132,41 @@ main{padding-bottom:80px;}
 }
 .galcard:hover .gc-go{color:var(--abyss);}
 
+
+/* 좋아요 */
+.heart{
+  display:inline-flex;align-items:center;gap:5px;margin-right:auto;
+  font-family:var(--font-body);font-size:12.5px;font-weight:600;line-height:1.4;
+  color:var(--mist);background:transparent;border:1px solid var(--line);
+  border-radius:14px;padding:3px 10px;cursor:pointer;
+  transition:color .15s ease,border-color .15s ease,background .15s ease;
+}
+.heart:hover{color:var(--alert);border-color:rgba(178,90,80,.55);background:rgba(178,90,80,.07);}
+.heart.on{color:var(--alert);border-color:rgba(178,90,80,.5);background:rgba(178,90,80,.10);}
+.heart.locked{cursor:default;}
+.heart.locked:hover{color:var(--mist);border-color:var(--line);background:transparent;}
+.heart .hn{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.02em;}
+
+.unlock{display:flex;align-items:center;gap:7px;flex:none;}
+.unlock[hidden]{display:none;}
+.unlock button{
+  font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--slate);
+  background:var(--white);border:1px solid var(--line);border-radius:8px;
+  padding:8px 13px;cursor:pointer;white-space:nowrap;
+  transition:border-color .15s ease,color .15s ease;
+}
+.unlock button:hover{border-color:var(--tide);color:var(--abyss);}
+.unlock input{
+  width:116px;font-family:var(--font-body);font-size:13.5px;color:var(--abyss);
+  background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 11px;
+}
+.unlock input:focus{outline:none;border-color:var(--tide);box-shadow:0 0 0 3px rgba(147,190,213,.24);}
+.unlock form{display:flex;gap:6px;align-items:center;}
+.unlock form[hidden]{display:none;}
+.unlock .ustate{font-size:12.5px;color:var(--slate);white-space:nowrap;}
+.unlock .ustate.err{color:var(--alert);}
+.unlock .ustate.ok{color:#2F6079;}
+
 /* 상태 표시 */
 .state{
   display:grid;place-items:center;min-height:220px;padding:40px 24px;margin-top:40px;
@@ -186,6 +221,15 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
       <input type="search" id="q" placeholder="제목으로 찾기" autocomplete="off">
       <button class="clear" id="clear" type="button" aria-label="검색어 지우기">×</button>
     </div>
+    <div class="unlock" id="unlock" hidden>
+      <button type="button" id="unlockBtn">좋아요 켜기</button>
+      <form id="pwform" hidden>
+        <label class="sr-only" for="pw">좋아요 비밀번호</label>
+        <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
+        <button type="submit">확인</button>
+      </form>
+      <span class="ustate" id="ustate"></span>
+    </div>
     <p class="searchnote" id="searchnote" hidden></p>
   </div>
 </div>
@@ -213,6 +257,7 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
   </footer>
 </main>
 
+<script src="common.js"></script>
 <script>
 (function(){
   'use strict';
@@ -234,40 +279,18 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     loading:  document.getElementById('loading'),
     empty:    document.getElementById('empty'),
     failed:   document.getElementById('failed'),
-    genline:  document.getElementById('genline')
+    genline:  document.getElementById('genline'),
+    unlock:   document.getElementById('unlock'),
+    unlockBtn:document.getElementById('unlockBtn'),
+    pwform:   document.getElementById('pwform'),
+    pw:       document.getElementById('pw'),
+    ustate:   document.getElementById('ustate')
   };
 
   var state = { active: 'all', query: '' };
 
-  /* ---------- 섞기: 사람마다 다르되, 한 사람에게는 계속 같은 순서 ---------- */
-
-  function seed(){
-    var k = 'gallery_seed', v = null;
-    try { v = sessionStorage.getItem(k); } catch(e){}
-    if (!v) {
-      v = String(Math.floor(Math.random() * 2147483647));
-      try { sessionStorage.setItem(k, v); } catch(e){}
-    }
-    return Number(v) >>> 0;
-  }
-
-  function mulberry32(a){
-    return function(){
-      a |= 0; a = a + 0x6D2B79F5 | 0;
-      var t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
-
-  function shuffle(arr, rnd){
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--){
-      var j = Math.floor(rnd() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
+  var C = window.GalleryCommon;
+  var Likes = C.Likes;
 
   /* ---------- 그리기 ---------- */
 
@@ -290,29 +313,39 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     h.className = 'gc-title';
     h.textContent = item.title || '(제목 없음)';
 
-    var g = document.createElement('span');
-    g.className = 'gc-go';
-    g.textContent = '열기 →';
+    var meta = document.createElement('span');
+    meta.className = 'gc-go';
 
-    a.appendChild(h); a.appendChild(g);
+    if (Likes.enabled){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'heart';
+      b.dataset.folder = item.folder;
+      var hi = document.createElement('span'); hi.className = 'hi'; hi.textContent = '\u2665';
+      var hn = document.createElement('span'); hn.className = 'hn'; hn.textContent = '0';
+      b.appendChild(hi); b.appendChild(hn);
+      b.addEventListener('click', function(ev){
+        ev.preventDefault();          // 카드 링크를 따라가지 않는다
+        ev.stopPropagation();
+        press(item.folder);
+      });
+      meta.appendChild(b);
+    }
+
+    var go = document.createElement('span');
+    go.textContent = '열기 \u2192';
+    meta.appendChild(go);
+
+    a.appendChild(h); a.appendChild(meta);
     return a;
   }
 
   function render(m){
-    var rnd = mulberry32(seed());
-
-    // 주제별로 모으기
-    var byTopic = {};
-    m.items.forEach(function(it){
-      (byTopic[it.topic] = byTopic[it.topic] || []).push(it);
-    });
+    var ord = C.buildOrder(m);
 
     // 탭
     var tabs = [{ id:'all', label:'전체', n:m.items.length }];
-    m.groups.forEach(function(g){
-      var n = g.topics.reduce(function(s,t){ return s + ((byTopic[t]||[]).length); }, 0);
-      if (n > 0) tabs.push({ id:g.id, label:g.label, n:n });
-    });
+    ord.groups.forEach(function(x){ tabs.push({ id:x.group.id, label:x.group.label, n:x.total }); });
 
     tabs.forEach(function(t){
       var b = document.createElement('button');
@@ -320,7 +353,6 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(t.id === 'all'));
       b.dataset.group = t.id;
-      b.innerHTML = '';
       b.appendChild(document.createTextNode(t.label));
       var n = document.createElement('span');
       n.className = 'n'; n.textContent = t.n;
@@ -336,42 +368,34 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     });
 
     // 그룹 → 주제 → 카드
-    m.groups.forEach(function(g){
-      var total = g.topics.reduce(function(s,t){ return s + ((byTopic[t]||[]).length); }, 0);
-      if (total === 0) return;
-
+    ord.groups.forEach(function(x){
       var sec = document.createElement('section');
       sec.className = 'groupsec';
-      sec.dataset.group = g.id;
+      sec.dataset.group = x.group.id;
 
       var head = document.createElement('div');
       head.className = 'grouphead';
-      var h2 = document.createElement('h2'); h2.textContent = g.label;
-      var gn = document.createElement('span'); gn.className = 'gh-n'; gn.textContent = total + '개';
+      var h2 = document.createElement('h2'); h2.textContent = x.group.label;
+      var gn = document.createElement('span'); gn.className = 'gh-n'; gn.textContent = x.total + '개';
       head.appendChild(h2); head.appendChild(gn);
       sec.appendChild(head);
 
-      g.topics.forEach(function(code){
-        var list = byTopic[code];
-        if (!list || !list.length) return;
-
+      x.topics.forEach(function(t){
         var block = document.createElement('div');
         block.className = 'topicblock';
-        block.dataset.topic = code;
+        block.dataset.topic = t.code;
 
         var h3 = document.createElement('h3');
         h3.className = 'topichead';
-        h3.appendChild(document.createTextNode(m.topics[code] || code));
+        h3.appendChild(document.createTextNode(t.label));
         var tn = document.createElement('span');
-        tn.className = 'th-n'; tn.textContent = list.length + '개';
+        tn.className = 'th-n'; tn.textContent = t.items.length + '개';
         h3.appendChild(tn);
         block.appendChild(h3);
 
         var grid = document.createElement('div');
         grid.className = 'galgrid';
-        shuffle(list, rnd).forEach(function(it){
-          grid.appendChild(card(it, g.id));
-        });
+        t.items.forEach(function(it){ grid.appendChild(card(it, x.group.id)); });
         block.appendChild(grid);
         sec.appendChild(block);
       });
@@ -384,6 +408,72 @@ footer.pagefoot a:hover{color:var(--abyss);border-color:var(--abyss);}
     el.loading.hidden = true;
     el.controls.hidden = false;
     apply();
+    setupLikes();
+  }
+
+  /* ---------- 좋아요 ---------- */
+
+  function paintHearts(){
+    Array.prototype.forEach.call(document.querySelectorAll('.heart'), function(b){
+      var id = b.dataset.folder;
+      b.querySelector('.hn').textContent = Likes.countOf(id);
+      b.classList.toggle('on', Likes.alreadyLiked(id));
+      b.classList.toggle('locked', !Likes.unlocked());
+      b.title = Likes.unlocked()
+        ? (Likes.alreadyLiked(id) ? '이미 눌렀습니다' : '좋아요')
+        : '좋아요를 누르려면 위에서 비밀번호를 입력하세요';
+    });
+  }
+
+  function say(msg, kind){
+    el.ustate.textContent = msg || '';
+    el.ustate.className = 'ustate' + (kind ? ' ' + kind : '');
+    if (msg) setTimeout(function(){
+      if (el.ustate.textContent === msg){ el.ustate.textContent = ''; el.ustate.className = 'ustate'; }
+    }, 4000);
+  }
+
+  function press(id){
+    if (!Likes.unlocked()){
+      say('먼저 비밀번호를 입력하세요', 'err');
+      el.pwform.hidden = false; el.unlockBtn.hidden = true; el.pw.focus();
+      return;
+    }
+    Likes.like(id).then(function(r){
+      paintHearts();
+      if (!r.ok && r.reason !== 'already') say(Likes.message(r.reason), 'err');
+    });
+  }
+
+  function lockUi(){
+    var on = Likes.unlocked();
+    el.unlockBtn.hidden = on;
+    el.pwform.hidden = true;
+    if (on) say('좋아요를 누를 수 있습니다', 'ok');
+  }
+
+  function setupLikes(){
+    if (!Likes.enabled) return;
+    el.unlock.hidden = false;
+    lockUi();
+
+    el.unlockBtn.addEventListener('click', function(){
+      el.pwform.hidden = false; el.unlockBtn.hidden = true; el.pw.focus();
+    });
+    el.pwform.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var v = el.pw.value.trim();
+      if (!v) return;
+      say('확인 중…');
+      Likes.unlock(v).then(function(r){
+        if (r.ok){ el.pw.value = ''; lockUi(); paintHearts(); }
+        else say(Likes.message(r.reason), 'err');
+      });
+    });
+
+    Likes.onChange(paintHearts);
+    Likes.refresh().then(paintHearts);
+    Likes.startPolling(30);
   }
 
   /* ---------- 거르기 ---------- */
