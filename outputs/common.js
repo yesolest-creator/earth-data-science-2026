@@ -47,6 +47,34 @@
     return a;
   }
 
+  /* --- 정렬 방식: 섞기(기본) 또는 좋아요순 ---------------------
+     좋아요순일 때는 '그 순간의 숫자'를 따로 적어 두고 그걸로 줄을 세운다.
+     30초마다 숫자가 갱신될 때 보던 카드가 움직이면 안 되기 때문이다.
+     갤러리와 작품 화면이 같은 값을 보도록 세션에 넣어 둔다. ------- */
+
+  function sortMode() {
+    try { return sessionStorage.getItem('gallery_sort') === 'likes' ? 'likes' : 'shuffle'; }
+    catch (e) { return 'shuffle'; }
+  }
+
+  function sortSnapshot() {
+    try { return JSON.parse(sessionStorage.getItem('gallery_sortsnap') || '{}'); }
+    catch (e) { return {}; }
+  }
+
+  /** mode 가 'likes' 면 지금 숫자를 찍어 둔다. 같은 모드로 다시 부르면 숫자를 새로 찍는다. */
+  function setSortMode(mode, counts) {
+    try {
+      if (mode === 'likes') {
+        sessionStorage.setItem('gallery_sort', 'likes');
+        sessionStorage.setItem('gallery_sortsnap', JSON.stringify(counts || {}));
+      } else {
+        sessionStorage.setItem('gallery_sort', 'shuffle');
+        sessionStorage.removeItem('gallery_sortsnap');
+      }
+    } catch (e) {}
+  }
+
   /**
    * manifest 를 화면에 나올 차례대로 정리한다.
    * 반환: { groups: [{group, topics:[{code,label,items:[]}], total}], byGroup: {id:[item]} }
@@ -58,6 +86,8 @@
       (byTopic[it.topic] = byTopic[it.topic] || []).push(it);
     });
 
+    var snap = (sortMode() === 'likes') ? sortSnapshot() : null;
+
     var groups = [], byGroup = {};
     m.groups.forEach(function (g) {
       var total = g.topics.reduce(function (s, t) { return s + ((byTopic[t] || []).length); }, 0);
@@ -67,7 +97,18 @@
       g.topics.forEach(function (code) {
         var items = byTopic[code];
         if (!items || !items.length) return;
+
+        // 섞기는 정렬 여부와 상관없이 항상 같은 횟수로 돌린다.
+        // 그래야 두 페이지의 난수가 어긋나지 않고, 동점끼리의 차례도 같아진다.
         var ordered = shuffle(items, rnd);
+
+        if (snap) {
+          // 자바스크립트 정렬은 동점의 차례를 흩뜨리지 않는다 → 동점은 섞인 순서 그대로
+          ordered = ordered.slice().sort(function (a, b) {
+            return (snap[b.folder] || 0) - (snap[a.folder] || 0);
+          });
+        }
+
         topics.push({ code: code, label: (m.topics && m.topics[code]) || code, items: ordered });
         ordered.forEach(function (it) { flat.push(it); });
       });
@@ -78,7 +119,6 @@
 
     return { groups: groups, byGroup: byGroup };
   }
-
 
   /* ==========================================================
      2. 좋아요
@@ -238,6 +278,9 @@
     }
   };
 
-  w.GalleryCommon = { buildOrder: buildOrder, seed: seed, Likes: Likes };
+  w.GalleryCommon = {
+    buildOrder: buildOrder, seed: seed, Likes: Likes,
+    sortMode: sortMode, setSortMode: setSortMode
+  };
 
 })(window);
